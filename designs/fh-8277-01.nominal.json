@@ -1,0 +1,202 @@
+{
+  "format": "cad-part-design",
+  "version": 1,
+  "part": "FH 8277-01 - nominal prototype",
+  "coordinates": {
+    "origin": "barrel underside centre; +Z toward the boss",
+    "axial_direction": "+Z",
+    "length_unit": "mm",
+    "side_hole_rotation": "both hole axes start at the same point on the Z axis; the left axis rotates -45° about +Y and the right axis +45°"
+  },
+  "source_provenance": {
+    "drawing": "FH 8277-01.dwg",
+    "drawing_sha256": "0dbd215515b1a608a9a8938ad040cec7ef7900035b44018f3c9dd455c4c7796e",
+    "markup_format": "cad-drawing-markup",
+    "markup_version": 1,
+    "case": "FH 8277-01"
+  },
+  "dimensions": {
+    "OverallHeight": {
+      "nominal": 83.0, "unit": "mm", "source_dimension": "dwg:Model:23E3D", "role": "driving",
+      "note": "总高 83，右剖视"
+    },
+    "BossHeight": {
+      "nominal": 16.5, "unit": "mm", "source_dimension": "dwg:Model:222FC", "role": "driving",
+      "note": "顶部凸台高 16.5，上偏差 0"
+    },
+    "DatumBDrop": {
+      "nominal": 18.5, "unit": "mm", "source_dimension": "dwg:Model:221F2", "role": "driving",
+      "note": "B 面距顶面 18.5±0.10"
+    },
+    "AxesBelowDatumB": {
+      "nominal": 36.0, "unit": "mm", "source_dimension": "dwg:Model:21BAD", "role": "driving",
+      "note": "两斜孔轴线交点距 B 面 36±0.05"
+    },
+    "BodyDiameter": {
+      "nominal": 42.0, "unit": "mm", "source_dimension": "dwg:Model:24298", "role": "driving",
+      "note": "外圆基面 Ø42，上偏差 0"
+    },
+    "BossDiameter": {
+      "nominal": 21.2, "unit": "mm", "source_dimension": "dwg:Model:219C4", "role": "driving",
+      "note": "凸台外圆 Ø21.2，上偏差 0"
+    },
+    "LowerBoreDiameter": {
+      "nominal": 38.0, "unit": "mm", "source_dimension": "dwg:Model:27E4A", "role": "driving",
+      "note": "下端内腔 Ø38"
+    },
+    "NeckBoreDiameter": {
+      "nominal": 17.7, "unit": "mm", "source_dimension": "dwg:Model:21F4C", "role": "driving",
+      "note": "中间阶梯孔 Ø17.7，上偏差 +0.10"
+    },
+    "TopBoreDiameter": {
+      "nominal": 15.6, "unit": "mm", "source_dimension": "dwg:Model:219F1", "role": "driving",
+      "note": "上端轴孔 Ø15.6，上偏差 +0.10"
+    },
+    "BoreStepAboveB": {
+      "nominal": 6.0, "unit": "mm", "source_dimension": "dwg:Model:21B34", "role": "driving",
+      "note": "B 面以上阶梯孔高度 6，上偏差 +0.10"
+    },
+    "SideHoleDiameter": {
+      "nominal": 26.5, "unit": "mm", "source_dimension": "dwg:Model:24FB2", "role": "driving",
+      "note": "两处斜孔 2×Ø26.5，单向公差 +0.10/0"
+    },
+    "AxesAngle": {
+      "nominal": 90.0, "unit": "deg", "source_dimension": "dwg:Model:21CF4", "role": "driving",
+      "note": "两斜孔轴线夹角 90°±10′"
+    }
+  },
+  "reference_checks": [
+    {
+      "name": "axes_intersection_above_underside",
+      "nominal": 28.5,
+      "unit": "mm",
+      "source_dimension": "dwg:Model:21C3B",
+      "relation": "OverallHeight - DatumBDrop - AxesBelowDatumB",
+      "note": "(28.5) 为底面到两孔轴线交点的参考尺寸，用于校核 83、18.5 与 36。"
+    }
+  ],
+  "features": [
+    {
+      "name": "OuterBody",
+      "label": "Ø42 基体",
+      "operation": "cylinder",
+      "diameter": "BodyDiameter",
+      "height": "OverallHeight - BossHeight"
+    },
+    {
+      "name": "Boss",
+      "label": "顶部凸台",
+      "operation": "cylinder",
+      "diameter": "BossDiameter",
+      "height": "BossHeight",
+      "z": "OverallHeight - BossHeight"
+    },
+    {
+      "name": "Envelope",
+      "label": "外形基体与凸台",
+      "operation": "fuse",
+      "base": "OuterBody",
+      "tool": "Boss"
+    },
+    {
+      "name": "LowerBore",
+      "label": "下端孔简化刀体",
+      "operation": "cylinder",
+      "diameter": "LowerBoreDiameter",
+      "height": "OverallHeight - DatumBDrop"
+    },
+    {
+      "name": "CutLowerBore",
+      "label": "下端内腔",
+      "operation": "cut",
+      "base": "Envelope",
+      "tool": "LowerBore"
+    },
+    {
+      "name": "NeckBore",
+      "label": "中间阶梯孔刀体",
+      "operation": "cylinder",
+      "diameter": "NeckBoreDiameter",
+      "height": "BoreStepAboveB",
+      "z": "OverallHeight - DatumBDrop"
+    },
+    {
+      "name": "CutNeckBore",
+      "label": "中间阶梯孔",
+      "operation": "cut",
+      "base": "CutLowerBore",
+      "tool": "NeckBore"
+    },
+    {
+      "name": "TopBore",
+      "label": "上端孔刀体",
+      "operation": "cylinder",
+      "diameter": "TopBoreDiameter",
+      "height": "DatumBDrop - BoreStepAboveB",
+      "z": "OverallHeight - DatumBDrop + BoreStepAboveB"
+    },
+    {
+      "name": "CutTopBore",
+      "label": "上端轴孔",
+      "operation": "cut",
+      "base": "CutNeckBore",
+      "tool": "TopBore"
+    },
+    {
+      "name": "LeftTool",
+      "label": "左斜孔刀体",
+      "operation": "cylinder",
+      "diameter": "SideHoleDiameter",
+      "height": "OverallHeight",
+      "z": "OverallHeight - DatumBDrop - AxesBelowDatumB",
+      "rotation_y": "-AxesAngle / 2"
+    },
+    {
+      "name": "RightTool",
+      "label": "右斜孔刀体",
+      "operation": "cylinder",
+      "diameter": "SideHoleDiameter",
+      "height": "OverallHeight",
+      "z": "OverallHeight - DatumBDrop - AxesBelowDatumB",
+      "rotation_y": "AxesAngle / 2"
+    },
+    {
+      "name": "CutLeft",
+      "label": "左斜孔",
+      "operation": "cut",
+      "base": "CutTopBore",
+      "tool": "LeftTool"
+    },
+    {
+      "name": "Housing",
+      "label": "FH 8277-01 外壳（名义原型）",
+      "operation": "cut",
+      "base": "CutLeft",
+      "tool": "RightTool"
+    }
+  ],
+  "result": "Housing",
+  "checks": {
+    "side_hole_diameter": "SideHoleDiameter",
+    "side_hole_tools": ["LeftTool", "RightTool"],
+    "expected": {
+      "body_diameter_mm": 42.0,
+      "overall_height_mm": 83.0,
+      "side_hole_diameter_mm": 26.5,
+      "side_hole_count": 2,
+      "axes_included_angle_deg": 90.0,
+      "axes_intersection_z_mm": 28.5
+    },
+    "recompute": [
+      {"parameter": "SideHoleDiameter", "delta": 0.1, "assert": "volume_decreases"},
+      {"parameter": "AxesAngle", "delta": 2.0, "assert": "included_angle_changes"}
+    ]
+  },
+  "omissions": [
+    "未建 Ø42.7 齿顶包络与外圆细齿，现有外径为图纸的 Ø42 基面；详模阶段再按 A 向详图完成 180 齿。",
+    "未建 M38×1 内螺纹、M4 径向螺孔以及底口的多级台阶，内腔采用图纸 Ø38、Ø17.7、Ø15.6 的简化直筒。",
+    "未建 Ø16.2 局部槽、轮廓过渡、倒圆和倒角；公差与表面处理以原 DWG 为准。",
+    "名义原型只用于尺寸与拓扑回归，不计入齿形、螺纹和倒角的最终验收。"
+  ],
+  "scope": "主体名义外形、顶部凸台、同轴阶梯内孔、两处 90° 斜孔"
+}
