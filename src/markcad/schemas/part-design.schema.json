@@ -206,12 +206,18 @@
     },
     "checks": {
       "type": "object",
-      "required": ["side_hole_diameter", "side_hole_tools", "expected", "recompute"],
+      "required": ["expected", "recompute"],
+      "dependentRequired": {
+        "side_hole_diameter": ["side_hole_tools"],
+        "side_hole_tools": ["side_hole_diameter"]
+      },
       "properties": {
         "side_hole_diameter": {"type": "string"},
         "side_hole_tools": {
           "type": "array",
           "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
           "items": {"type": "string"}
         },
         "allow_split_hole_faces": {"type": "boolean"},
@@ -239,7 +245,6 @@
         "tooth_probe": {"$ref": "#/$defs/tooth_probe"},
         "recompute": {
           "type": "array",
-          "minItems": 1,
           "items": {"$ref": "#/$defs/recompute"}
         }
       },

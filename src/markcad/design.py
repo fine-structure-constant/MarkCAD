@@ -24,13 +24,15 @@ _ALLOWED_NODES = (
     ast.UAdd,
     ast.USub,
 )
-_KNOWN_EXPECTED = {
-    "body_diameter_mm",
-    "overall_height_mm",
+_SIDE_HOLE_EXPECTED = {
     "side_hole_diameter_mm",
     "side_hole_count",
     "axes_included_angle_deg",
     "axes_intersection_z_mm",
+}
+_KNOWN_EXPECTED = _SIDE_HOLE_EXPECTED | {
+    "body_diameter_mm",
+    "overall_height_mm",
     "root_diameter_mm",
     "volume_mm3",
 }
@@ -903,12 +905,20 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
             ))
 
     checks = design["checks"]
-    if checks["side_hole_diameter"] not in design["dimensions"]:
+    hole_parameter = checks.get("side_hole_diameter")
+    hole_tools = checks.get("side_hole_tools", [])
+    if "side_hole_diameter" in checks or "side_hole_tools" in checks:
+        if hole_parameter is None or len(hole_tools) != 2 or hole_tools[0] == hole_tools[1]:
+            errors.append(_error(
+                "invalid_side_hole_checks", "checks/side_hole_tools",
+                "Side-hole checks require a diameter parameter and two distinct cylinder tools.",
+            ))
+    if hole_parameter is not None and hole_parameter not in design["dimensions"]:
         errors.append(_error(
             "unknown_check_parameter", "checks/side_hole_diameter",
-            f"Unknown parameter {checks['side_hole_diameter']!r}.",
+            f"Unknown parameter {hole_parameter!r}.",
         ))
-    for tool in checks["side_hole_tools"]:
+    for tool in hole_tools:
         feature = next((item for item in design["features"] if item["name"] == tool), None)
         if feature is None:
             errors.append(_error(
@@ -921,6 +931,11 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
                 f"Side-hole tool {tool!r} is not a cylinder.",
             ))
     for field, expected in checks["expected"].items():
+        if field in _SIDE_HOLE_EXPECTED and not hole_tools:
+            errors.append(_error(
+                "missing_side_hole_checks", f"checks/expected/{field}",
+                f"Measurement {field!r} requires a configured pair of side-hole tools.",
+            ))
         if field not in _KNOWN_EXPECTED:
             warnings.append(_warning(
                 "unknown_expected_field", f"checks/expected/{field}",
@@ -965,6 +980,11 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
             errors.append(_error(
                 "unknown_recompute_assert", path,
                 f"Unsupported recompute assertion {recompute['assert']!r}.",
+            ))
+        elif recompute["assert"] == "included_angle_changes" and not hole_tools:
+            errors.append(_error(
+                "missing_side_hole_checks", path,
+                "The included-angle assertion requires a configured pair of side-hole tools.",
             ))
         if recompute["delta"] == 0:
             errors.append(_error(

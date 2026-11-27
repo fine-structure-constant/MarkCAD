@@ -3,6 +3,7 @@ import math
 
 import pytest
 
+from markcad.drawing.markup import build_markup
 from markcad.design import (
     check_design,
     evaluate_expression,
@@ -241,3 +242,27 @@ def test_contract_version_is_enforced_without_schema(detailed, markup):
     broken["version"] = 1
     report = check_design(broken, markup, schema=False)
     assert report["errors"][0]["code"] == "design_contract"
+
+
+def test_axisymmetric_sleeve_check(sleeve_design, sleeve_evidence, sleeve_views):
+    markup = build_markup(sleeve_evidence, sleeve_views)
+    report = check_design(sleeve_design, markup)
+    assert report["ok"], report["errors"]
+    assert report["summary"]["probes"] == 15
+    assert report["dimension_sources"]["EntryChamfer"]["measured"] == 0.3
+    assert report["reference_checks"][0]["measured"] == 12.0
+
+
+def test_side_hole_expectation_requires_tools(sleeve_design, sleeve_evidence, sleeve_views):
+    sleeve_design["checks"]["expected"]["side_hole_count"] = 2
+    report = check_design(sleeve_design, build_markup(sleeve_evidence, sleeve_views))
+    assert not report["ok"]
+    assert any(item["code"] == "missing_side_hole_checks" for item in report["errors"])
+
+
+def test_half_configured_side_hole_pair_is_rejected(design, markup):
+    design = copy.deepcopy(design)
+    del design["checks"]["side_hole_diameter"]
+    assert check_design(design, markup)["errors"][0]["code"] == "schema"
+    report = check_design(design, markup, schema=False)
+    assert any(item["code"] == "invalid_side_hole_checks" for item in report["errors"])

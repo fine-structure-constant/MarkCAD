@@ -42,3 +42,18 @@ def design() -> dict:
 @pytest.fixture(scope="session")
 def detailed() -> dict:
     return read_json(DETAILED)
+
+
+@pytest.fixture
+def sleeve_evidence() -> dict:
+    return read_json(ROOT / "tests" / "fixtures" / "fh-7128-06.evidence.json")
+
+
+@pytest.fixture
+def sleeve_views() -> dict:
+    return load_views_profile(ROOT / "designs" / "fh-7128-06.views.json")
+
+
+@pytest.fixture
+def sleeve_design() -> dict:
+    return read_json(ROOT / "designs" / "fh-7128-06.design.json")

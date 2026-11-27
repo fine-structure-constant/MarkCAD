@@ -392,9 +392,7 @@ def add_features(document, design, parameter_names):
     return result, details
 
 
-def measure_shape(result, parameters, design, document, *, validate_expected=False):
-    shape = checked(result.Shape, design["result"])
-    checks = design["checks"]
+def _measure_side_holes(shape, parameters, checks, document):
     radius = getattr(parameters, checks["side_hole_diameter"]).Value / 2
     surfaces = [
         face.Surface for face in shape.Faces
@@ -419,16 +417,25 @@ def measure_shape(result, parameters, design, document, *, validate_expected=Fal
         raise CompileError(
             f"Expected wall faces on both Ø{2 * radius:g} mm hole axes, found {wall_counts}."
         )
-    bounds = shape.optimalBoundingBox(False, False)
-    actual = {
-        "body_diameter_mm": bounds.XLength,
-        "overall_height_mm": bounds.ZLength,
+    return {
         "side_hole_diameter_mm": 2 * radius,
         "side_hole_count": len(wall_counts),
         "axes_included_angle_deg": math.degrees(axes[0].getAngle(axes[1])),
         "axes_intersection_z_mm": left.Base.z,
+    }
+
+
+def measure_shape(result, parameters, design, document, *, validate_expected=False):
+    shape = checked(result.Shape, design["result"])
+    checks = design["checks"]
+    bounds = shape.optimalBoundingBox(False, False)
+    actual = {
+        "body_diameter_mm": bounds.XLength,
+        "overall_height_mm": bounds.ZLength,
         "volume_mm3": shape.Volume,
     }
+    if "side_hole_tools" in checks:
+        actual.update(_measure_side_holes(shape, parameters, checks, document))
     for feature in design["features"]:
         if feature["operation"] != "serrate":
             continue

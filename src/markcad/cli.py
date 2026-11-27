@@ -285,11 +285,15 @@ def command_build(args) -> int:
     print(
         f"built {report['part']}: Ø{measurements['body_diameter_mm']:.3f} × "
         f"{measurements['overall_height_mm']:.3f} mm, "
-        f"2×Ø{measurements['side_hole_diameter_mm']:.2f} at "
-        f"{measurements['axes_included_angle_deg']:.3f}°, "
-        f"axes at Z={measurements['axes_intersection_z_mm']:.3f} mm, "
         f"volume {measurements['volume_mm3']:.2f} mm³"
     )
+    if "side_hole_count" in measurements:
+        print(
+            f"side holes: {measurements['side_hole_count']}×"
+            f"Ø{measurements['side_hole_diameter_mm']:.2f} at "
+            f"{measurements['axes_included_angle_deg']:.3f}°, "
+            f"axes at Z={measurements['axes_intersection_z_mm']:.3f} mm"
+        )
     for check in report["recompute"]:
         print(
             f"recompute {check['parameter']} +{check['delta']}: {check['assert']} "

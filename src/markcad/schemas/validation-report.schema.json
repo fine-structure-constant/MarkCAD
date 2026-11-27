@@ -56,7 +56,7 @@
     },
     "measurements": {
       "type": "object",
-      "required": ["body_diameter_mm", "overall_height_mm", "side_hole_diameter_mm", "side_hole_count", "axes_included_angle_deg", "axes_intersection_z_mm", "volume_mm3"],
+      "required": ["body_diameter_mm", "overall_height_mm", "volume_mm3"],
       "additionalProperties": {"type": "number"}
     },
     "recompute": {

@@ -1,0 +1,90 @@
+{
+  "format": "cad-part-design",
+  "version": 2,
+  "part": "FH 7128-06",
+  "coordinates": {
+    "origin": "装饰套底面与回转轴交点",
+    "axial_direction": "+Z",
+    "length_unit": "mm"
+  },
+  "source_provenance": {
+    "drawing": "FH 7128-06.dwg",
+    "drawing_sha256": "54cee9d2f167001dc29d4e268dc3943b74c3c72439390b1bec3971304eac0de4",
+    "markup_format": "cad-drawing-markup",
+    "markup_version": 1,
+    "case": "FH 7128-06 装饰套"
+  },
+  "dimensions": {
+    "OuterDiameter": {"role": "driving", "unit": "mm", "nominal": 29.0, "source_dimension": "dwg:Model:214D5"},
+    "UpperBore": {"role": "driving", "unit": "mm", "nominal": 26.2, "source_dimension": "dwg:Model:21EEE"},
+    "MiddleBore": {"role": "driving", "unit": "mm", "nominal": 25.5, "source_dimension": "dwg:Model:21661"},
+    "LowerBore": {"role": "driving", "unit": "mm", "nominal": 27.0, "source_dimension": "dwg:Model:214C4"},
+    "LowerBoreDepth": {"role": "driving", "unit": "mm", "nominal": 2.0, "source_dimension": "dwg:Model:214F9"},
+    "HeightAboveLowerStep": {"role": "driving", "unit": "mm", "nominal": 10.0, "source_dimension": "dwg:Model:2150C"},
+    "TransitionAboveLowerStep": {"role": "driving", "unit": "mm", "nominal": 2.5, "source_dimension": "dwg:Model:215BD"},
+    "UpperOuterRadius": {"role": "driving", "unit": "mm", "nominal": 0.3, "source_dimension": "dwg:Model:21917"},
+    "LowerOuterRadius": {"role": "driving", "unit": "mm", "nominal": 0.3, "source_dimension": "dwg:Model:21925"},
+    "EntryChamfer": {"role": "driving", "unit": "mm", "nominal": 0.3, "source_text": "dwg:Model:2179B", "note": "上口 C0.3，由倒角块数值和引线 21791 定位。"},
+    "TransitionIncludedAngle": {"role": "reference", "unit": "deg", "nominal": 90.0, "source_dimension": "dwg:Model:21720", "note": "打印图标为 90°，对应轴向剖视里的左右两条 45° 过渡斜边；当前表达式只实现此固定角度。"},
+    "OverallHeight": {"role": "derived", "unit": "mm", "nominal": 12.0, "derived_from": "LowerBoreDepth + HeightAboveLowerStep"},
+    "TransitionRise": {"role": "derived", "unit": "mm", "nominal": 0.35, "derived_from": "(UpperBore - MiddleBore) / 2", "note": "45° 剖面斜边的轴向变化等于径向变化；与线段 2149D、2146E 对应。"}
+  },
+  "reference_checks": [
+    {
+      "name": "reference_overall_height",
+      "unit": "mm",
+      "nominal": 12.0,
+      "source_dimension": "dwg:Model:21528",
+      "relation": "OverallHeight",
+      "note": "括号总高以 10 mm 与 2 mm 两个驱动尺寸复核。"
+    }
+  ],
+  "features": [
+    {
+      "name": "Sleeve",
+      "label": "装饰套 — 三段内孔、过渡、倒角及外圆倒圆",
+      "operation": "revolve",
+      "axis": "Z",
+      "profile": [
+        ["OuterDiameter / 2 - LowerOuterRadius", 0],
+        ["OuterDiameter / 2 - LowerOuterRadius", "LowerOuterRadius", "LowerOuterRadius", -90, 0],
+        ["OuterDiameter / 2 - UpperOuterRadius", "OverallHeight - UpperOuterRadius", "UpperOuterRadius", 0, 90],
+        ["UpperBore / 2 + EntryChamfer", "OverallHeight"],
+        ["UpperBore / 2", "OverallHeight - EntryChamfer"],
+        ["UpperBore / 2", "LowerBoreDepth + TransitionAboveLowerStep"],
+        ["MiddleBore / 2", "LowerBoreDepth + TransitionAboveLowerStep - TransitionRise"],
+        ["MiddleBore / 2", "LowerBoreDepth"],
+        ["LowerBore / 2", "LowerBoreDepth"],
+        ["LowerBore / 2", 0]
+      ],
+      "profile_note": "用轴线 21462 与图框 2:1 比例核对剖面坐标。主剖面外轮廓的粗点划线与抛光引线相关。回转实际截面使用剖面粗实线。"
+    }
+  ],
+  "result": "Sleeve",
+  "checks": {
+    "expected": {"body_diameter_mm": 29.0, "overall_height_mm": 12.0},
+    "recompute": [],
+    "step_tolerance_mm3": 0.001,
+    "probes": [
+      {"name": "axis_is_open", "point": [0, 0, 6], "expect": "void"},
+      {"name": "lower_bore_inner", "point": [13.3, 0, 1], "expect": "void"},
+      {"name": "lower_bore_outer", "point": [13.7, 0, 1], "expect": "material"},
+      {"name": "middle_bore_inner", "point": [12.65, 0, 3], "expect": "void"},
+      {"name": "middle_bore_outer", "point": [12.85, 0, 3], "expect": "material"},
+      {"name": "upper_bore_inner", "point": [13, 0, 8], "expect": "void"},
+      {"name": "upper_bore_outer", "point": [13.3, 0, 8], "expect": "material"},
+      {"name": "transition_inner", "point": [12.9, 0, 4.325], "expect": "void"},
+      {"name": "transition_outer", "point": [12.95, 0, 4.325], "expect": "material"},
+      {"name": "top_round_cut", "point": [14.42, 0, 11.95], "expect": "void"},
+      {"name": "top_round_body", "point": [14.3, 0, 11.95], "expect": "material"},
+      {"name": "bottom_round_cut", "point": [14.42, 0, 0.05], "expect": "void"},
+      {"name": "bottom_round_body", "point": [14.3, 0, 0.05], "expect": "material"},
+      {"name": "entry_chamfer_cut", "point": [13.24, 0, 11.95], "expect": "void"},
+      {"name": "entry_chamfer_body", "point": [13.24, 0, 11.68], "expect": "material"}
+    ]
+  },
+  "scope": "按原图轴向剖视重建装饰套名义实体，含三段内孔、90° 内孔过渡、两处 R0.3 和入口 C0.3。",
+  "omissions": [
+    "采用名义几何。HPb59-1 φ30 为图纸料坯信息，外圆抛光和成品镀铬为工艺要求，图纸未给镀层厚度。"
+  ]
+}
