@@ -10,7 +10,6 @@ from typing import Any
 from .errors import ValidationError
 from .jsonio import read_json, validate_json
 
-_NAME_PATTERN = None  # kept implicit; schema enforces feature names
 _ALLOWED_NODES = (
     ast.Expression,
     ast.BinOp,
@@ -32,9 +31,18 @@ _KNOWN_EXPECTED = {
     "side_hole_count",
     "axes_included_angle_deg",
     "axes_intersection_z_mm",
+    "root_diameter_mm",
     "volume_mm3",
 }
 _KNOWN_ASSERTS = {"volume_decreases", "included_angle_changes"}
+_SOURCE_FIELDS = {
+    "value", "quantity", "thread_pitch", "tolerance_upper", "tolerance_lower",
+}
+_ROLES = ("driving", "reference", "assumption", "derived")
+
+
+class _DeferredDimension(Exception):
+    pass
 
 
 def _validate_expression_tree(tree: ast.AST, parameter_names: set[str], source: Any) -> None:
@@ -101,6 +109,649 @@ def _warning(code: str, path: str, message: str) -> dict:
     return {"code": code, "path": path, "message": message}
 
 
+def _number(value: Any, path: str, errors: list[dict], label: str) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        errors.append(_error("non_numeric", path, f"{label} must be a number, got {value!r}."))
+        return None
+    if not math.isfinite(float(value)):
+        errors.append(_error("non_finite", path, f"{label} must be finite."))
+        return None
+    return float(value)
+
+
+def _dimension_source(
+    source: dict, field: str, path: str, errors: list[dict]
+) -> tuple[float, str, dict] | None:
+    measured = source.get("measured_value") or {}
+    normalized = source.get("normalized") or {}
+    handle = (source.get("raw_entity") or {}).get("handle", "")
+    if field == "value":
+        value, unit = measured.get("value"), measured.get("unit")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            errors.append(_error("invalid_source_dimension", path, "Dimension has no numeric measured value."))
+            return None
+        record = {
+            "kind": "dimension", "handle": handle, "field": field,
+            "measured": float(value), "callout": source.get("drawing_callout", ""),
+            "views": list(source.get("views") or []),
+        }
+        return float(value), str(unit), record
+    if field == "quantity":
+        quantity = normalized.get("quantity")
+        if isinstance(quantity, bool) or not isinstance(quantity, (int, float)):
+            errors.append(_error("invalid_source_quantity", path, "Dimension has no numeric quantity."))
+            return None
+        record = {
+            "kind": "dimension", "handle": handle, "field": field,
+            "measured": float(quantity), "callout": source.get("drawing_callout", ""),
+            "views": list(source.get("views") or []),
+        }
+        return float(quantity), "count", record
+    if field == "thread_pitch":
+        thread = normalized.get("thread") or {}
+        pitch = thread.get("pitch_mm")
+        if isinstance(pitch, bool) or not isinstance(pitch, (int, float)):
+            errors.append(_error("invalid_source_pitch", path, "Thread dimension has no numeric pitch."))
+            return None
+        record = {
+            "kind": "dimension", "handle": handle, "field": field,
+            "measured": float(pitch), "callout": source.get("drawing_callout", ""),
+            "views": list(source.get("views") or []),
+        }
+        return float(pitch), "mm", record
+    if field in ("tolerance_upper", "tolerance_lower"):
+        tolerance = normalized.get("tolerance") or {}
+        key = "upper" if field == "tolerance_upper" else "lower"
+        value = tolerance.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            errors.append(_error("invalid_source_tolerance", path, "Dimension has no numeric tolerance."))
+            return None
+        record = {
+            "kind": "dimension", "handle": handle, "field": field,
+            "measured": float(value), "callout": source.get("drawing_callout", ""),
+            "views": list(source.get("views") or []),
+        }
+        return float(value), str(tolerance.get("unit", "mm")), record
+    errors.append(_error("unknown_source_field", path, f"Unsupported source field {field!r}."))
+    return None
+
+
+def _resolve_dimensions(
+    design: dict, markup: dict, errors: list[dict], warnings: list[dict]
+) -> tuple[dict[str, float], dict[str, dict]]:
+    markup_dimensions = {dimension.get("id"): dimension for dimension in markup.get("dimensions", [])}
+    markup_texts = {text.get("id"): text for text in markup.get("texts", [])}
+    values: dict[str, float] = {}
+    sources: dict[str, dict] = {}
+    derived: dict[str, dict] = {}
+    all_names = set(design["dimensions"])
+
+    for name, spec in design["dimensions"].items():
+        path = f"dimensions/{name}"
+        if not name.isidentifier() or name == "Parameters":
+            errors.append(_error(
+                "invalid_parameter_name", path,
+                "Parameter names must be identifiers and cannot be 'Parameters'.",
+            ))
+            continue
+        nominal = _number(spec["nominal"], f"{path}/nominal", errors, "Nominal")
+        unit = spec["unit"]
+        role = spec["role"]
+        if unit not in ("mm", "deg", "count"):
+            errors.append(_error("invalid_unit", path, f"Unsupported dimension unit {unit!r}."))
+            continue
+        if role not in _ROLES:
+            errors.append(_error("invalid_role", path, f"Unsupported dimension role {role!r}."))
+            continue
+        if nominal is None:
+            continue
+
+        if role == "derived":
+            if not spec.get("derived_from"):
+                errors.append(_error(
+                    "missing_derivation", path, "Derived dimensions require 'derived_from'.",
+                ))
+                continue
+            if "source_dimension" in spec or "source_text" in spec:
+                errors.append(_error(
+                    "derived_with_source", path,
+                    "Derived dimensions cannot also declare a drawing source.",
+                ))
+            derived[name] = {"spec": spec, "nominal": nominal, "unit": unit}
+            continue
+
+        source_dimension = spec.get("source_dimension")
+        source_text = spec.get("source_text")
+        if role == "assumption":
+            if not spec.get("note"):
+                errors.append(_error(
+                    "assumption_without_note", path,
+                    "Assumption dimensions must explain their basis in 'note'.",
+                ))
+            if spec.get("source_field"):
+                errors.append(_error(
+                    "assumption_source_field", path,
+                    "Assumption dimensions cannot select a numeric source field.",
+                ))
+            record = {
+                "kind": "assumption", "handle": "assumption", "field": None,
+                "measured": nominal, "callout": spec.get("note", ""), "views": [],
+            }
+            if source_dimension:
+                source = markup_dimensions.get(source_dimension)
+                if source is None:
+                    errors.append(_error(
+                        "unknown_source_dimension", path,
+                        f"Dimension {name} references missing markup dimension {source_dimension!r}.",
+                    ))
+                else:
+                    record.update({
+                        "handle": (source.get("raw_entity") or {}).get("handle", ""),
+                        "callout": source.get("drawing_callout", ""),
+                        "views": list(source.get("views") or []),
+                    })
+            else:
+                if source_text and source_text not in markup_texts:
+                    errors.append(_error(
+                        "unknown_source_text", path,
+                        f"Dimension {name} references missing markup text {source_text!r}.",
+                    ))
+            values[name] = nominal
+            sources[name] = record
+            continue
+
+        if source_dimension and source_text:
+            errors.append(_error(
+                "ambiguous_source", path,
+                "Dimensions must use either source_dimension or source_text, not both.",
+            ))
+            continue
+        if not source_dimension and not source_text:
+            errors.append(_error(
+                "missing_source", path,
+                "Driving and reference dimensions require a drawing source.",
+            ))
+            continue
+
+        if source_dimension:
+            source = markup_dimensions.get(source_dimension)
+            if source is None:
+                errors.append(_error(
+                    "unknown_source_dimension", path,
+                    f"Dimension {name} references missing markup dimension {source_dimension!r}.",
+                ))
+                continue
+            field = spec.get("source_field", "value")
+            if field not in _SOURCE_FIELDS:
+                errors.append(_error(
+                    "unknown_source_field", path, f"Unsupported source field {field!r}.",
+                ))
+                continue
+            resolved = _dimension_source(source, field, path, errors)
+            if resolved is None:
+                continue
+            measured, source_unit, record = resolved
+            if spec["unit"] != source_unit:
+                errors.append(_error(
+                    "unit_mismatch", path,
+                    f"Dimension {name} expects {spec['unit']} but source {source_dimension} provides "
+                    f"{source_unit}.",
+                ))
+                continue
+            if not math.isclose(nominal, measured, abs_tol=1e-3, rel_tol=1e-6):
+                errors.append(_error(
+                    "dimension_value_mismatch", path,
+                    f"Dimension {name} nominal {nominal} differs from drawing value {measured} "
+                    f"({source_dimension}, {field}).",
+                ))
+                continue
+            if role == "driving" and (source.get("normalized") or {}).get("reference"):
+                warnings.append(_warning(
+                    "reference_dimension_driving", path,
+                    f"Dimension {name} uses the reference dimension {source_dimension} as a driving parameter.",
+                ))
+            if not record["views"]:
+                warnings.append(_warning(
+                    "dimension_without_view", path,
+                    f"Dimension {name} ({source_dimension}) has no configured view attribution.",
+                ))
+            values[name] = nominal
+            sources[name] = record
+            continue
+
+        text = markup_texts.get(source_text)
+        if text is None:
+            errors.append(_error(
+                "unknown_source_text", path,
+                f"Dimension {name} references missing markup text {source_text!r}.",
+            ))
+            continue
+        plain = str(text.get("plain_text") or text.get("content") or "").strip()
+        try:
+            measured = float(plain)
+        except ValueError:
+            errors.append(_error(
+                "non_numeric_text", path,
+                f"Text {source_text} is not numeric: {plain!r}.",
+            ))
+            continue
+        if not math.isfinite(measured):
+            errors.append(_error("non_numeric_text", path, f"Text {source_text} is not finite."))
+            continue
+        if spec["unit"] not in ("mm", "deg"):
+            errors.append(_error(
+                "unit_mismatch", path,
+                "Text-sourced dimensions must use mm or deg.",
+            ))
+            continue
+        if not math.isclose(nominal, measured, abs_tol=1e-3, rel_tol=1e-6):
+            errors.append(_error(
+                "dimension_value_mismatch", path,
+                f"Dimension {name} nominal {nominal} differs from text value {measured} "
+                f"({source_text}).",
+            ))
+            continue
+        values[name] = nominal
+        sources[name] = {
+            "kind": "text", "handle": source_text.rsplit(":", 1)[-1], "field": "plain_text",
+            "measured": measured, "callout": plain, "views": [],
+        }
+
+    pending = dict(derived)
+    while pending:
+        progressed = False
+        for name, entry in list(pending.items()):
+            spec = entry["spec"]
+            try:
+                tree = ast.parse(str(spec["derived_from"]), mode="eval")
+                _validate_expression_tree(tree, all_names, spec["derived_from"])
+                result = eval(
+                    compile(tree, "<expression>", "eval"),
+                    {"__builtins__": {}},
+                    dict(values),
+                )
+            except NameError as exc:
+                if name in str(exc):
+                    errors.append(_error(
+                        "derived_dimension_cycle", f"dimensions/{name}",
+                        f"Dimension {name} depends on itself.",
+                    ))
+                    del pending[name]
+                    progressed = True
+                continue
+            except SyntaxError as exc:
+                errors.append(_error(
+                    "derived_dimension_error", f"dimensions/{name}",
+                    f"Derived expression {spec['derived_from']!r} is invalid: {exc.msg}.",
+                ))
+                del pending[name]
+                progressed = True
+                continue
+            except ValidationError as exc:
+                errors.append(_error(
+                    "derived_dimension_error", f"dimensions/{name}", str(exc),
+                ))
+                del pending[name]
+                progressed = True
+                continue
+            except (ArithmeticError, TypeError, ValueError) as exc:
+                errors.append(_error(
+                    "derived_dimension_error", f"dimensions/{name}",
+                    f"Derived expression {spec['derived_from']!r} failed: {exc}.",
+                ))
+                del pending[name]
+                progressed = True
+                continue
+            if isinstance(result, bool) or not isinstance(result, (int, float)) or not math.isfinite(float(result)):
+                errors.append(_error(
+                    "derived_dimension_error", f"dimensions/{name}",
+                    f"Derived expression {spec['derived_from']!r} did not produce a finite number.",
+                ))
+                del pending[name]
+                progressed = True
+                continue
+            result = float(result)
+            if not math.isclose(entry["nominal"], result, abs_tol=1e-6, rel_tol=1e-9):
+                errors.append(_error(
+                    "derived_value_mismatch", f"dimensions/{name}",
+                    f"Dimension {name} nominal {entry['nominal']} differs from derived value {result} "
+                    f"({spec['derived_from']}).",
+                ))
+            values[name] = result
+            sources[name] = {
+                "kind": "derived", "handle": "derived", "field": "derived_from",
+                "measured": result, "callout": spec["derived_from"], "views": [],
+            }
+            del pending[name]
+            progressed = True
+        if not progressed:
+            for name, entry in pending.items():
+                errors.append(_error(
+                    "derived_dimension_error", f"dimensions/{name}",
+                    f"Derived expression {entry['spec']['derived_from']!r} has unresolved or cyclic "
+                    "dependencies.",
+                ))
+            break
+    return values, sources
+
+
+def _probe_value(
+    value: Any, parameters: dict[str, float], path: str, errors: list[dict]
+) -> float | None:
+    try:
+        return evaluate_expression(value, parameters)
+    except ValidationError as exc:
+        errors.append(_error("probe_expression_error", path, str(exc)))
+        return None
+
+
+def _validate_probes(design: dict, parameters: dict[str, float], errors: list[dict]) -> dict:
+    checks = design["checks"]
+    probes = checks.get("probes") or []
+    helix_probes = checks.get("helix_probes") or []
+    tooth_probe = checks.get("tooth_probe")
+    names: set[str] = set()
+    for index, probe in enumerate(probes):
+        path = f"checks/probes/{index}"
+        name = probe.get("name")
+        if not isinstance(name, str) or not name:
+            errors.append(_error("invalid_probe", path, "Point probes require a non-empty name."))
+        elif name in names:
+            errors.append(_error("duplicate_probe", path, f"Probe name {name!r} is duplicated."))
+        else:
+            names.add(name)
+        point = probe.get("point")
+        if not isinstance(point, list) or len(point) != 3:
+            errors.append(_error("invalid_probe", path, "Point probes require three coordinates."))
+        else:
+            for axis, coordinate in enumerate(point):
+                _probe_value(coordinate, parameters, f"{path}/point/{axis}", errors)
+        if probe.get("expect") not in ("material", "void"):
+            errors.append(_error("invalid_probe", path, "Point probe expect must be material or void."))
+    for index, probe in enumerate(helix_probes):
+        path = f"checks/helix_probes/{index}"
+        name = probe.get("name")
+        if not isinstance(name, str) or not name:
+            errors.append(_error("invalid_probe", path, "Helix probes require a non-empty name."))
+        elif name in names:
+            errors.append(_error("duplicate_probe", path, f"Probe name {name!r} is duplicated."))
+        else:
+            names.add(name)
+        for key in ("start", "step"):
+            vector = probe.get(key)
+            if not isinstance(vector, list) or len(vector) != 3:
+                errors.append(_error("invalid_probe", path, f"Helix probe {key} requires three coordinates."))
+            else:
+                for axis, coordinate in enumerate(vector):
+                    _probe_value(coordinate, parameters, f"{path}/{key}/{axis}", errors)
+        count = probe.get("count")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 4 or count % 2:
+            errors.append(_error(
+                "invalid_probe", path,
+                "Helix probe count must be an even integer of at least 4.",
+            ))
+        if "expect" in probe and probe["expect"] != "periodic_half":
+            errors.append(_error("invalid_probe", path, "Helix probe expect must be periodic_half."))
+    if tooth_probe is not None:
+        path = "checks/tooth_probe"
+        for key in ("z", "radius"):
+            if key not in tooth_probe:
+                errors.append(_error("invalid_probe", path, f"Tooth probe requires {key!r}."))
+            else:
+                _probe_value(tooth_probe[key], parameters, f"{path}/{key}", errors)
+        angles = tooth_probe.get("angles_deg")
+        if not isinstance(angles, list) or not angles:
+            errors.append(_error("invalid_probe", path, "Tooth probe requires a non-empty angles_deg list."))
+        else:
+            for index, angle in enumerate(angles):
+                if isinstance(angle, bool) or not isinstance(angle, (int, float)) or not math.isfinite(angle):
+                    errors.append(_error("invalid_probe", f"{path}/angles_deg/{index}", "Angle must be finite."))
+        offset = tooth_probe.get("offset_deg")
+        if isinstance(offset, bool) or not isinstance(offset, (int, float)) or not math.isfinite(offset) or offset <= 0:
+            errors.append(_error("invalid_probe", path, "Tooth probe offset_deg must be positive and finite."))
+    return {"point": len(probes), "helix": len(helix_probes), "tooth": 1 if tooth_probe else 0}
+
+
+def _validate_feature(
+    index: int, feature: dict, parameters: dict[str, float], feature_names: set[str],
+    errors: list[dict], warnings: list[dict],
+) -> list[str]:
+    name = feature["name"]
+    path = f"features/{index}/{name}"
+    if name in feature_names:
+        errors.append(_error(
+            "duplicate_feature", path, f"Feature name {name!r} appears more than once.",
+        ))
+        return []
+    if name == "Parameters":
+        errors.append(_error(
+            "reserved_feature_name", path, "Feature name 'Parameters' is reserved.",
+        ))
+    operation = feature["operation"]
+    dependencies: list[str] = []
+
+    def value(key: str, required: bool = True) -> float | None:
+        if key not in feature:
+            if required:
+                errors.append(_error(
+                    "missing_feature_field", path, f"{operation} feature requires {key!r}.",
+                ))
+            return None
+        try:
+            return evaluate_expression(feature[key], parameters)
+        except ValidationError as exc:
+            errors.append(_error("expression_error", f"{path}/{key}", str(exc)))
+            return None
+
+    if operation == "cylinder":
+        for key in ("diameter", "height"):
+            result = value(key)
+            if result is not None and result <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/{key}",
+                    f"{key} must be positive, got {result}.",
+                ))
+        for key in ("z", "rotation_y"):
+            if key in feature:
+                value(key, required=False)
+        if "base" in feature or "tool" in feature:
+            warnings.append(_warning(
+                "unused_cylinder_field", path,
+                "Cylinder feature declares base/tool, which the backend ignores.",
+            ))
+    elif operation in ("fuse", "cut"):
+        for key in ("base", "tool"):
+            if key not in feature:
+                errors.append(_error(
+                    "missing_feature_field", path, f"{operation} feature requires {key!r}.",
+                ))
+                continue
+            dependency = feature[key]
+            dependencies.append(dependency)
+            if dependency not in feature_names:
+                errors.append(_error(
+                    "unknown_feature_reference", f"{path}/{key}",
+                    f"Feature {name!r} references {dependency!r}, which is not an earlier feature.",
+                ))
+    elif operation == "revolve":
+        if feature.get("axis", "Z") != "Z":
+            errors.append(_error("unsupported_axis", path, "Only the Z revolution axis is supported."))
+        profile = feature.get("profile")
+        if not isinstance(profile, list) or len(profile) < 3:
+            errors.append(_error(
+                "missing_feature_field", path, "Revolve feature requires a profile of at least 3 entries.",
+            ))
+        else:
+            for entry_index, entry in enumerate(profile):
+                entry_path = f"{path}/profile/{entry_index}"
+                if not isinstance(entry, list) or len(entry) not in (2, 5):
+                    errors.append(_error(
+                        "invalid_profile_entry", entry_path,
+                        "Profile entries must have 2 coordinates or 5 arc fields.",
+                    ))
+                    continue
+                for field_index, item in enumerate(entry):
+                    try:
+                        evaluate_expression(item, parameters)
+                    except ValidationError as exc:
+                        errors.append(_error(
+                            "expression_error", f"{entry_path}/{field_index}", str(exc),
+                        ))
+                if len(entry) == 5:
+                    try:
+                        fillet = evaluate_expression(entry[2], parameters)
+                    except ValidationError:
+                        continue
+                    if fillet <= 0:
+                        errors.append(_error(
+                            "non_positive_dimension", f"{entry_path}/2",
+                            f"Arc fillet radius must be positive, got {fillet}.",
+                        ))
+    elif operation == "serrate":
+        if "base" not in feature:
+            errors.append(_error("missing_feature_field", path, "Serrate feature requires 'base'."))
+        else:
+            dependencies.append(feature["base"])
+            if feature["base"] not in feature_names:
+                errors.append(_error(
+                    "unknown_feature_reference", f"{path}/base",
+                    f"Feature {name!r} references {feature['base']!r}, which is not an earlier feature.",
+                ))
+        values = {}
+        for key in ("count", "pitch", "tip_diameter", "corner_radius", "flank_angle_deg", "height"):
+            values[key] = value(key)
+        if feature.get("start_z") is not None:
+            values["start_z"] = value("start_z")
+        if all(values.get(key) is not None for key in
+               ("count", "pitch", "tip_diameter", "corner_radius", "flank_angle_deg", "height")):
+            count = values["count"]
+            pitch = values["pitch"]
+            tip = values["tip_diameter"]
+            corner = values["corner_radius"]
+            flank = values["flank_angle_deg"]
+            if not math.isclose(count, round(count), abs_tol=1e-9) or count < 3:
+                errors.append(_error(
+                    "invalid_tooth_count", f"{path}/count",
+                    f"Tooth count must be an integer of at least 3, got {count}.",
+                ))
+            if pitch <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/pitch", f"Tooth pitch must be positive, got {pitch}.",
+                ))
+            elif not math.isclose(count * pitch, 360.0, abs_tol=1e-6, rel_tol=0):
+                errors.append(_error(
+                    "tooth_pitch_closure", f"{path}/pitch",
+                    f"Tooth count {count:g} × pitch {pitch:g}° must close one revolution, got "
+                    f"{count * pitch:g}°.",
+                ))
+            if tip <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/tip_diameter",
+                    f"Tooth tip diameter must be positive, got {tip}.",
+                ))
+            if corner <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/corner_radius",
+                    f"Tooth corner radius must be positive, got {corner}.",
+                ))
+            elif tip <= 2 * corner:
+                errors.append(_error(
+                    "invalid_tooth_geometry", path,
+                    f"Tip diameter {tip:g} must exceed twice the corner radius {corner:g}.",
+                ))
+            if not 0 < flank < 90:
+                errors.append(_error(
+                    "invalid_tooth_geometry", f"{path}/flank_angle_deg",
+                    f"Flank angle must be between 0 and 90 degrees, got {flank}.",
+                ))
+            if values["height"] <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/height",
+                    f"Serration envelope height must be positive, got {values['height']}.",
+                ))
+    elif operation == "thread_cut":
+        values = {}
+        for key in ("major_diameter", "pilot_diameter", "pitch", "length"):
+            values[key] = value(key)
+        if all(item is not None for item in values.values()):
+            major, pilot = values["major_diameter"], values["pilot_diameter"]
+            pitch, length = values["pitch"], values["length"]
+            if major <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/major_diameter",
+                    f"Major diameter must be positive, got {major}.",
+                ))
+            if pilot <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/pilot_diameter",
+                    f"Pilot diameter must be positive, got {pilot}.",
+                ))
+            elif pilot >= major:
+                errors.append(_error(
+                    "invalid_thread_geometry", path,
+                    f"Pilot diameter {pilot:g} must be smaller than major diameter {major:g}.",
+                ))
+            if pitch <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/pitch", f"Thread pitch must be positive, got {pitch}.",
+                ))
+            if length <= 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/length", f"Cutter length must be positive, got {length}.",
+                ))
+        origin = feature.get("origin")
+        if not isinstance(origin, list) or len(origin) != 3:
+            errors.append(_error(
+                "missing_feature_field", path, "Thread cutter requires a three-coordinate origin.",
+            ))
+        else:
+            for axis, coordinate in enumerate(origin):
+                try:
+                    evaluate_expression(coordinate, parameters)
+                except ValidationError as exc:
+                    errors.append(_error("expression_error", f"{path}/origin/{axis}", str(exc)))
+        rotation = feature.get("rotation") or {"axis": [0, 0, 1], "angle_deg": 0}
+        axis = rotation.get("axis")
+        if not isinstance(axis, list) or len(axis) != 3:
+            errors.append(_error(
+                "invalid_thread_geometry", f"{path}/rotation/axis",
+                "Rotation axis requires three coordinates.",
+            ))
+        else:
+            axis_values = []
+            for index, coordinate in enumerate(axis):
+                try:
+                    axis_values.append(evaluate_expression(coordinate, parameters))
+                except ValidationError as exc:
+                    errors.append(_error(
+                        "expression_error", f"{path}/rotation/axis/{index}", str(exc),
+                    ))
+            if len(axis_values) == 3 and not any(axis_values):
+                errors.append(_error(
+                    "invalid_thread_geometry", f"{path}/rotation/axis",
+                    "Rotation axis cannot be the zero vector.",
+                ))
+        if "angle_deg" in rotation:
+            try:
+                evaluate_expression(rotation["angle_deg"], parameters)
+            except ValidationError as exc:
+                errors.append(_error(
+                    "expression_error", f"{path}/rotation/angle_deg", str(exc),
+                ))
+        for key in ("pilot_start", "pilot_length", "entry_chamfer"):
+            if key not in feature:
+                continue
+            result = value(key, required=False)
+            if result is not None and key in ("pilot_length", "entry_chamfer") and result < 0:
+                errors.append(_error(
+                    "non_positive_dimension", f"{path}/{key}",
+                    f"{key} must be non-negative, got {result}.",
+                ))
+    else:
+        errors.append(_error("unsupported_operation", path, f"Unsupported operation {operation!r}."))
+    return dependencies
+
+
 def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
     """Validate structure, provenance, dimension bindings and the feature graph."""
     report = {
@@ -120,6 +771,13 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
 
     errors = report["errors"]
     warnings = report["warnings"]
+
+    if design.get("format") != "cad-part-design" or design.get("version") != 2:
+        errors.append(_error(
+            "design_contract", "",
+            "Expected a cad-part-design version 2 document.",
+        ))
+        return report
 
     if markup.get("format") != "cad-drawing-markup" or markup.get("version") != 1:
         errors.append(_error(
@@ -151,51 +809,7 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
             ))
         markup_dimensions[dimension_id] = dimension
 
-    parameters: dict[str, float] = {}
-    source_views = {
-        dimension["id"]: set(dimension.get("views") or [])
-        for dimension in markup.get("dimensions", [])
-    }
-    for name, spec in design["dimensions"].items():
-        path = f"dimensions/{name}"
-        if not name.isidentifier() or name == "Parameters":
-            errors.append(_error(
-                "invalid_parameter_name", path,
-                "Parameter names must be identifiers and cannot be 'Parameters'.",
-            ))
-            continue
-        source_id = spec["source_dimension"]
-        source = markup_dimensions.get(source_id)
-        if source is None:
-            errors.append(_error(
-                "unknown_source_dimension", path,
-                f"Dimension {name} references missing markup dimension {source_id!r}.",
-            ))
-            continue
-        measured = source["measured_value"]
-        if measured.get("unit") != spec["unit"]:
-            errors.append(_error(
-                "unit_mismatch", path,
-                f"Dimension {name} expects {spec['unit']} but markup has {measured.get('unit')}.",
-            ))
-            continue
-        if not math.isclose(spec["nominal"], measured["value"], abs_tol=1e-3, rel_tol=1e-6):
-            errors.append(_error(
-                "dimension_value_mismatch", path,
-                f"Dimension {name} nominal {spec['nominal']} differs from drawing value "
-                f"{measured['value']} ({source_id}).",
-            ))
-        if spec["role"] == "driving" and source.get("normalized", {}).get("reference"):
-            warnings.append(_warning(
-                "reference_dimension_driving", path,
-                f"Dimension {name} uses the reference dimension {source_id} as a driving parameter.",
-            ))
-        if not source_views.get(source_id):
-            warnings.append(_warning(
-                "dimension_without_view", path,
-                f"Dimension {name} ({source_id}) has no configured view attribution.",
-            ))
-        parameters[name] = float(spec["nominal"])
+    parameters, sources = _resolve_dimensions(design, markup, errors, warnings)
 
     reference_results = []
     for index, check in enumerate(design.get("reference_checks", [])):
@@ -222,77 +836,44 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
                 f"Reference check {check['name']} nominal {check['nominal']} differs from "
                 f"drawing value {measured['value']}.",
             ))
+        try:
+            relation = evaluate_expression(check["relation"], parameters)
+        except ValidationError as exc:
+            errors.append(_error(
+                "reference_relation_error", f"{path}/relation", str(exc),
+            ))
+            relation = None
+        if relation is not None and not math.isclose(
+            check["nominal"], relation, abs_tol=1e-6, rel_tol=1e-9
+        ):
+            errors.append(_error(
+                "reference_relation_mismatch", f"{path}/relation",
+                f"Reference check {check['name']} nominal {check['nominal']} differs from "
+                f"relation value {relation} ({check['relation']}).",
+            ))
         reference_results.append({
             "name": check["name"],
             "source_dimension": check["source_dimension"],
             "nominal": check["nominal"],
             "measured": measured["value"],
             "unit": check["unit"],
-            "passed": passed,
+            "relation_value": relation,
+            "passed": passed and relation is not None and math.isclose(
+                check["nominal"], relation, abs_tol=1e-6, rel_tol=1e-9
+            ),
         })
 
+    probe_summary = _validate_probes(design, parameters, errors)
+
     feature_names: set[str] = set()
-    feature_index: dict[str, int] = {}
     references: dict[str, list[str]] = {}
     for index, feature in enumerate(design["features"]):
-        path = f"features/{index}/{feature['name']}"
-        name = feature["name"]
-        if name in feature_names:
-            errors.append(_error(
-                "duplicate_feature", path, f"Feature name {name!r} appears more than once.",
-            ))
-            continue
-        if name == "Parameters":
-            errors.append(_error(
-                "reserved_feature_name", path, "Feature name 'Parameters' is reserved.",
-            ))
-        operation = feature["operation"]
-        if operation == "cylinder":
-            for key in ("diameter", "height"):
-                if key not in feature:
-                    errors.append(_error(
-                        "missing_feature_field", path, f"Cylinder feature requires {key!r}.",
-                    ))
-                    continue
-                try:
-                    evaluated = evaluate_expression(feature[key], parameters)
-                except ValidationError as exc:
-                    errors.append(_error("expression_error", f"{path}/{key}", str(exc)))
-                    continue
-                if evaluated <= 0:
-                    errors.append(_error(
-                        "non_positive_dimension", f"{path}/{key}",
-                        f"{key} must be positive, got {evaluated}.",
-                    ))
-            for key in ("z", "rotation_y"):
-                if key in feature:
-                    try:
-                        evaluate_expression(feature[key], parameters)
-                    except ValidationError as exc:
-                        errors.append(_error("expression_error", f"{path}/{key}", str(exc)))
-            if "base" in feature or "tool" in feature:
-                warnings.append(_warning(
-                    "unused_cylinder_field", path,
-                    "Cylinder feature declares base/tool, which the backend ignores.",
-                ))
-        elif operation in ("fuse", "cut"):
-            dependencies = []
-            for key in ("base", "tool"):
-                if key not in feature:
-                    errors.append(_error(
-                        "missing_feature_field", path, f"{operation} feature requires {key!r}.",
-                    ))
-                    continue
-                dependency = feature[key]
-                dependencies.append(dependency)
-                if dependency not in feature_names:
-                    errors.append(_error(
-                        "unknown_feature_reference", f"{path}/{key}",
-                        f"Feature {name!r} references {dependency!r}, which is not an earlier feature.",
-                    ))
-            references[name] = dependencies
-        feature_names.add(name)
-        feature_index[name] = index
+        dependencies = _validate_feature(
+            index, feature, parameters, feature_names, errors, warnings,
+        )
+        if dependencies:
+            references[feature["name"]] = dependencies
+        feature_names.add(feature["name"])
 
     result = design["result"]
     if result not in feature_names:
@@ -345,10 +926,28 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
                 "unknown_expected_field", f"checks/expected/{field}",
                 f"Compiler has no measurement named {field!r}.",
             ))
-        if not math.isfinite(float(expected)):
+        if isinstance(expected, bool) or not isinstance(expected, (int, float)) or not math.isfinite(float(expected)):
             errors.append(_error(
                 "non_finite_expected", f"checks/expected/{field}",
                 f"Expected value for {field!r} must be finite.",
+            ))
+    for field, tolerance in (checks.get("tolerances") or {}).items():
+        if field not in checks["expected"]:
+            warnings.append(_warning(
+                "unused_tolerance", f"checks/tolerances/{field}",
+                f"Tolerance for {field!r} has no matching expected value.",
+            ))
+        if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)) or tolerance < 0 or not math.isfinite(float(tolerance)):
+            errors.append(_error(
+                "invalid_tolerance", f"checks/tolerances/{field}",
+                "Tolerances must be finite and non-negative.",
+            ))
+    if "step_tolerance_mm3" in checks:
+        tolerance = checks["step_tolerance_mm3"]
+        if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)) or tolerance < 0 or not math.isfinite(float(tolerance)):
+            errors.append(_error(
+                "invalid_tolerance", "checks/step_tolerance_mm3",
+                "STEP tolerance must be finite and non-negative.",
             ))
     for index, recompute in enumerate(checks["recompute"]):
         path = f"checks/recompute/{index}"
@@ -378,18 +977,26 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
             "Design claims no omitted features; confirm the model is complete for its scope.",
         ))
 
+    roles = {role: 0 for role in _ROLES}
+    for spec in design["dimensions"].values():
+        roles[spec["role"]] = roles.get(spec["role"], 0) + 1
     report["ok"] = not errors
     report["summary"] = {
         "part": design["part"],
         "drawing": markup_source.get("file"),
         "drawing_sha256": markup_source.get("sha256"),
-        "driving_dimensions": len(design["dimensions"]),
+        "driving_dimensions": roles["driving"],
+        "reference_dimensions": roles["reference"],
+        "derived_dimensions": roles["derived"],
+        "assumption_dimensions": roles["assumption"],
         "reference_checks": len(reference_results),
         "features": len(design["features"]),
         "views": len(markup.get("views", [])),
         "source_dimensions": len(markup_dimensions),
+        "probes": probe_summary["point"] + probe_summary["helix"] + probe_summary["tooth"],
     }
     report["reference_checks"] = reference_results
+    report["dimension_sources"] = sources
     return report
 
 
@@ -402,8 +1009,10 @@ def format_report(report: dict) -> str:
     summary = report.get("summary") or {}
     if summary:
         lines.append(
-            "checked {part}: {driving_dimensions} driving dimensions, "
-            "{reference_checks} reference checks, {features} features, {views} views".format(**summary)
+            "checked {part}: {driving_dimensions} driving, {derived_dimensions} derived, "
+            "{assumption_dimensions} assumption and {reference_dimensions} reference dimensions, "
+            "{reference_checks} reference checks, {features} features, {probes} probes, "
+            "{views} views".format(**summary)
         )
     return "\n".join(lines)
 

@@ -149,3 +149,95 @@ def test_freecad_expression_qualifies_parameters():
     )
     with pytest.raises(ValidationError):
         freecad_expression("Unknown + 1", {"Known"})
+
+def test_detailed_design_check_passes(detailed, markup):
+    report = _report(detailed, markup)
+    assert report["ok"], report["errors"]
+    summary = report["summary"]
+    assert summary["driving_dimensions"] == 28
+    assert summary["derived_dimensions"] == 3
+    assert summary["assumption_dimensions"] == 3
+    assert summary["reference_dimensions"] == 2
+    assert summary["reference_checks"] == 2
+    assert summary["features"] == 10
+    assert summary["probes"] == 9
+
+
+def test_detailed_dimension_sources(detailed, markup):
+    report = _report(detailed, markup)
+    sources = report["dimension_sources"]
+    assert sources["ToothCount"]["field"] == "quantity"
+    assert sources["ToothCount"]["measured"] == 180
+    assert sources["ThreadPitch"]["field"] == "thread_pitch"
+    assert sources["ThreadPitch"]["measured"] == 1.0
+    assert sources["M4EntryChamfer"]["kind"] == "text"
+    assert sources["M4EntryChamfer"]["measured"] == 0.5
+    assert sources["M4AxisHeight"]["kind"] == "derived"
+    assert sources["M4AxisHeight"]["measured"] == pytest.approx(75.8)
+    assert sources["M4Pitch"]["kind"] == "assumption"
+    assert sources["ToothFlankAngle"]["measured"] == pytest.approx(49.0)
+
+
+def test_detailed_quantity_mismatch(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    broken["dimensions"]["ToothCount"]["nominal"] = 179
+    report = _report(broken, markup)
+    assert any(item["code"] == "dimension_value_mismatch" for item in report["errors"])
+
+
+def test_detailed_thread_pitch_mismatch(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    broken["dimensions"]["ThreadPitch"]["nominal"] = 1.25
+    report = _report(broken, markup)
+    assert any(item["code"] == "dimension_value_mismatch" for item in report["errors"])
+
+
+def test_detailed_text_mismatch(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    broken["dimensions"]["M4EntryChamfer"]["nominal"] = 0.6
+    report = _report(broken, markup)
+    assert any(item["code"] == "dimension_value_mismatch" for item in report["errors"])
+
+
+def test_detailed_derived_value_mismatch(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    broken["dimensions"]["M4AxisHeight"]["nominal"] = 75.0
+    report = _report(broken, markup)
+    assert any(item["code"] == "derived_value_mismatch" for item in report["errors"])
+
+
+def test_detailed_derived_syntax_error(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    broken["dimensions"]["M4AxisHeight"]["derived_from"] = "OverallHeight -"
+    report = _report(broken, markup)
+    assert any(item["code"] == "derived_dimension_error" for item in report["errors"])
+
+
+def test_detailed_assumption_requires_note(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    broken["dimensions"]["M4Pitch"]["note"] = ""
+    report = _report(broken, markup)
+    assert any(item["code"] == "assumption_without_note" for item in report["errors"])
+
+
+def test_detailed_tooth_pitch_must_close(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    feature = next(item for item in broken["features"] if item["name"] == "SerratedBody")
+    feature["count"] = "ToothCount + 1"
+    report = _report(broken, markup)
+    assert any(item["code"] == "tooth_pitch_closure" for item in report["errors"])
+
+
+def test_detailed_thread_requires_pilot_clearance(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    feature = next(item for item in broken["features"] if item["name"] == "M38Cutter")
+    feature["pilot_diameter"] = "ThreadMajorDiameter"
+    report = _report(broken, markup)
+    assert any(item["code"] == "invalid_thread_geometry" for item in report["errors"])
+
+
+def test_contract_version_is_enforced_without_schema(detailed, markup):
+    broken = copy.deepcopy(detailed)
+    broken["version"] = 1
+    report = check_design(broken, markup, schema=False)
+    assert report["errors"][0]["code"] == "design_contract"

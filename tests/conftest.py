@@ -10,6 +10,7 @@ CASE = ROOT / "CAD重建与设计语言" / "01_FH8277-01重建案例"
 EVIDENCE = CASE / "输出" / "FH 8277-01.evidence.json"
 VIEWS = ROOT / "designs" / "fh-8277-01.views.json"
 DESIGN = ROOT / "designs" / "fh-8277-01.nominal.json"
+DETAILED = ROOT / "designs" / "fh-8277-01.detailed.json"
 MANIFEST = CASE / "档案清单.json"
 
 
@@ -36,3 +37,8 @@ def markup(evidence, views_profile) -> dict:
 @pytest.fixture(scope="session")
 def design() -> dict:
     return read_json(DESIGN)
+
+
+@pytest.fixture(scope="session")
+def detailed() -> dict:
+    return read_json(DETAILED)

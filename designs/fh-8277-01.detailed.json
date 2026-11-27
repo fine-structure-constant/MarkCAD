@@ -1,0 +1,371 @@
+{
+  "format": "cad-part-design",
+  "version": 2,
+  "part": "FH 8277-01 - detailed",
+  "coordinates": {
+    "origin": "barrel underside centre; +Z toward the boss",
+    "axial_direction": "+Z",
+    "length_unit": "mm",
+    "side_hole_rotation": "both hole axes start at the same point on the Z axis; the left axis rotates -45° about +Y and the right axis +45°",
+    "m4_tool_rotation": "the M4 cutter is built along local +Z and rotated -90° about +X, so it enters the boss along -Y"
+  },
+  "source_provenance": {
+    "drawing": "FH 8277-01.dwg",
+    "drawing_sha256": "0dbd215515b1a608a9a8938ad040cec7ef7900035b44018f3c9dd455c4c7796e",
+    "markup_format": "cad-drawing-markup",
+    "markup_version": 1,
+    "case": "FH 8277-01"
+  },
+  "dimensions": {
+    "OverallHeight": {
+      "nominal": 83.0, "unit": "mm", "source_dimension": "dwg:Model:23E3D", "role": "driving",
+      "note": "总高 83，右剖视"
+    },
+    "BossHeight": {
+      "nominal": 16.5, "unit": "mm", "source_dimension": "dwg:Model:222FC", "role": "driving",
+      "note": "顶部凸台高 16.5，上偏差 0"
+    },
+    "DatumBDrop": {
+      "nominal": 18.5, "unit": "mm", "source_dimension": "dwg:Model:221F2", "role": "driving",
+      "note": "B 面距顶面 18.5±0.10"
+    },
+    "AxesBelowDatumB": {
+      "nominal": 36.0, "unit": "mm", "source_dimension": "dwg:Model:21BAD", "role": "driving",
+      "note": "两斜孔轴线交点距 B 面 36±0.05"
+    },
+    "BodyDiameter": {
+      "nominal": 42.0, "unit": "mm", "source_dimension": "dwg:Model:24298", "role": "driving",
+      "note": "外圆基面 Ø42，上偏差 0"
+    },
+    "BossDiameter": {
+      "nominal": 21.2, "unit": "mm", "source_dimension": "dwg:Model:219C4", "role": "driving",
+      "note": "凸台外圆 Ø21.2，上偏差 0"
+    },
+    "LowerBoreDiameter": {
+      "nominal": 38.0, "unit": "mm", "source_dimension": "dwg:Model:27E4A", "role": "driving",
+      "note": "下端内腔 Ø38"
+    },
+    "NeckBoreDiameter": {
+      "nominal": 17.7, "unit": "mm", "source_dimension": "dwg:Model:21F4C", "role": "driving",
+      "note": "中间阶梯孔 Ø17.7，上偏差 +0.10"
+    },
+    "TopBoreDiameter": {
+      "nominal": 15.6, "unit": "mm", "source_dimension": "dwg:Model:219F1", "role": "driving",
+      "note": "上端轴孔 Ø15.6，上偏差 +0.10"
+    },
+    "BoreStepAboveB": {
+      "nominal": 6.0, "unit": "mm", "source_dimension": "dwg:Model:21B34", "role": "driving",
+      "note": "B 面以上阶梯孔高度 6，上偏差 +0.10"
+    },
+    "SideHoleDiameter": {
+      "nominal": 26.5, "unit": "mm", "source_dimension": "dwg:Model:24FB2", "role": "driving",
+      "note": "两处斜孔 2×Ø26.5，单向公差 +0.10/0"
+    },
+    "AxesAngle": {
+      "nominal": 90.0, "unit": "deg", "source_dimension": "dwg:Model:21CF4", "role": "driving",
+      "note": "两斜孔轴线夹角 90°±10′"
+    },
+    "BottomChamfer": {
+      "nominal": 0.3, "unit": "mm", "source_text": "dwg:Model:26118", "role": "driving",
+      "note": "底口 C0.3；26103 为同一倒角的另一处标注"
+    },
+    "LowerStepDiameter": {
+      "nominal": 39.8, "unit": "mm", "source_dimension": "dwg:Model:2645F", "role": "driving",
+      "note": "下端外圆台阶 Ø39.8 +0/-0.10"
+    },
+    "LowerStepHeight": {
+      "nominal": 1.5, "unit": "mm", "source_dimension": "dwg:Model:26281", "role": "driving",
+      "note": "下端外圆台阶高 1.5"
+    },
+    "TopCornerRadius": {
+      "nominal": 0.8, "unit": "mm", "source_dimension": "dwg:Model:21DA1", "role": "driving",
+      "note": "上端孔口 R0.8；块属性 28BE0/28BC6 重复标注 0.8"
+    },
+    "ToothCount": {
+      "nominal": 180.0, "unit": "count", "source_dimension": "dwg:Model:254FB",
+      "source_field": "quantity", "role": "driving",
+      "note": "A 向 180×100.000043°，数量取 180"
+    },
+    "ToothPitch": {
+      "nominal": 2.0, "unit": "deg", "source_dimension": "dwg:Model:258E1", "role": "driving",
+      "note": "齿距 2.000001°；名义取 2°，360/180=2° 闭合"
+    },
+    "ToothTipDiameter": {
+      "nominal": 42.7, "unit": "mm", "source_dimension": "dwg:Model:26F3D", "role": "driving",
+      "note": "A 向齿顶 Ø42.7；参考尺寸 25574 同值"
+    },
+    "ToothCornerRadius": {
+      "nominal": 0.1, "unit": "mm", "source_dimension": "dwg:Model:25719", "role": "driving",
+      "note": "360×R0.1 齿顶与齿槽圆角"
+    },
+    "ToothIncludedAngle": {
+      "nominal": 98.0, "unit": "deg", "source_dimension": "dwg:Model:2549D", "role": "reference",
+      "note": "(180×97.999847°) 参考，直线齿侧夹角 98°"
+    },
+    "ToothValleyAngle": {
+      "nominal": 100.0, "unit": "deg", "source_dimension": "dwg:Model:254FB", "role": "reference",
+      "note": "180×100.000043° 齿槽角标注，用于复核 A 向详图"
+    },
+    "ToothFlankAngle": {
+      "nominal": 49.0, "unit": "deg", "role": "derived", "derived_from": "ToothIncludedAngle / 2",
+      "note": "直线齿侧相对切向的半角；与归档齿形算法的 49° 一致"
+    },
+    "ThreadMajorDiameter": {
+      "nominal": 38.0, "unit": "mm", "source_dimension": "dwg:Model:26415", "role": "driving",
+      "note": "M38×1 螺纹大径"
+    },
+    "ThreadPitch": {
+      "nominal": 1.0, "unit": "mm", "source_dimension": "dwg:Model:26415",
+      "source_field": "thread_pitch", "role": "driving",
+      "note": "M38×1 螺距"
+    },
+    "ThreadPilotDiameter": {
+      "nominal": 37.0, "unit": "mm", "source_dimension": "dwg:Model:27FEC", "role": "driving",
+      "note": "Ø37 +0.10/0 螺纹底孔"
+    },
+    "ThreadLength": {
+      "nominal": 5.0, "unit": "mm", "source_dimension": "dwg:Model:27F2D", "role": "driving",
+      "note": "5±0.50 螺纹段长度"
+    },
+    "ThreadStartZ": {
+      "nominal": 16.0, "unit": "mm", "source_dimension": "dwg:Model:21B63", "role": "driving",
+      "note": "螺纹段下端距底面 16"
+    },
+    "M4Diameter": {
+      "nominal": 4.0, "unit": "mm", "source_dimension": "dwg:Model:21E1F", "role": "driving",
+      "note": "M4 螺纹"
+    },
+    "M4AxisFromTop": {
+      "nominal": 7.2, "unit": "mm", "source_dimension": "dwg:Model:21E48", "role": "driving",
+      "note": "顶面至 M4 轴线 7.2±0.05"
+    },
+    "M4AxisHeight": {
+      "nominal": 75.8, "unit": "mm", "role": "derived", "derived_from": "OverallHeight - M4AxisFromTop",
+      "note": "M4 径向孔轴线高度"
+    },
+    "M4Pitch": {
+      "nominal": 0.7, "unit": "mm", "source_dimension": "dwg:Model:21E1F", "role": "assumption",
+      "note": "M4 粗牙螺距 0.7（ISO 261）；图纸仅注 M4，未注螺距"
+    },
+    "M4PilotDiameter": {
+      "nominal": 3.3, "unit": "mm", "role": "derived", "derived_from": "M4Diameter - M4Pitch",
+      "note": "M4 底孔 Ø3.3"
+    },
+    "M4EntryChamfer": {
+      "nominal": 0.5, "unit": "mm", "source_text": "dwg:Model:21F26", "role": "driving",
+      "note": "M4 入口 C0.5"
+    },
+    "M4PilotLength": {
+      "nominal": 5.2, "unit": "mm", "role": "assumption",
+      "note": "底孔刀体长 5.2：外壁外 1.0，穿过 Ø21.2/Ø15.6 壁并进入内腔 1.4"
+    },
+    "M4ThreadLength": {
+      "nominal": 3.8, "unit": "mm", "role": "assumption",
+      "note": "M4 螺旋刀体长 3.8：穿过壁厚并进入内腔 1.0"
+    }
+  },
+  "reference_checks": [
+    {
+      "name": "axes_intersection_above_underside",
+      "nominal": 28.5,
+      "unit": "mm",
+      "source_dimension": "dwg:Model:21C3B",
+      "relation": "OverallHeight - DatumBDrop - AxesBelowDatumB",
+      "note": "(28.5) 为底面到两孔轴线交点的参考尺寸，用于校核 83、18.5 与 36。"
+    },
+    {
+      "name": "tooth_root_diameter",
+      "nominal": 42.1933,
+      "unit": "mm",
+      "source_dimension": "dwg:Model:256C5",
+      "relation": "BodyDiameter + 0.1933",
+      "note": "(42.1933) 为 A 向齿根参考直径；齿形算法应复现该值。"
+    }
+  ],
+  "features": [
+    {
+      "name": "BodyProfile",
+      "label": "轴向剖面回转体",
+      "operation": "revolve",
+      "axis": "Z",
+      "profile": [
+        [19.6, 0],
+        ["LowerStepDiameter / 2", "BottomChamfer"],
+        ["LowerStepDiameter / 2", "LowerStepHeight"],
+        ["BodyDiameter / 2", "LowerStepHeight"],
+        ["ToothTipDiameter / 2 - ToothCornerRadius", 1.8914213562373097, "ToothCornerRadius", -45, 0],
+        ["ToothTipDiameter / 2 - ToothCornerRadius", 53.60857864376269, "ToothCornerRadius", 0, 45],
+        ["BodyDiameter / 2", 54],
+        ["BodyDiameter / 2", 66],
+        [20.5, 66, 0.5, 0, 90],
+        [11.1, 66.5],
+        [11.1, 67, 0.5, -90, -180],
+        ["BossDiameter / 2", 83],
+        ["TopBoreDiameter / 2 + TopCornerRadius", 83],
+        ["TopBoreDiameter / 2 + TopCornerRadius", "OverallHeight - TopCornerRadius", "TopCornerRadius", 90, 180],
+        [-1.9, "M4AxisHeight", 10, 14.069867747572133, -14.069867747572133],
+        ["TopBoreDiameter / 2", 71],
+        [8.3, 71, 0.5, 180, 270],
+        [8.85, 70.5],
+        [8.85, 67],
+        [11.35, 67, 2.5, 180, 270],
+        ["ThreadPilotDiameter / 2", 64.5],
+        ["ThreadPilotDiameter / 2", 64, 0.5, 90, 0],
+        ["LowerBoreDiameter / 2", 23],
+        ["ThreadPilotDiameter / 2", 23],
+        ["ThreadPilotDiameter / 2", 16.75],
+        [19.25, "ThreadStartZ"],
+        [19.25, 3],
+        [18.9, 2.65],
+        [18.9, "BottomChamfer"],
+        [19.2, 0]
+      ],
+      "profile_note": "剖面按主剖视与 A/I 详图复核；表达式连接 Ø42/Ø39.8/Ø38/Ø37/Ø21.2/Ø15.6、底口 C0.3、R0.8、M4 轴线与齿顶带，其余坐标是图中量取的过渡点。",
+      "evidence": ["23E3D", "24298", "2645F", "26281", "27E4A", "27FEC", "21F4C", "219F1", "219C4", "26F3D", "25719", "21B63", "21E48", "26118", "26103", "21DA1"]
+    },
+    {
+      "name": "SerratedBody",
+      "label": "A 向 180 齿外圆",
+      "operation": "serrate",
+      "base": "BodyProfile",
+      "count": "ToothCount",
+      "pitch": "ToothPitch",
+      "tip_diameter": "ToothTipDiameter",
+      "corner_radius": "ToothCornerRadius",
+      "flank_angle_deg": "ToothFlankAngle",
+      "start_z": -1.0,
+      "height": "OverallHeight + 2",
+      "evidence": ["254FB", "2549D", "258E1", "25719", "26F3D", "25574", "256C5"]
+    },
+    {
+      "name": "LeftTool",
+      "label": "左斜孔刀体",
+      "operation": "cylinder",
+      "diameter": "SideHoleDiameter",
+      "height": "OverallHeight",
+      "z": "OverallHeight - DatumBDrop - AxesBelowDatumB",
+      "rotation_y": "-AxesAngle / 2"
+    },
+    {
+      "name": "RightTool",
+      "label": "右斜孔刀体",
+      "operation": "cylinder",
+      "diameter": "SideHoleDiameter",
+      "height": "OverallHeight",
+      "z": "OverallHeight - DatumBDrop - AxesBelowDatumB",
+      "rotation_y": "AxesAngle / 2"
+    },
+    {
+      "name": "CutLeft",
+      "label": "左斜孔",
+      "operation": "cut",
+      "base": "SerratedBody",
+      "tool": "LeftTool"
+    },
+    {
+      "name": "CutRight",
+      "label": "右斜孔",
+      "operation": "cut",
+      "base": "CutLeft",
+      "tool": "RightTool"
+    },
+    {
+      "name": "M38Cutter",
+      "label": "M38×1 螺旋刀体",
+      "operation": "thread_cut",
+      "major_diameter": "ThreadMajorDiameter",
+      "pilot_diameter": "ThreadPilotDiameter",
+      "pitch": "ThreadPitch",
+      "length": "ThreadLength",
+      "origin": ["0", "0", "ThreadStartZ"],
+      "rotation": {"axis": [1, 0, 0], "angle_deg": 0},
+      "callout": "M38×1",
+      "evidence": ["26415", "27F2D", "27C40", "2148F"],
+      "note": "轴向螺旋刀体位于 z=16..21，切入 Ø37 底孔壁。"
+    },
+    {
+      "name": "ThreadedBody",
+      "label": "下端 M38×1 内螺纹",
+      "operation": "cut",
+      "base": "CutRight",
+      "tool": "M38Cutter"
+    },
+    {
+      "name": "M4Cutter",
+      "label": "M4×0.7 螺旋刀体、Ø3.3 底孔与 C0.5",
+      "operation": "thread_cut",
+      "major_diameter": "M4Diameter",
+      "pilot_diameter": "M4PilotDiameter",
+      "pitch": "M4Pitch",
+      "length": "M4ThreadLength",
+      "origin": ["0", "-BossDiameter / 2", "M4AxisHeight"],
+      "rotation": {"axis": [1, 0, 0], "angle_deg": -90},
+      "pilot_start": -1.0,
+      "pilot_length": "M4PilotLength",
+      "entry_chamfer": "M4EntryChamfer",
+      "callout": "M4",
+      "evidence": ["21E1F", "21E48", "21F26", "21895", "21892", "260EF", "260E9", "26123", "260F4"],
+      "note": "刀体从 Ø21.2 外圆沿 -Y 进入，C0.5 入口，穿过壁厚进入 Ø15.6 内腔。"
+    },
+    {
+      "name": "Housing",
+      "label": "FH 8277-01 外壳（详模）",
+      "operation": "cut",
+      "base": "ThreadedBody",
+      "tool": "M4Cutter"
+    }
+  ],
+  "result": "Housing",
+  "checks": {
+    "side_hole_diameter": "SideHoleDiameter",
+    "side_hole_tools": ["LeftTool", "RightTool"],
+    "allow_split_hole_faces": true,
+    "expected": {
+      "body_diameter_mm": 42.7,
+      "overall_height_mm": 83.0,
+      "side_hole_diameter_mm": 26.5,
+      "side_hole_count": 2,
+      "axes_included_angle_deg": 90.0,
+      "axes_intersection_z_mm": 28.5,
+      "root_diameter_mm": 42.1933
+    },
+    "tolerances": {
+      "root_diameter_mm": 0.001
+    },
+    "step_tolerance_mm3": 2.0,
+    "probes": [
+      {"name": "outer_base_chamfer_void", "point": [19.75, 0, 0.10], "expect": "void"},
+      {"name": "outer_base_chamfer_material", "point": [19.75, 0, 0.20], "expect": "material"},
+      {"name": "inner_base_chamfer_void", "point": [19.02, 0, 0.10], "expect": "void"},
+      {"name": "inner_base_chamfer_material", "point": [19.02, 0, 0.25], "expect": "material"},
+      {"name": "radial_entry_chamfer_void", "point": [0, -10.52, "M4AxisHeight + 2.04"], "expect": "void"},
+      {"name": "radial_entry_chamfer_material", "point": [0, -9.96, "M4AxisHeight + 2.04"], "expect": "material"}
+    ],
+    "tooth_probe": {
+      "z": 5.0,
+      "radius": 21.26,
+      "angles_deg": [0, 30, 90, 182, 280],
+      "offset_deg": 1.0
+    },
+    "helix_probes": [
+      {"name": "M38x1_helix", "start": [18.78, 0, 17.013], "step": [0, 0, 0.125], "count": 16, "expect": "periodic_half"},
+      {"name": "M4x0.7_helix", "start": [1.85, -9.89, 75.8], "step": [0, 0.0875, 0], "count": 16, "expect": "periodic_half"}
+    ],
+    "recompute": [
+      {"parameter": "SideHoleDiameter", "delta": 0.1, "assert": "volume_decreases"},
+      {"parameter": "AxesAngle", "delta": 2.0, "assert": "included_angle_changes"}
+    ]
+  },
+  "assumptions": [
+    "M4 粗牙螺距 0.7 按 ISO 261；图纸仅注 M4。",
+    "M4 底孔与螺旋刀体长度按穿透 Ø21.2/Ø15.6 壁并进入内腔 1.0–1.4 mm 取值，保证通孔。",
+    "剖面中未直接标注的过渡坐标由主剖视、A 向和 I 处详图按名义几何复核。"
+  ],
+  "omissions": [
+    "未建 Ø16.2 局部槽的独立特征，剖面上由 Ø15.6→Ø16.6→Ø17.7 的过渡点近似。",
+    "M4 按通孔建模，未建 135° 钻尖；图中 135°/45° 用于入口倒角与底孔过渡复核。",
+    "未建尺寸公差、形位公差、表面粗糙度、抛光与镀铬；验证对象为名义几何。",
+    "未建材料锻造流线、热处理与薄壁变形补偿。"
+  ],
+  "scope": "完整主剖视外形、A 向 180 齿、2×Ø26.5 斜孔、M38×1 与 M4×0.7 螺纹、底口 C0.3 与 M4 C0.5"
+}

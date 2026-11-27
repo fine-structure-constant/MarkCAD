@@ -10,7 +10,7 @@
   ],
   "properties": {
     "format": {"const": "cad-part-design"},
-    "version": {"const": 1},
+    "version": {"const": 2},
     "part": {
       "type": "string",
       "minLength": 1,
@@ -62,14 +62,25 @@
   },
   "$defs": {
     "expression": {"type": "string", "minLength": 1},
+    "expression_or_number": {
+      "oneOf": [
+        {"type": "number"},
+        {"$ref": "#/$defs/expression"}
+      ]
+    },
     "dimension": {
       "type": "object",
-      "required": ["nominal", "unit", "source_dimension", "role"],
+      "required": ["nominal", "unit", "role"],
       "properties": {
         "nominal": {"type": "number"},
-        "unit": {"enum": ["mm", "deg"]},
+        "unit": {"enum": ["mm", "deg", "count"]},
+        "role": {"enum": ["driving", "reference", "assumption", "derived"]},
         "source_dimension": {"type": "string", "pattern": "^dwg:"},
-        "role": {"enum": ["driving", "reference"]},
+        "source_field": {
+          "enum": ["value", "quantity", "thread_pitch", "tolerance_upper", "tolerance_lower"]
+        },
+        "source_text": {"type": "string", "pattern": "^dwg:"},
+        "derived_from": {"$ref": "#/$defs/expression"},
         "note": {"type": "string"}
       },
       "additionalProperties": true
@@ -87,20 +98,109 @@
       },
       "additionalProperties": true
     },
+    "profile_entry": {
+      "type": "array",
+      "items": false,
+      "prefixItems": [
+        {"$ref": "#/$defs/expression_or_number"},
+        {"$ref": "#/$defs/expression_or_number"},
+        {"$ref": "#/$defs/expression_or_number"},
+        {"$ref": "#/$defs/expression_or_number"},
+        {"$ref": "#/$defs/expression_or_number"}
+      ],
+      "oneOf": [
+        {"minItems": 2, "maxItems": 2},
+        {"minItems": 5, "maxItems": 5}
+      ]
+    },
+    "vector": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/expression_or_number"}
+    },
+    "rotation": {
+      "type": "object",
+      "required": ["axis", "angle_deg"],
+      "properties": {
+        "axis": {"$ref": "#/$defs/vector"},
+        "angle_deg": {"$ref": "#/$defs/expression_or_number"}
+      },
+      "additionalProperties": true
+    },
     "feature": {
       "type": "object",
       "required": ["name", "label", "operation"],
       "properties": {
         "name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
         "label": {"type": "string", "minLength": 1},
-        "operation": {"enum": ["cylinder", "fuse", "cut"]},
-        "diameter": {"$ref": "#/$defs/expression"},
-        "height": {"$ref": "#/$defs/expression"},
-        "z": {"$ref": "#/$defs/expression"},
-        "rotation_y": {"$ref": "#/$defs/expression"},
+        "operation": {"enum": ["cylinder", "fuse", "cut", "revolve", "serrate", "thread_cut"]},
+        "diameter": {"$ref": "#/$defs/expression_or_number"},
+        "height": {"$ref": "#/$defs/expression_or_number"},
+        "z": {"$ref": "#/$defs/expression_or_number"},
+        "rotation_y": {"$ref": "#/$defs/expression_or_number"},
         "base": {"type": "string"},
         "tool": {"type": "string"},
-        "visibility": {"enum": ["hidden", "visible"]}
+        "visibility": {"enum": ["hidden", "visible"]},
+        "axis": {"enum": ["Z"]},
+        "profile": {
+          "type": "array",
+          "minItems": 3,
+          "items": {"$ref": "#/$defs/profile_entry"}
+        },
+        "count": {"$ref": "#/$defs/expression_or_number"},
+        "pitch": {"$ref": "#/$defs/expression_or_number"},
+        "tip_diameter": {"$ref": "#/$defs/expression_or_number"},
+        "corner_radius": {"$ref": "#/$defs/expression_or_number"},
+        "flank_angle_deg": {"$ref": "#/$defs/expression_or_number"},
+        "start_z": {"$ref": "#/$defs/expression_or_number"},
+        "origin": {"$ref": "#/$defs/vector"},
+        "rotation": {"$ref": "#/$defs/rotation"},
+        "pilot_start": {"$ref": "#/$defs/expression_or_number"},
+        "pilot_length": {"$ref": "#/$defs/expression_or_number"},
+        "entry_chamfer": {"$ref": "#/$defs/expression_or_number"},
+        "major_diameter": {"$ref": "#/$defs/expression_or_number"},
+        "pilot_diameter": {"$ref": "#/$defs/expression_or_number"},
+        "callout": {"type": "string"},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "point_probe": {
+      "type": "object",
+      "required": ["name", "point", "expect"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "point": {"$ref": "#/$defs/vector"},
+        "expect": {"enum": ["material", "void"]}
+      },
+      "additionalProperties": true
+    },
+    "helix_probe": {
+      "type": "object",
+      "required": ["name", "start", "step", "count"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "start": {"$ref": "#/$defs/vector"},
+        "step": {"$ref": "#/$defs/vector"},
+        "count": {"type": "integer", "minimum": 4},
+        "expect": {"const": "periodic_half"}
+      },
+      "additionalProperties": true
+    },
+    "tooth_probe": {
+      "type": "object",
+      "required": ["z", "radius", "angles_deg", "offset_deg"],
+      "properties": {
+        "z": {"$ref": "#/$defs/expression_or_number"},
+        "radius": {"$ref": "#/$defs/expression_or_number"},
+        "angles_deg": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number"}
+        },
+        "offset_deg": {"type": "number", "exclusiveMinimum": 0}
       },
       "additionalProperties": true
     },
@@ -119,6 +219,24 @@
           "type": "object",
           "additionalProperties": {"type": "number"}
         },
+        "tolerances": {
+          "type": "object",
+          "additionalProperties": {"type": "number", "minimum": 0}
+        },
+        "step_tolerance_mm3": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Maximum STEP round-trip volume difference; envelope and local probes are checked separately."
+        },
+        "probes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/point_probe"}
+        },
+        "helix_probes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/helix_probe"}
+        },
+        "tooth_probe": {"$ref": "#/$defs/tooth_probe"},
         "recompute": {
           "type": "array",
           "minItems": 1,

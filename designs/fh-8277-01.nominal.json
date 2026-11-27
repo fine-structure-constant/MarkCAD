@@ -1,6 +1,6 @@
 {
   "format": "cad-part-design",
-  "version": 1,
+  "version": 2,
   "part": "FH 8277-01 - nominal prototype",
   "coordinates": {
     "origin": "barrel underside centre; +Z toward the boss",
@@ -190,7 +190,8 @@
     "recompute": [
       {"parameter": "SideHoleDiameter", "delta": 0.1, "assert": "volume_decreases"},
       {"parameter": "AxesAngle", "delta": 2.0, "assert": "included_angle_changes"}
-    ]
+    ],
+    "step_tolerance_mm3": 2.0
   },
   "omissions": [
     "未建 Ø42.7 齿顶包络与外圆细齿，现有外径为图纸的 Ø42 基面；详模阶段再按 A 向详图完成 180 齿。",
