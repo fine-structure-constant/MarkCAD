@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://markcad.invalid/schemas/drawing-markup.schema.json",
+  "title": "Drawing 2D markup",
+  "description": "Normalized, traceable reading evidence for one drawing.",
+  "type": "object",
+  "required": [
+    "format", "version", "source", "length_unit",
+    "dimensions", "texts", "views", "diagnostics"
+  ],
+  "properties": {
+    "format": {"const": "cad-drawing-markup"},
+    "version": {"const": 1},
+    "generated_by": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["file", "sha256"],
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "bytes": {"type": "integer", "minimum": 0},
+        "format_code": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "length_unit": {"enum": ["mm", "inch", "drawing_units"]},
+    "settings": {"type": "object"},
+    "entity_summary": {"type": "object"},
+    "dimensions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/dimension"}
+    },
+    "texts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "views": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/view"}
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/diagnostic"}
+    }
+  },
+  "$defs": {
+    "dimension": {
+      "type": "object",
+      "required": [
+        "id", "raw_entity", "measured_value", "drawing_callout",
+        "normalized", "views", "status"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^dwg:"},
+        "raw_entity": {
+          "type": "object",
+          "required": ["layout", "handle", "type"],
+          "properties": {
+            "layout": {"type": "string"},
+            "handle": {"type": "string"},
+            "type": {"type": "string"},
+            "block": {"type": ["string", "null"]},
+            "subtypes": {"type": "array", "items": {"type": "string"}}
+          },
+          "additionalProperties": true
+        },
+        "measured_value": {
+          "type": "object",
+          "required": ["value", "unit"],
+          "properties": {
+            "value": {"type": "number"},
+            "unit": {"enum": ["mm", "deg"]}
+          },
+          "additionalProperties": true
+        },
+        "drawing_callout": {"type": "string"},
+        "raw_callout": {"type": "string"},
+        "normalized": {
+          "type": "object",
+          "required": ["quantity", "kind", "reference"],
+          "properties": {
+            "quantity": {"type": "integer", "minimum": 1},
+            "kind": {"enum": ["linear", "diameter", "radius", "angle", "thread"]},
+            "reference": {"type": "boolean"},
+            "tolerance": {
+              "oneOf": [
+                {"type": "null"},
+                {
+                  "type": "object",
+                  "required": ["upper", "lower", "unit"],
+                  "properties": {
+                    "upper": {"type": "number"},
+                    "lower": {"type": "number"},
+                    "unit": {"enum": ["mm", "deg"]}
+                  },
+                  "additionalProperties": true
+                }
+              ]
+            },
+            "thread": {
+              "oneOf": [
+                {"type": "null"},
+                {
+                  "type": "object",
+                  "required": ["designation", "pitch_mm"],
+                  "properties": {
+                    "designation": {"type": "string"},
+                    "pitch_mm": {"type": ["number", "null"]}
+                  },
+                  "additionalProperties": true
+                }
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "role_hint": {
+          "type": ["string", "null"],
+          "enum": ["reference", "thread", "driving", null]
+        },
+        "views": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "status": {"enum": ["interpreted", "needs_review"]},
+        "diagnostics": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/diagnostic"}
+        }
+      },
+      "additionalProperties": true
+    },
+    "text": {
+      "type": "object",
+      "required": ["id", "type", "content"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^dwg:"},
+        "type": {"type": "string"},
+        "tag": {"type": ["string", "null"]},
+        "content": {"type": "string"},
+        "plain_text": {"type": "string"},
+        "layer": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "view": {
+      "type": "object",
+      "required": [
+        "id", "label", "label_handles", "scale", "basis",
+        "dimension_ids", "status"
+      ],
+      "properties": {
+        "id": {"type": "string"},
+        "label": {"type": "string"},
+        "label_handles": {"type": "array", "items": {"type": "string"}},
+        "scale": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "basis": {"type": "string"},
+        "dimension_ids": {"type": "array", "items": {"type": "string"}},
+        "evidence_handles": {"type": "array", "items": {"type": "string"}},
+        "status": {"enum": ["confirmed", "needs_review"]}
+      },
+      "additionalProperties": true
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["code", "severity", "message"],
+      "properties": {
+        "code": {"type": "string"},
+        "severity": {"enum": ["info", "warning", "error"]},
+        "message": {"type": "string"},
+        "handles": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

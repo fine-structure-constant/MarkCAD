@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://markcad.invalid/schemas/drawing-evidence.schema.json",
+  "title": "Raw drawing evidence",
+  "description": "Entities extracted from a DWG with their original group codes.",
+  "type": "object",
+  "required": ["format", "version", "source", "settings", "entity_counts", "entities", "diagnostics"],
+  "properties": {
+    "format": {"const": "cad-drawing-evidence"},
+    "version": {"const": 1},
+    "generated_by": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["file", "sha256"],
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "bytes": {"type": "integer", "minimum": 0},
+        "format_code": {"type": "string"},
+        "encoding": {"type": "string"},
+        "console": {"type": "string"},
+        "language": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "settings": {"type": "object", "additionalProperties": true},
+    "entity_counts": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["handle", "type", "dxf"],
+        "properties": {
+          "handle": {"type": ["string", "integer"]},
+          "type": {"type": "string"},
+          "layer": {"type": ["string", "null"]},
+          "layout": {"type": ["string", "null"]},
+          "dxf": {
+            "type": "array",
+            "items": {"type": "array", "minItems": 2}
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/diagnostic"}
+    }
+  },
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "required": ["code", "severity", "message"],
+      "properties": {
+        "code": {"type": "string"},
+        "severity": {"enum": ["info", "warning", "error"]},
+        "message": {"type": "string"},
+        "handles": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,141 @@
+{
+  "format": "markcad-views-profile",
+  "version": 1,
+  "drawing": "FH 8277-01.dwg",
+  "notes": [
+    "View regions follow the sheet layout in the archived DWG print preview.",
+    "The left radial section is labelled by the A cutting-plane arrow; the A-direction detail below it shows the 180-tooth pattern at 5:1.",
+    "Detail I is the lower-mouth enlargement at 5:1."
+  ],
+  "views": [
+    {
+      "id": "main-section",
+      "label": "主剖视（右侧轴向剖视）",
+      "basis": "axial section on the right of the sheet; 1:1 title-block scale",
+      "label_handles": [
+        "2704B"
+      ],
+      "dimension_handles": [
+        "27F2D",
+        "27E4A",
+        "27C40",
+        "26F3D",
+        "26464",
+        "2645F",
+        "2641A",
+        "26415",
+        "262A9",
+        "26281",
+        "26249",
+        "24298",
+        "23E3D",
+        "23D08",
+        "22477",
+        "22469",
+        "2237E",
+        "2235B",
+        "22330",
+        "2230D",
+        "222FC",
+        "221F2",
+        "21F4C",
+        "21E48",
+        "21E1F",
+        "21DED",
+        "21DA1",
+        "21B63",
+        "21B34",
+        "21ABA",
+        "219F1",
+        "219C4"
+      ],
+      "evidence_handles": [
+        "24117",
+        "26A3C",
+        "28BE0",
+        "28BC6"
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "view-a",
+      "label": "A 向径向剖视",
+      "basis": "left radial section below the A cutting-plane arrow; 1:1",
+      "label_handles": [
+        "237DA"
+      ],
+      "dimension_handles": [
+        "27FEC",
+        "24FB2",
+        "22524",
+        "224EF",
+        "21CF4",
+        "21C3B",
+        "21BAD"
+      ],
+      "evidence_handles": [
+        "261D5",
+        "2554D",
+        "22C6E"
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "detail-a",
+      "label": "A 向齿形详图 5:1",
+      "basis": "tooth-profile detail below the radial section; 5:1",
+      "label_handles": [
+        "27229",
+        "237D8"
+      ],
+      "dimension_handles": [
+        "258E1",
+        "25719",
+        "254FB",
+        "2549D",
+        "256C5",
+        "25574"
+      ],
+      "evidence_handles": [
+        "258E1",
+        "25719",
+        "254FB",
+        "2549D"
+      ],
+      "scale": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "detail-i",
+      "label": "I 处放大 5:1",
+      "basis": "lower-mouth enlargement below the radial section; 5:1",
+      "label_handles": [
+        "260D4",
+        "260D5"
+      ],
+      "dimension_handles": [
+        "260EF",
+        "260E9",
+        "26123",
+        "260F4"
+      ],
+      "evidence_handles": [
+        "26118",
+        "26103",
+        "21F26"
+      ],
+      "scale": [
+        5,
+        1
+      ]
+    }
+  ]
+}
