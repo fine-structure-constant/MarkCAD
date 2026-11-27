@@ -107,6 +107,34 @@ def test_build_end_to_end(tmp_path):
 
 
 @pytest.mark.integration
+def test_sleeve_build_end_to_end(tmp_path):
+    freecad = _freecad_python()
+    if freecad is None:
+        pytest.skip("FreeCAD Python is not available.")
+    drawing = tmp_path / "sleeve.drawing.json"
+    assert main([
+        "markup", str(ROOT / "tests" / "fixtures" / "fh-7128-06.evidence.json"),
+        "--views", str(ROOT / "designs" / "fh-7128-06.views.json"), "--output", str(drawing),
+    ]) == 0
+    assert main([
+        "build", str(ROOT / "designs" / "fh-7128-06.design.json"), "--markup", str(drawing),
+        "--freecad-python", str(freecad), "--output", str(tmp_path), "--timeout", "180",
+    ]) == 0
+    report = read_json(tmp_path / "FH 7128-06.validation.json")
+    validate_json(report, "validation-report.schema.json")
+    assert report["measurements"]["body_diameter_mm"] == pytest.approx(29.0, abs=1e-6)
+    assert report["measurements"]["overall_height_mm"] == pytest.approx(12.0, abs=1e-6)
+    assert "side_hole_count" not in report["measurements"]
+    assert report["recompute"] == []
+    assert report["native_reopen"]["visible"] is True
+    for key in ("native_reopen", "step_reopen"):
+        reopened = report[key]
+        assert reopened["valid_solids"] == 1
+        assert len(reopened["detail_probes"]) == 15
+        assert all(reopened["detail_probes"].values())
+
+
+@pytest.mark.integration
 def test_detailed_build_end_to_end(tmp_path):
     freecad = _freecad_python()
     if freecad is None:
