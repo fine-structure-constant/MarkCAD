@@ -129,3 +129,72 @@ def test_markup_is_json_serialisable(markup):
     text = json.dumps(markup, ensure_ascii=False)
     assert "外" in text and "壳" in text
     assert "M38×1" in text
+
+
+def test_sleeve_section_links_real_contour_to_calibrated_dimensions(sleeve_evidence, sleeve_views):
+    result = build_markup(sleeve_evidence, sleeve_views)
+    validate_json(result, "drawing-markup.schema.json")
+    section, = result["views"]
+    assert section["status"] == "confirmed"
+    geometry = section["geometry"]
+    assert geometry["length_unit"] == "mm"
+    entities = {item["handle"]: item for item in geometry["entities"]}
+    links = {item["annotation_id"]: item["target_ids"] for item in geometry["links"]}
+    assert len(entities) == 19
+    assert len(links) == 12
+
+    bore = next(dim for dim in result["dimensions"] if dim["id"] == "dwg:Model:21EEE")
+    right = entities["2148F"]
+    left = entities["21467"]
+    assert links[bore["id"]] == [left["id"], right["id"]]
+    assert bore["raw_entity"]["definition_points"]["14"] == right["drawing"]["start"] + [0.0]
+    assert right["actual"]["start"] == pytest.approx([13.1, 11.7], abs=1e-4)
+    assert right["actual"]["start"][0] - left["actual"]["start"][0] == pytest.approx(
+        bore["measured_value"]["value"], abs=1e-4,
+    )
+
+    upper_round = entities["2146B"]
+    assert links["dwg:Model:21917"] == [upper_round["id"]]
+    assert upper_round["actual"]["radius"] == 0.3
+    assert upper_round["actual"]["end_angle_rad"] == upper_round["drawing"]["end_angle_rad"]
+    assert links["dwg:Model:2179B"] == [entities["21493"]["id"]]
+
+
+def test_invalid_geometry_and_unassigned_annotation_require_review(sleeve_evidence, sleeve_views):
+    view = sleeve_views["views"][0]
+    view["dimension_handles"].remove("21661")
+    view["geometry"]["entity_handles"].append("21791")
+    sleeve_evidence["entities"] = [
+        record for record in sleeve_evidence["entities"] if record["handle"] != "2148F"
+    ]
+    result = build_markup(sleeve_evidence, sleeve_views)
+    view, = result["views"]
+    assert view["status"] == "needs_review"
+    assert {entry["handles"][0] for entry in result["diagnostics"]
+            if entry["code"] == "invalid_view_geometry"} == {"2148F", "21791"}
+    assert {entry["handles"][0] for entry in result["diagnostics"]
+            if entry["code"] == "unresolved_geometry_link"} == {"21EEE", "21661"}
+    assert len(view["geometry"]["links"]) == 10
+
+
+def test_profile_hash_rejects_geometry_for_a_different_drawing(sleeve_evidence, sleeve_views):
+    sleeve_evidence["source"]["sha256"] = "a" * 64
+    with pytest.raises(ValidationError, match="drawing_sha256"):
+        build_markup(sleeve_evidence, sleeve_views)
+
+
+def test_circle_coordinates_scale_in_configured_layout(sleeve_evidence, sleeve_views):
+    sleeve_evidence["entities"].append({
+        "handle": "C1", "type": "CIRCLE", "layout": "Sheet",
+        "dxf": [[10, [12, 24, 0]], [40, 4]],
+    })
+    sleeve_views["views"][0]["geometry"] = {
+        "layout": "Sheet", "origin": [10, 20], "entity_handles": ["C1"],
+    }
+    result = build_markup(sleeve_evidence, sleeve_views)
+    view, = result["views"]
+    assert view["status"] == "confirmed"
+    circle, = view["geometry"]["entities"]
+    assert circle["id"] == "dwg:Sheet:C1"
+    assert circle["actual"] == {"center": [1, 2], "radius": 2}
+    validate_json(result, "drawing-markup.schema.json")

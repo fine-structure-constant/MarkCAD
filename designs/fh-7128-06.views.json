@@ -2,6 +2,7 @@
   "format": "markcad-views-profile",
   "version": 1,
   "drawing": "FH 7128-06.dwg",
+  "drawing_sha256": "54cee9d2f167001dc29d4e268dc3943b74c3c72439390b1bec3971304eac0de4",
   "views": [
     {
       "id": "axial-section",
@@ -10,7 +11,29 @@
       "label_handles": ["221C5"],
       "scale": [2, 1],
       "dimension_handles": ["21EEE", "21925", "21917", "21720", "21661", "215BD", "21528", "2150C", "214F9", "214D5", "214C4"],
-      "evidence_handles": ["21462", "2179B", "21791", "2149C", "2149B", "21493", "2149D", "21490", "221C4", "221C6", "21A3F"]
+      "evidence_handles": ["21462", "21791", "221C4", "221C6", "21A3F"],
+      "geometry": {
+        "origin": [99.0639, 162.802],
+        "entity_handles": [
+          "21469", "2149B", "21491", "2149C", "21463", "21493", "2148F",
+          "2149D", "21494", "2146C", "21490", "21465", "2146B", "2146A",
+          "21472", "21467", "2146E", "21470", "2146F"
+        ],
+        "links": [
+          {"annotation_handle": "214D5", "target_handles": ["21465", "21491"], "basis": "Ø29 为剖面两侧的外圆柱壁间距。"},
+          {"annotation_handle": "21EEE", "target_handles": ["21467", "2148F"], "basis": "Ø26.2 定义点落在上段孔壁顶端。"},
+          {"annotation_handle": "21661", "target_handles": ["21470", "21494"], "basis": "Ø25.5 定义点落在中段孔壁底端。"},
+          {"annotation_handle": "214C4", "target_handles": ["2146F", "21490"], "basis": "Ø27 定义点落在下段孔壁底端。"},
+          {"annotation_handle": "214F9", "target_handles": ["21469", "2146C"], "basis": "2 mm 从底面量至第一台阶。"},
+          {"annotation_handle": "2150C", "target_handles": ["2146C", "21463"], "basis": "10 mm 从第一台阶量至顶面。"},
+          {"annotation_handle": "215BD", "target_handles": ["2146C", "2149D", "2146E"], "basis": "2.5 mm 从第一台阶量至锥面上沿。"},
+          {"annotation_handle": "21528", "target_handles": ["21469", "21463"], "basis": "括号内总高 12 mm 跨底面和顶面。"},
+          {"annotation_handle": "21720", "target_handles": ["2149D", "2146E"], "basis": "90° 为两侧锥面斜线延伸后相交的夹角。"},
+          {"annotation_handle": "21917", "target_handles": ["2146B"], "basis": "上方 R0.3 标注指向左上外圆角。"},
+          {"annotation_handle": "21925", "target_handles": ["2146A"], "basis": "下方 R0.3 标注指向左下外圆角。"},
+          {"annotation_handle": "2179B", "target_handles": ["21493"], "basis": "倒角标注的引线 21791 指向右上孔口。"}
+        ]
+      }
     }
   ]
 }

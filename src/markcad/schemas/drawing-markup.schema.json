@@ -60,7 +60,15 @@
             "handle": {"type": "string"},
             "type": {"type": "string"},
             "block": {"type": ["string", "null"]},
-            "subtypes": {"type": "array", "items": {"type": "string"}}
+            "subtypes": {"type": "array", "items": {"type": "string"}},
+            "definition_points": {
+              "type": "object",
+              "propertyNames": {"pattern": "^1[0-6]$"},
+              "additionalProperties": {
+                "type": "array", "minItems": 3, "maxItems": 3,
+                "items": {"type": "number"}
+              }
+            }
           },
           "additionalProperties": true
         },
@@ -162,9 +170,80 @@
         "basis": {"type": "string"},
         "dimension_ids": {"type": "array", "items": {"type": "string"}},
         "evidence_handles": {"type": "array", "items": {"type": "string"}},
+        "geometry": {"$ref": "#/$defs/view_geometry"},
         "status": {"enum": ["confirmed", "needs_review"]}
       },
       "additionalProperties": true
+    },
+    "view_geometry": {
+      "type": "object",
+      "required": ["layout", "origin", "length_unit", "entities", "links"],
+      "properties": {
+        "layout": {"type": "string", "minLength": 1},
+        "origin": {"$ref": "#/$defs/xy"},
+        "length_unit": {"enum": ["mm", "inch", "drawing_units"]},
+        "entities": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/contour_entity"}
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["annotation_id", "target_ids", "basis"],
+            "properties": {
+              "annotation_id": {"type": "string", "pattern": "^dwg:"},
+              "target_ids": {
+                "type": "array", "minItems": 1, "uniqueItems": true,
+                "items": {"type": "string", "pattern": "^dwg:"}
+              },
+              "basis": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "xy": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "number"}
+    },
+    "contour_entity": {
+      "type": "object",
+      "required": ["id", "handle", "type", "layer", "drawing", "actual"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^dwg:"},
+        "handle": {"type": "string", "minLength": 1},
+        "type": {"enum": ["LINE", "ARC", "CIRCLE"]},
+        "layer": {"type": ["string", "null"]},
+        "drawing": {"$ref": "#/$defs/contour_coordinates"},
+        "actual": {"$ref": "#/$defs/contour_coordinates"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "LINE"}}},
+          "then": {"properties": {"drawing": {"required": ["start", "end"]}, "actual": {"required": ["start", "end"]}}}
+        },
+        {
+          "if": {"properties": {"type": {"enum": ["ARC", "CIRCLE"]}}},
+          "then": {"properties": {"drawing": {"required": ["center", "radius"]}, "actual": {"required": ["center", "radius"]}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "ARC"}}},
+          "then": {"properties": {"drawing": {"required": ["start_angle_rad", "end_angle_rad"]}, "actual": {"required": ["start_angle_rad", "end_angle_rad"]}}}
+        }
+      ]
+    },
+    "contour_coordinates": {
+      "type": "object",
+      "properties": {
+        "start": {"$ref": "#/$defs/xy"},
+        "end": {"$ref": "#/$defs/xy"},
+        "center": {"$ref": "#/$defs/xy"},
+        "radius": {"type": "number", "exclusiveMinimum": 0},
+        "start_angle_rad": {"type": "number"},
+        "end_angle_rad": {"type": "number"}
+      },
+      "additionalProperties": false
     },
     "diagnostic": {
       "type": "object",

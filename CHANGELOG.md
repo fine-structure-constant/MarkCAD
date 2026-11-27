@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- FH 7128-06 sleeve case with a revolved profile and 15 local probes.
+- Optional view geometry with source handles, calibrated local coordinates
+  and explicit annotation-to-contour links. Dimension definition points retain
+  their original group-code values.
+
+### Changed
+
+- Side-hole measurements run only when the design configures the required
+  pair of tools and its diameter parameter.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added
