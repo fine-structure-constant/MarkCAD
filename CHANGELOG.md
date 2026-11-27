@@ -6,6 +6,49 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-27
+
+### Added
+
+- Part-design contract v2 with dimension roles (`driving`, `reference`,
+  `assumption`, `derived`), `count` units, source fields for quantity and
+  thread pitch, numeric drawing-text sources and derived expressions.
+- Feature operations `revolve` (radial line/arc profile), `serrate` (closed
+  tooth envelope) and `thread_cut` (helical 60° nominal thread with optional
+  pilot and entry chamfer).
+- Declarative detail probes: material/void points, tooth-valley alternation
+  and helix periodicity; probes run on the native shape, the saved document
+  and the STEP re-import.
+- Detailed FH 8277-01 design: 28 driving, 2 reference, 3 derived and 3
+  assumption dimensions covering 180 teeth, M38×1, M4×0.7, bottom chamfer
+  and top corner radius.
+- Validation report detail section for serration/thread parameters and probe
+  results; per-field expected tolerances for measurements.
+
+### Changed
+
+- The nominal design now uses contract v2; v1 documents are rejected.
+- STEP acceptance compares volume change against the design tolerance plus
+  envelope delta (≤0.001 mm) and the shared local probes; the earlier
+  boolean symmetric-difference check was removed because it is prohibitively
+  slow on 1000-face threaded solids and adds no local-shape information.
+- `markcad build` default timeout is 1800 s and timeouts are reported as
+  compile errors instead of tracebacks.
+
+### Verified
+
+- Detailed FH 8277-01 build with FreeCAD 1.0: Ø42.700 mm envelope, 83.000 mm
+  height, 2×Ø26.50 mm side holes at 90.000°, axes intersection Z=28.500 mm,
+  root Ø42.1933 mm, volume 18427.3728 mm³ and 1,099 faces.
+- STEP re-import yields one valid solid with 1,099 faces; volume difference
+  0.93565 mm³, envelope difference 3.6e-15 mm, and all nine local probes pass
+  on both the native result and the re-imported solid.
+- Editing the side-hole diameter from 26.5 to 26.6 mm reduces the volume to
+  18398.65 mm³; editing the included angle from 90° to 92° recomputes to
+  92.000°.
+- GUI build reopens from disk with the housing visible
+  (`native_reopen.visible: true`, screenshot archived under `build/`).
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

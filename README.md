@@ -10,12 +10,14 @@
 | --- | --- | --- |
 | DWG → 原始证据 | 已实现。AutoLISP 把记录写入临时文件，再按图纸代码页（本例 ANSI_936 → gb18030）解码，避免控制台 stdout 把中文替换为 U+FFFD。归档证据本身中文完整。 | `markcad extract`；本机 AutoCAD 2025 实测；归档 754 条记录、49 个尺寸作为回归基线。 |
 | 原始证据 → 二维标记 | 已实现。49 个尺寸、句柄、视图归属、数量/直径/公差/参考尺寸/螺纹归一化。 | `markcad markup`；归档案例与样例测试。 |
-| 三维设计标记 → 校验 | 已实现。单位、出处哈希、尺寸绑定、表达式、特征顺序、参考校核和验收项逐项检查。 | `markcad check`；故障注入测试。 |
-| 三维设计标记 → CAD | 首阶段名义原型已实现。FreeCAD 原生 FCStd、STEP、改参检查和独立回读报告。 | `markcad build`；本机 FreeCAD 1.0 实测。 |
-| 细节特征迁移 | 未完成。细齿、两处实体螺纹、倒圆与倒角仍在归档脚本中，尚未迁入三维标记。 | 见 [实施计划](CAD重建与设计语言/02_项目计划与复用资料/实施计划.md)。 |
-| 全链路盲测 | 未开始。 | 同上。 |
+| 三维设计标记 → 校验 | 已实现契约 v2。驱动、参考、派生与假设四类尺寸，数量/螺纹/文字来源，回转、齿形和螺纹刀体特征，参考校核与探针逐项检查。 | `markcad check`；名义与详细两套设计标记、故障注入测试。 |
+| 三维设计标记 → CAD | 名义原型与详细模型均已实现。详细模型含 180 齿、M38×1 与 M4×0.7 两处螺纹、底口倒角；输出 FreeCAD 原生 FCStd、STEP、改参检查和独立回读报告。 | `markcad build`；本机 FreeCAD 1.0 实测。 |
+| 细节特征迁移 | 已完成。细齿、两处螺纹、倒圆与倒角均由三维标记驱动，不再依赖归档脚本。 | 详细设计标记、后端探针与验证报告。 |
+| 全链路盲测 | 未开始。 | 见 [实施计划](CAD重建与设计语言/02_项目计划与复用资料/实施计划.md)。 |
 
 本机已验证环境：Windows 10.0.26300、Python 3.12、AutoCAD 2025、FreeCAD 1.0。其他环境需要按 [配置示例](examples/config.example.json) 提供本机路径。
+
+详细模型实测：齿顶包络 Ø42.700 mm、高 83.000 mm、2×Ø26.50 mm 斜孔成 90.000°，齿根 Ø42.1933 mm，体积 18427.3728 mm³，原生与 STEP 回读均为 1,099 面；STEP 体积差 0.93565 mm³，包络差 3.6×10⁻¹⁵ mm，九项局部探针在两种格式上全部通过。孔径由 26.5 改 26.6 mm、夹角由 90° 改 92° 均能同步重算。
 
 ## 快速开始
 
@@ -48,7 +50,15 @@ markcad build designs/fh-8277-01.nominal.json \
   --markup build/fh-8277-01/fh-8277-01.drawing.json \
   --config config.json \
   --output build/fh-8277-01/nominal
+
+markcad build designs/fh-8277-01.detailed.json \
+  --markup build/fh-8277-01/fh-8277-01.drawing.json \
+  --config config.json \
+  --output build/fh-8277-01/detailed \
+  --timeout 2400
 ```
+
+详细模型含 180 齿和两处螺旋螺纹，构建与 STEP 回读需要数分钟到十几分钟；默认超时为 1800 秒，慢机器可再调大。
 
 从原 DWG 重新提取（调用本机 AutoCAD 控制台，需要有效用户配置）：
 
@@ -59,7 +69,7 @@ markcad extract "CAD重建与设计语言/01_FH8277-01重建案例/输入/FH 827
   --output-dir build/fh-8277-01/extracted
 ```
 
-`build` 产物包括同名 `.FCStd`、`.step` 和 `.validation.json`。构建默认启动 FreeCAD 图形界面子进程，以便写入 `GuiDocument.xml`，让原生文件从磁盘重开时外壳默认可见；`--headless` 不写界面状态，而且本机无 OpenGL 时改参重算会失败。加 `--screenshot <png>` 可在 GUI 构建后保存视图截图。
+`build` 产物包括同名 `.FCStd`、`.step` 和 `.validation.json`。构建默认启动 FreeCAD 图形界面子进程，以便写入 `GuiDocument.xml`，让原生文件从磁盘重开时外壳默认可见；`--headless` 不写界面状态，而且本机无 OpenGL 时改参重算会失败。加 `--screenshot <png>` 可在 GUI 构建后保存视图截图。验证报告中的 `detail` 和 `detail_probes` 记录齿形、螺纹参数与局部采样；回转轮廓、齿形和螺纹是静态特征，改其尺寸需重新编译标记，侧孔直径和夹角可在 FreeCAD 内直接改参重算。
 
 归档完整性用清单单独核对：
 
@@ -75,7 +85,7 @@ markcad archive-check "CAD重建与设计语言/01_FH8277-01重建案例/档案�
 | --- | --- |
 | [src/markcad](src/markcad) | 提取、标记、校验、编译实现与 CLI。 |
 | [src/markcad/schemas](src/markcad/schemas) | 四类 JSON 契约的模式定义。 |
-| [designs](designs) | FH 8277-01 的三维设计标记和视图归属配置。 |
+| [designs](designs) | FH 8277-01 的名义与详细三维设计标记，以及视图归属配置。 |
 | [examples](examples) | 本机工具路径配置示例。 |
 | [tests](tests) | 契约、解析、校验、归档完整性和 FreeCAD 集成测试。 |
 | [docs/architecture.md](docs/architecture.md) | 数据流、边界、扩展方式和验收口径。 |

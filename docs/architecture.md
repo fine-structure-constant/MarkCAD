@@ -12,7 +12,7 @@ DWG ──提取──> 原始证据 ──归一化──> 二维标记
                                       └──> 视图、句柄、尺寸出处
 ```
 
-首阶段只支持 FH 8277-01 单零件、毫米单位、AutoCAD 2025 提取和 FreeCAD 1.0 后端。二维标记先于三维设计标记存在；后端不猜测设计意图，只执行标记中声明的参数与特征。
+当前支持 FH 8277-01 单零件、毫米单位、AutoCAD 2025 提取和 FreeCAD 1.0 后端，包含名义原型与带齿形、两处螺纹和倒角的详细设计两套标记。二维标记先于三维设计标记存在；后端不猜测设计意图，只执行标记中声明的参数与特征。
 
 ## 角色分离
 
@@ -45,17 +45,28 @@ DWG ──提取──> 原始证据 ──归一化──> 二维标记
 
 视图记录包含标签句柄、比例、归属尺寸、依据和可信状态。视图归属由 `designs/<part>.views.json` 配置，未自动识别详图边界。
 
-### 三维设计标记 `cad-part-design` v1
+### 三维设计标记 `cad-part-design` v2
 
-- `dimensions`：驱动参数，每个引用一个二维标记 id，并保存 nominal 与单位。
-- `reference_checks`：不驱动几何但有出处的校核，例如 28.5 mm。
-- `features`：按顺序执行的 `cylinder`、`fuse`、`cut`；表达式只能引用 `dimensions` 中的参数。
-- `checks`：验收测量、共享参数和改参断言。
+- `dimensions`：命名参数，单位为 `mm`、`deg` 或 `count`。`role` 区分四类来源：
+  - `driving`：引用一个二维尺寸或文字，nominal 必须与图面值一致；
+  - `reference`：有出处但不驱动机床参数，可参与校核；
+  - `assumption`：图上未直接给出，必须在 `note` 说明依据，可附参考出处；
+  - `derived`：由其他尺寸按表达式求出，不接受图面来源。
+- `source_dimension` 配合 `source_field` 选择二维归一化字段：`value`、`quantity`、`thread_pitch`、`tolerance_upper`、`tolerance_lower`。倒角之类的裸数字通过 `source_text` 取文字值。
+- `reference_checks`：不驱动几何但有出处的校核，例如 28.5 mm 和齿根参考直径；`relation` 表达式必须与图面 nominal 一致。
+- `features`：按顺序执行的 `cylinder`、`fuse`、`cut`、`revolve`、`serrate`、`thread_cut`；表达式只能引用 `dimensions` 中的参数。
+  - `revolve`：Z 轴回转的封闭径向轮廓，每项为 `[半径, 高度]` 或 `[圆心半径, 圆心高度, 圆角半径, 起始角, 终止角]`。
+  - `serrate`：以基体与齿形包络求交，参数为整数齿数、齿距、齿顶直径、齿根圆角、齿侧半角和包络高度；齿距必须闭合一周。
+  - `thread_cut`：右旋 60° 名义牙型的螺旋刀体，可选导向孔和入口倒角，可平移与绕轴旋转。
+- `checks`：验收测量、公差覆盖、改参断言、STEP 体积容差，以及可执行探针：
+  - `probes`：点位置的材料/空腔期望，用于齿顶倒角、入口倒角等局部形状；
+  - `tooth_probe`：在指定半径与高度上逐角度验证“齿-谷”交替；
+  - `helix_probes`：沿螺纹轴向采样，要求非全实、非全空且前后半程一致。
 - `omissions`：明确未建特征，防止把简化模型误当完整交付。
 
 ### 验证报告 `markcad-validation` v1
 
-记录输入哈希、FreeCAD 版本、尺寸绑定、实测、改参前后值、原生文件重开、STEP 独立回读和输出文件哈希。错误在编译阶段抛出，不生成绿色报告。
+记录输入哈希、FreeCAD 版本、尺寸来源与绑定、实测、改参前后值、原生文件重开、STEP 独立回读和输出文件哈希。详细模型另记录齿形、螺纹参数和逐项探针结果。错误在编译阶段抛出，不生成绿色报告。
 
 ## 提取编码
 
@@ -64,9 +75,11 @@ DWG ──提取──> 原始证据 ──归一化──> 二维标记
 ## 编译与验证
 
 - `markcad build` 在普通 Python 进程中完成标记与报告模式校验，再以 FreeCAD 自带解释器运行 `python -m markcad.backends.freecad` 子进程；两者只通过输入文件、输出文件和退出码交互。
-- 尺寸参数是 `App::FeaturePython` 上按名字创建的 `App::PropertyLength` / `App::PropertyAngle`；特征表达式通过 `Parameters.<Name>` 引用，改参后由 FreeCAD 重算。
+- 尺寸参数是 `App::FeaturePython` 上按名字创建的属性：毫米用 `App::PropertyLength`，角度用 `App::PropertyAngle`，数量用 `App::PropertyInteger`；特征表达式通过 `Parameters.<Name>` 引用，改参后由 FreeCAD 重算。非驱动尺寸设为只读。
+- 原生参数化只用于圆柱、布尔和侧孔刀体；回转轮廓、齿形包络和螺纹刀体按已校验标记生成静态 `Part::Feature`，并在节点上保存只读的齿数、齿距、齿根直径、螺纹直径等复查属性。静态特征在标记重编译后更新，不能像圆柱参数那样在 FreeCAD 中直接改参重建；改参证明因此选在侧孔刀体上进行。
 - 原生 FCStd 必须含 `GuiDocument.xml` 才能从磁盘重开时默认可见，因此构建默认使用 GUI 模式；`--headless` 不写界面状态，而且本机无 OpenGL 时重算会以 `device or resource busy` 失败，只用于无图形依赖的排查。
-- 验证报告记录单实体、壁数、包围盒、孔径/夹角/轴线交点、体积、改参前后值、原生重开、STEP 独立回读和文件哈希。
+- 验证报告记录单实体、壁数、最优包围盒、孔径/夹角/轴线交点、齿根直径、体积、改参前后值、原生重开、STEP 独立回读和文件哈希。STEP 回读以体积差（默认或设计指定容差）、包络最大偏差（≤0.001 mm）和同一组局部探针验收；不对此类多面实体做布尔对称差，避免把分钟级布尔运算当作几何正确性的前提。
+- 探针在原生几何和 STEP 回读几何上各跑一遍；报告逐项记录通过状态，任一失败即中止构建。
 - `archive-check` 按路径、文件名和 SHA-256 匹配清单条目；归档目录只增不改。
 - 测试分两层：`pytest -m "not integration"` 覆盖契约、解析、校验、CLI 与归档完整性；`pytest -m integration` 额外调用本机 AutoCAD 和 FreeCAD。
 
