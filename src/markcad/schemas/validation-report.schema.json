@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://markcad.invalid/schemas/validation-report.schema.json",
+  "title": "CAD build validation report",
+  "description": "Measured results for one compiled design.",
+  "type": "object",
+  "required": [
+    "format", "version", "part", "ok", "inputs", "tool",
+    "dimension_trace", "measurements", "recompute",
+    "native_reopen", "step_reopen", "files"
+  ],
+  "properties": {
+    "format": {"const": "markcad-validation"},
+    "version": {"const": 1},
+    "part": {"type": "string", "minLength": 1},
+    "ok": {"const": true},
+    "inputs": {
+      "type": "object",
+      "required": ["design_sha256", "markup_sha256"],
+      "properties": {
+        "design_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "markup_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "drawing": {
+          "type": "object",
+          "required": ["file", "sha256"],
+          "properties": {
+            "file": {"type": "string"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "tool": {
+      "type": "object",
+      "required": ["freecad"],
+      "properties": {
+        "freecad": {"type": "string"},
+        "python": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "dimension_trace": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["handle", "nominal", "unit"],
+        "properties": {
+          "handle": {"type": "string"},
+          "nominal": {"type": "number"},
+          "unit": {"enum": ["mm", "deg"]},
+          "measured": {"type": "number"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "required": ["body_diameter_mm", "overall_height_mm", "side_hole_diameter_mm", "side_hole_count", "axes_included_angle_deg", "axes_intersection_z_mm", "volume_mm3"],
+      "additionalProperties": {"type": "number"}
+    },
+    "recompute": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["parameter", "delta", "assert", "passed"],
+        "properties": {
+          "parameter": {"type": "string"},
+          "delta": {"type": "number"},
+          "assert": {"type": "string"},
+          "passed": {"const": true},
+          "before": {"type": "number"},
+          "after": {"type": "number"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "native_reopen": {
+      "type": "object",
+      "required": ["valid_solids"],
+      "properties": {
+        "valid_solids": {"type": "integer", "minimum": 1},
+        "visible": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "step_reopen": {
+      "type": "object",
+      "required": ["valid_solids", "volume_delta_mm3"],
+      "properties": {
+        "valid_solids": {"type": "integer", "minimum": 1},
+        "volume_delta_mm3": {"type": "number", "minimum": 0},
+        "boolean_symmetric_difference_mm3": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["bytes", "sha256"],
+        "properties": {
+          "bytes": {"type": "integer", "minimum": 1},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
