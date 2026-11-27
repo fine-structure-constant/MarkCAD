@@ -19,7 +19,7 @@ def test_version_exits_zero(capsys):
     with pytest.raises(SystemExit) as exit_info:
         main(["--version"])
     assert exit_info.value.code == 0
-    assert "markcad 0.1.0" in capsys.readouterr().out
+    assert "markcad 0.2.0" in capsys.readouterr().out
 
 
 def test_markup_and_check_commands(tmp_path):
