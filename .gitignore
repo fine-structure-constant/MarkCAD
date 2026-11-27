@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local runtime and generated artifacts
+config.json
+.tmp/
+replay-*/
+复验输出-*/
+*.FCStd1
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp

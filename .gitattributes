@@ -1,0 +1,27 @@
+# Normalize source and documentation text to LF in the repository.
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.cfg text eol=lf
+*.txt text eol=lf
+
+# The archived case is a byte-identical evidence snapshot protected by
+# SHA-256 in its manifest. Never normalize line endings or encodings there.
+CAD重建与设计语言/** -text
+
+# CAD and other binary exchange formats.
+*.dwg -text -diff
+*.SLDPRT -text -diff
+*.FCStd -text -diff
+*.fcstd -text -diff
+*.step -text -diff
+*.stp -text -diff
+*.brp -text -diff
+*.pdf -text -diff
+*.png -text -diff
+*.jpg -text -diff
+*.jpeg -text -diff

@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Verify archived evidence manifest
+        run: python -m markcad archive-check "CAD重建与设计语言/01_FH8277-01重建案例/档案清单.json"
+      - name: Test
+        run: pytest -m "not integration"
