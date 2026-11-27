@@ -1,0 +1,108 @@
+{
+  "drawing": {
+    "file": "FH 8277-01.dwg",
+    "sha256": "0dbd215515b1a608a9a8938ad040cec7ef7900035b44018f3c9dd455c4c7796e"
+  },
+  "scope": "主体名义外形、顶部凸台、简化的同轴阶梯内孔、两处斜孔",
+  "omissions": [
+    "未建 Ø42.7 齿顶包络与外圆细齿，现有外径为图纸的 Ø42 基面。",
+    "未建 M38×1 内螺纹、M4 径向螺孔以及底口的多级台阶，内腔采用简化直筒。",
+    "未建 Ø16.2 局部槽、轮廓过渡、倒圆和倒角。",
+    "当前几何按名义尺寸，公差与表面处理以原 DWG 为准。"
+  ],
+  "dimension_trace": {
+    "OverallHeight": {
+      "handle": "23E3D",
+      "measurement": 83.0,
+      "display_override": ""
+    },
+    "BossHeight": {
+      "handle": "222FC",
+      "measurement": 16.5,
+      "display_override": "<>{\\H0.504x;\\S  0^ -0.10;}"
+    },
+    "DatumBDrop": {
+      "handle": "221F2",
+      "measurement": 18.5,
+      "display_override": "<>%%P0.10"
+    },
+    "AxesBelowDatumB": {
+      "handle": "21BAD",
+      "measurement": 36.0,
+      "display_override": "<>%%P0.05"
+    },
+    "BodyDiameter": {
+      "handle": "24298",
+      "measurement": 42.0,
+      "display_override": "%%C<>{\\H0.504x;\\S  0^ -0.10;}"
+    },
+    "BossDiameter": {
+      "handle": "219C4",
+      "measurement": 21.2,
+      "display_override": "%%C<>{\\H0.504x;\\S  0^ -0.10;}"
+    },
+    "LowerBoreDiameter": {
+      "handle": "27E4A",
+      "measurement": 38.0,
+      "display_override": "%%C<>"
+    },
+    "NeckBoreDiameter": {
+      "handle": "21F4C",
+      "measurement": 17.7,
+      "display_override": "%%C<>{\\H0.504x;\\S+0.10^  0;}"
+    },
+    "TopBoreDiameter": {
+      "handle": "219F1",
+      "measurement": 15.6,
+      "display_override": "%%C<>{\\H0.504x;\\S+0.10^  0;}"
+    },
+    "BoreStepAboveB": {
+      "handle": "21B34",
+      "measurement": 6.0,
+      "display_override": "<>{\\H0.504x;\\S+0.10^  0;}"
+    },
+    "SideHoleDiameter": {
+      "handle": "24FB2",
+      "measurement": 26.5,
+      "display_override": "2×%%C<>{\\H0.504x;\\S+0.10^  0;}"
+    },
+    "AxesAngle": {
+      "handle": "21CF4",
+      "measurement": 90.00021045914971,
+      "display_override": "<>%%P10'"
+    }
+  },
+  "nominal_model": {
+    "body_diameter_mm": 42.0,
+    "overall_height_mm": 83.0,
+    "side_hole_diameter_mm": 26.5,
+    "side_hole_count": 2,
+    "axes_included_angle_deg": 90.00000000000001,
+    "axes_intersection_z_mm": 28.5,
+    "volume_mm3": 17611.771684695912
+  },
+  "recompute_check": {
+    "parameter": "SideHoleDiameter",
+    "before_mm": 26.5,
+    "after_mm": 26.6
+  },
+  "native_reopen": {
+    "body_diameter_mm": 42.0,
+    "overall_height_mm": 83.0,
+    "side_hole_diameter_mm": 26.5,
+    "side_hole_count": 2,
+    "axes_included_angle_deg": 90.00000000000001,
+    "axes_intersection_z_mm": 28.5,
+    "volume_mm3": 17611.77168469592,
+    "gui_result_visible": true
+  },
+  "step_reopen": {
+    "valid_solids": 1,
+    "volume_delta_mm3": 1.0802114585421805,
+    "boolean_symmetric_difference_mm3": 0.0
+  },
+  "file_sha256": {
+    "FH 8277-01 - nominal prototype.FCStd": "0ea4573d07ca67ba6afd0ef3acfa88226b18049dcd8ff5ec9f1d3e7d96cc5372",
+    "FH 8277-01 - nominal prototype.step": "42aa9760a8a8e96a97878c84fb98c4e0617623cb7c41a2685d34a136185a0a01"
+  }
+}

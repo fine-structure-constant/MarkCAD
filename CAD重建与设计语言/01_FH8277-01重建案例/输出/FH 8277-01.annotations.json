@@ -1,0 +1,791 @@
+{
+  "source": {
+    "file": "FH 8277-01.dwg",
+    "sha256": "0dbd215515b1a608a9a8938ad040cec7ef7900035b44018f3c9dd455c4c7796e"
+  },
+  "settings": {
+    "INSUNITS": 4,
+    "MEASUREMENT": 1,
+    "DIMASSOC": 1,
+    "DWGCODEPAGE": "ANSI_936"
+  },
+  "dimensions": [
+    {
+      "handle": "27FEC",
+      "block": "*D19",
+      "flags": 0,
+      "measurement": 37.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>{\\H0.504x;\\S+0.10^  0;}",
+      "anchor": [
+        72.1965,
+        179.684,
+        0.0
+      ]
+    },
+    {
+      "handle": "27F2D",
+      "block": "*D29",
+      "flags": 128,
+      "measurement": 5.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "<>%%P0.50",
+      "anchor": [
+        172.87,
+        176.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "27E4A",
+      "block": "*D48",
+      "flags": 0,
+      "measurement": 38.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>",
+      "anchor": [
+        160.946,
+        202.223,
+        0.0
+      ]
+    },
+    {
+      "handle": "27C40",
+      "block": "*D28",
+      "flags": 0,
+      "measurement": 7.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        179.745,
+        178.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "26F3D",
+      "block": "*D47",
+      "flags": 128,
+      "measurement": 42.7,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>",
+      "anchor": [
+        163.296,
+        136.979,
+        0.0
+      ]
+    },
+    {
+      "handle": "26464",
+      "block": "*D46",
+      "flags": 0,
+      "measurement": 37.8,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>{\\H0.504x;\\S+0.10^  0;}",
+      "anchor": [
+        160.846,
+        148.979,
+        0.0
+      ]
+    },
+    {
+      "handle": "2645F",
+      "block": "*D45",
+      "flags": 0,
+      "measurement": 39.8,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>{\\H0.504x;\\S  0^ -0.10;}",
+      "anchor": [
+        161.846,
+        142.979,
+        0.0
+      ]
+    },
+    {
+      "handle": "2641A",
+      "block": "*D44",
+      "flags": 128,
+      "measurement": 38.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>",
+      "anchor": [
+        161.196,
+        161.573,
+        0.0
+      ]
+    },
+    {
+      "handle": "26415",
+      "block": "*D43",
+      "flags": 128,
+      "measurement": 38.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "M<>×1",
+      "anchor": [
+        160.946,
+        166.573,
+        0.0
+      ]
+    },
+    {
+      "handle": "262A9",
+      "block": "*D52",
+      "flags": 34,
+      "measurement": 44.999991,
+      "measurement_unit": "deg",
+      "text_override": "",
+      "anchor": [
+        160.446,
+        172.372,
+        0.0
+      ]
+    },
+    {
+      "handle": "26281",
+      "block": "*D27",
+      "flags": 0,
+      "measurement": 1.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        111.599,
+        155.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "26249",
+      "block": "*D26",
+      "flags": 128,
+      "measurement": 3.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        172.87,
+        155.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "26123",
+      "block": "*D17",
+      "flags": 2,
+      "measurement": 134.999743,
+      "measurement_unit": "deg",
+      "text_override": "",
+      "anchor": [
+        46.3905,
+        80.9761,
+        0.0
+      ]
+    },
+    {
+      "handle": "260F4",
+      "block": "*D16",
+      "flags": 128,
+      "measurement": 42.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>",
+      "anchor": [
+        -154.86,
+        53.9811,
+        0.0
+      ]
+    },
+    {
+      "handle": "260EF",
+      "block": "*D15",
+      "flags": 132,
+      "measurement": 0.1,
+      "measurement_unit": "drawing_units",
+      "text_override": "2×<>",
+      "anchor": [
+        56.3905,
+        75.4332,
+        0.0
+      ]
+    },
+    {
+      "handle": "260E9",
+      "block": "*D14",
+      "flags": 2,
+      "measurement": 44.999991,
+      "measurement_unit": "deg",
+      "text_override": "",
+      "anchor": [
+        49.6405,
+        73.4761,
+        0.0
+      ]
+    },
+    {
+      "handle": "258E1",
+      "block": "*D13",
+      "flags": 130,
+      "measurement": 2.000001,
+      "measurement_unit": "deg",
+      "text_override": "",
+      "anchor": [
+        48.6634,
+        131.157,
+        0.0
+      ]
+    },
+    {
+      "handle": "25719",
+      "block": "*D12",
+      "flags": 4,
+      "measurement": 0.1,
+      "measurement_unit": "drawing_units",
+      "text_override": "360×<>",
+      "anchor": [
+        67.2458,
+        127.689,
+        0.0
+      ]
+    },
+    {
+      "handle": "256C5",
+      "block": "*D11",
+      "flags": 131,
+      "measurement": 42.1933,
+      "measurement_unit": "drawing_units",
+      "text_override": "(<>)",
+      "anchor": [
+        79.1948,
+        -79.5655,
+        0.0
+      ]
+    },
+    {
+      "handle": "25574",
+      "block": "*D10",
+      "flags": 131,
+      "measurement": 42.7,
+      "measurement_unit": "drawing_units",
+      "text_override": "(<>)",
+      "anchor": [
+        25.9479,
+        -80.9325,
+        0.0
+      ]
+    },
+    {
+      "handle": "254FB",
+      "block": "*D9",
+      "flags": 2,
+      "measurement": 100.000043,
+      "measurement_unit": "deg",
+      "text_override": "180×<>",
+      "anchor": [
+        37.9439,
+        128.109,
+        0.0
+      ]
+    },
+    {
+      "handle": "2549D",
+      "block": "*D8",
+      "flags": 2,
+      "measurement": 97.999847,
+      "measurement_unit": "deg",
+      "text_override": "(180×<>)",
+      "anchor": [
+        52.1307,
+        129.101,
+        0.0
+      ]
+    },
+    {
+      "handle": "24FB2",
+      "block": "*D7",
+      "flags": 1,
+      "measurement": 26.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "2×%%C<>{\\H0.504x;\\S+0.10^  0;}",
+      "anchor": [
+        76.1901,
+        225.354,
+        0.0
+      ]
+    },
+    {
+      "handle": "24298",
+      "block": "*D42",
+      "flags": 128,
+      "measurement": 42.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>{\\H0.504x;\\S  0^ -0.10;}",
+      "anchor": [
+        162.946,
+        265.912,
+        0.0
+      ]
+    },
+    {
+      "handle": "23E3D",
+      "block": "*D25",
+      "flags": 128,
+      "measurement": 83.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        186.296,
+        155.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "23D08",
+      "block": "*D41",
+      "flags": 132,
+      "measurement": 0.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        133.646,
+        226.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "22524",
+      "block": "*D5",
+      "flags": 0,
+      "measurement": 28.7617,
+      "measurement_unit": "drawing_units",
+      "text_override": "(2×<>)",
+      "anchor": [
+        84.1427,
+        155.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "224EF",
+      "block": "*D4",
+      "flags": 128,
+      "measurement": 38.5233,
+      "measurement_unit": "drawing_units",
+      "text_override": "(<>)",
+      "anchor": [
+        72.9582,
+        244.572,
+        0.0
+      ]
+    },
+    {
+      "handle": "22477",
+      "block": "*D40",
+      "flags": 132,
+      "measurement": 0.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        160.446,
+        219.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "22469",
+      "block": "*D39",
+      "flags": 132,
+      "measurement": 2.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        130.596,
+        222.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "2237E",
+      "block": "*D38",
+      "flags": 132,
+      "measurement": 0.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        121.446,
+        221.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "2235B",
+      "block": "*D37",
+      "flags": 132,
+      "measurement": 0.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        153.046,
+        222.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "22330",
+      "block": "*D53",
+      "flags": 162,
+      "measurement": 44.999991,
+      "measurement_unit": "deg",
+      "text_override": "",
+      "anchor": [
+        120.625,
+        209.301,
+        0.0
+      ]
+    },
+    {
+      "handle": "2230D",
+      "block": "*D24",
+      "flags": 0,
+      "measurement": 12.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        105.298,
+        209.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "222FC",
+      "block": "*D23",
+      "flags": 0,
+      "measurement": 16.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "<>{\\H0.504x;\\S  0^ -0.10;}",
+      "anchor": [
+        105.298,
+        222.122,
+        0.0
+      ]
+    },
+    {
+      "handle": "221F2",
+      "block": "*D22",
+      "flags": 128,
+      "measurement": 18.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "<>%%P0.10",
+      "anchor": [
+        179.745,
+        238.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "21F4C",
+      "block": "*D36",
+      "flags": 0,
+      "measurement": 17.7,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>{\\H0.504x;\\S+0.10^  0;}",
+      "anchor": [
+        150.796,
+        208.223,
+        0.0
+      ]
+    },
+    {
+      "handle": "21E48",
+      "block": "*D50",
+      "flags": 160,
+      "measurement": 7.2,
+      "measurement_unit": "drawing_units",
+      "text_override": "<>%%P0.05",
+      "anchor": [
+        111.599,
+        238.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "21E1F",
+      "block": "*D30",
+      "flags": 128,
+      "measurement": 4.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "M<>",
+      "anchor": [
+        117.804,
+        233.422,
+        0.0
+      ]
+    },
+    {
+      "handle": "21DED",
+      "block": "*D35",
+      "flags": 132,
+      "measurement": 10.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        140.046,
+        231.422,
+        0.0
+      ]
+    },
+    {
+      "handle": "21DA1",
+      "block": "*D34",
+      "flags": 132,
+      "measurement": 0.8,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        150.546,
+        237.822,
+        0.0
+      ]
+    },
+    {
+      "handle": "21CF4",
+      "block": "*D3",
+      "flags": 2,
+      "measurement": 90.00021,
+      "measurement_unit": "deg",
+      "text_override": "<>%%P10'",
+      "anchor": [
+        53.6965,
+        184.122,
+        0.0
+      ]
+    },
+    {
+      "handle": "21C3B",
+      "block": "*D2",
+      "flags": 0,
+      "measurement": 28.5,
+      "measurement_unit": "drawing_units",
+      "text_override": "(<>)",
+      "anchor": [
+        25.2884,
+        155.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "21BAD",
+      "block": "*D51",
+      "flags": 32,
+      "measurement": 36.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "<>%%P0.05",
+      "anchor": [
+        25.2884,
+        184.122,
+        0.0
+      ]
+    },
+    {
+      "handle": "21B63",
+      "block": "*D21",
+      "flags": 128,
+      "measurement": 16.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "",
+      "anchor": [
+        179.745,
+        171.622,
+        0.0
+      ]
+    },
+    {
+      "handle": "21B34",
+      "block": "*D20",
+      "flags": 128,
+      "measurement": 6.0,
+      "measurement_unit": "drawing_units",
+      "text_override": "<>{\\H0.504x;\\S+0.10^  0;}",
+      "anchor": [
+        172.87,
+        226.122,
+        0.0
+      ]
+    },
+    {
+      "handle": "21ABA",
+      "block": "*D33",
+      "flags": 128,
+      "measurement": 16.2,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>",
+      "anchor": [
+        133.846,
+        253.912,
+        0.0
+      ]
+    },
+    {
+      "handle": "219F1",
+      "block": "*D32",
+      "flags": 0,
+      "measurement": 15.6,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>{\\H0.504x;\\S+0.10^  0;}",
+      "anchor": [
+        149.746,
+        247.912,
+        0.0
+      ]
+    },
+    {
+      "handle": "219C4",
+      "block": "*D31",
+      "flags": 128,
+      "measurement": 21.2,
+      "measurement_unit": "drawing_units",
+      "text_override": "%%C<>{\\H0.504x;\\S  0^ -0.10;}",
+      "anchor": [
+        152.546,
+        259.912,
+        0.0
+      ]
+    }
+  ],
+  "text": [
+    {
+      "handle": "28BE0",
+      "type": "ATTRIB",
+      "tag": "数值",
+      "content": "0.8"
+    },
+    {
+      "handle": "28BC6",
+      "type": "ATTRIB",
+      "tag": "数值",
+      "content": "0.8"
+    },
+    {
+      "handle": "27229",
+      "type": "MTEXT",
+      "tag": null,
+      "content": "A{\\fFangSong_GB2312|b0|i0|c134|p49;向}"
+    },
+    {
+      "handle": "2704B",
+      "type": "MULTILEADER",
+      "tag": null,
+      "content": "BLEADER_LINE{"
+    },
+    {
+      "handle": "26A3C",
+      "type": "ATTRIB",
+      "tag": "数值",
+      "content": "1.6"
+    },
+    {
+      "handle": "261D5",
+      "type": "MULTILEADER",
+      "tag": null,
+      "content": "ⅠLEADER_LINE{"
+    },
+    {
+      "handle": "26118",
+      "type": "ATTRIB",
+      "tag": "0.6",
+      "content": "0.3"
+    },
+    {
+      "handle": "26103",
+      "type": "ATTRIB",
+      "tag": "0.6",
+      "content": "0.3"
+    },
+    {
+      "handle": "260D5",
+      "type": "TEXT",
+      "tag": null,
+      "content": "5:1"
+    },
+    {
+      "handle": "260D4",
+      "type": "TEXT",
+      "tag": null,
+      "content": "Ⅰ"
+    },
+    {
+      "handle": "2554D",
+      "type": "MULTILEADER",
+      "tag": null,
+      "content": "齿尖LEADER_LINE{"
+    },
+    {
+      "handle": "24117",
+      "type": "MULTILEADER",
+      "tag": null,
+      "content": "抛光LEADER_LINE{"
+    },
+    {
+      "handle": "23C1A",
+      "type": "MTEXT",
+      "tag": null,
+      "content": "\\A1;{\\fFangSong_GB2312|b0|i0|c134|p49;\\H1.4286x;                技术要求}\\P\\pxi-1.5143,l1.5143;1{\\fFangSong_GB2312|b0|i0|c134|p49;、\\A0;\\fArial|b0|i0|c0|p34;\\C0;%%C15.6\\A1;\\fFangSong_GB2312|b0|i0|c134|p49;\\C256;、\\A0;\\fArial|b0|i0|c0|p34;\\C0;%%C17.7\\fFangSong_GB2312|b0|i0|c134|p49;孔与\\fArial|b0|i0|c0|p34;%%C21.2\\fFangSong_GB2312|b0|i0|c134|p49;外圆和\\fArial|b0|i0|c0|p34;%%C37\\A1;\\fFangSong_GB2312|b0|i0|c134|p49;\\C256;孔应同轴，其误差不超过}%%C0.10{\\fFangSong_GB2312|b0|i0|c134|p49;。\\P}2{\\fFangSong_GB2312|b0|i0|c134|p49;、冲\\A0;\\fArial|b0|i0|c0|p34;\\C0;%%C42.7\\fFangSong_GB2312|b0|i0|c134|p49;齿\\A1;\\C256;前\\A0;\\fArial|b0|i0|c0|p34;\\C0;%%C42\\fFangSong_GB2312|b0|i0|c134|p49;外圆\\A1;\\C256;过}1000#{\\fFangSong_GB2312|b0|i0|c134|p49;砂。生产和运输过程中轻拿轻放，严防薄壁处变形。\\A0;\\fArial|b0|i0|c0|p34;\\C0;%%C42\\fFangSong_GB2312|b0|i0|c134|p49;外圆\\A1;\\C256;和齿面严禁磕碰伤。\\P\\pi-1.5714,l1.5714;}3{\\fFangSong_GB2312|b0|i0|c134|p49;、加工时注意\\A0;\\fArial|b0|i0|c0|p34;\\C0;2×%%C26.5\\A1;\\fFangSong_GB2312|b0|i0|c134|p49;\\C256;孔中心线应与\\A0;\\fArial|b0|i0|c0|p34;\\C0;%%C17.7\\fFangSong_GB2312|b0|i0|c134|p49;和\\fArial|b0|i0|c0|p34;%%C37\\A1;\\fFangSong_GB2312|b0|i0|c134|p49;\\C256;孔中心线相交于一点并位于同一平面上，其夹角尺寸及交点与}B{\\fFangSong_GB2312|b0|i0|c134|p49;面距离用专用检具检验。\\P}4{\\fFangSong_GB2312|b0|i0|c134|p49;、\\A0;\\fArial|b0|i0|c0|p34;\\C0;2×%%C26.5\\fFangSong_GB2312|b0|i0|c134|p49;孔与\\fArial|b0|i0|c0|p34;%%C42\\fFangSong_GB2312|b0|i0|c134|p49;外圆和\\fArial|b0|i0|c0|p34;%%C42.7\\fFangSong_GB2312|b0|i0|c134|p49;齿相贯处应无毛刺\\A1;\\C256;。\\P\\pi0,l0;}5{\\fFangSong_GB2312|b0|i0|c134|p49;、已注表面抛光，齿面过布轮。\\A0;成品镀铬。}"
+    },
+    {
+      "handle": "237DA",
+      "type": "TEXT",
+      "tag": null,
+      "content": "A"
+    },
+    {
+      "handle": "237D8",
+      "type": "TEXT",
+      "tag": null,
+      "content": "5:1"
+    },
+    {
+      "handle": "22C6E",
+      "type": "MULTILEADER",
+      "tag": null,
+      "content": "周边去毛刺LEADER_LINE{"
+    },
+    {
+      "handle": "21F26",
+      "type": "ATTRIB",
+      "tag": "0.6",
+      "content": "0.5"
+    },
+    {
+      "handle": "28B7F",
+      "type": "ATTRIB",
+      "tag": "名称",
+      "content": "外   壳"
+    },
+    {
+      "handle": "28B80",
+      "type": "ATTRIB",
+      "tag": "比例",
+      "content": "1:1"
+    },
+    {
+      "handle": "28B81",
+      "type": "ATTRIB",
+      "tag": "材料",
+      "content": "HPb59-1   锻造"
+    },
+    {
+      "handle": "28B82",
+      "type": "ATTRIB",
+      "tag": "图号",
+      "content": "FH 8277-01"
+    },
+    {
+      "handle": "28B83",
+      "type": "ATTRIB",
+      "tag": "日期",
+      "content": "2026.10.21"
+    },
+    {
+      "handle": "28B84",
+      "type": "ATTRIB",
+      "tag": "版本号",
+      "content": "1"
+    }
+  ]
+}

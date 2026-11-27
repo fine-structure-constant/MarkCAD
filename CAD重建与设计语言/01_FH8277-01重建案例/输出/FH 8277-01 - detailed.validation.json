@@ -1,0 +1,163 @@
+{
+  "source": {
+    "file": "FH 8277-01.dwg",
+    "sha256": "0dbd215515b1a608a9a8938ad040cec7ef7900035b44018f3c9dd455c4c7796e"
+  },
+  "dimensions": {
+    "OverallHeight": {
+      "handle": "23E3D",
+      "measurement": 83.0,
+      "display_override": ""
+    },
+    "BossHeight": {
+      "handle": "222FC",
+      "measurement": 16.5,
+      "display_override": "<>{\\H0.504x;\\S  0^ -0.10;}"
+    },
+    "DatumBDrop": {
+      "handle": "221F2",
+      "measurement": 18.5,
+      "display_override": "<>%%P0.10"
+    },
+    "AxesBelowDatumB": {
+      "handle": "21BAD",
+      "measurement": 36.0,
+      "display_override": "<>%%P0.05"
+    },
+    "BodyDiameter": {
+      "handle": "24298",
+      "measurement": 42.0,
+      "display_override": "%%C<>{\\H0.504x;\\S  0^ -0.10;}"
+    },
+    "BossDiameter": {
+      "handle": "219C4",
+      "measurement": 21.2,
+      "display_override": "%%C<>{\\H0.504x;\\S  0^ -0.10;}"
+    },
+    "LowerBoreDiameter": {
+      "handle": "27E4A",
+      "measurement": 38.0,
+      "display_override": "%%C<>"
+    },
+    "NeckBoreDiameter": {
+      "handle": "21F4C",
+      "measurement": 17.7,
+      "display_override": "%%C<>{\\H0.504x;\\S+0.10^  0;}"
+    },
+    "TopBoreDiameter": {
+      "handle": "219F1",
+      "measurement": 15.6,
+      "display_override": "%%C<>{\\H0.504x;\\S+0.10^  0;}"
+    },
+    "BoreStepAboveB": {
+      "handle": "21B34",
+      "measurement": 6.0,
+      "display_override": "<>{\\H0.504x;\\S+0.10^  0;}"
+    },
+    "SideHoleDiameter": {
+      "handle": "24FB2",
+      "measurement": 26.5,
+      "display_override": "2×%%C<>{\\H0.504x;\\S+0.10^  0;}"
+    },
+    "AxesAngle": {
+      "handle": "21CF4",
+      "measurement": 90.00021045914971,
+      "display_override": "<>%%P10'"
+    }
+  },
+  "detail_evidence": {
+    "serration": [
+      "258E1",
+      "254FB",
+      "2549D",
+      "25719",
+      "26F3D",
+      "2230D"
+    ],
+    "base_thread": [
+      "26415",
+      "27F2D",
+      "27C40",
+      "2148F"
+    ],
+    "radial_thread": [
+      "21E1F",
+      "21E48",
+      "21F26",
+      "21895",
+      "21892"
+    ],
+    "lower_chamfers": [
+      "26118",
+      "26103",
+      "26243",
+      "26241"
+    ],
+    "lower_corner_radii": [
+      "260EF",
+      "2623F",
+      "24EED"
+    ]
+  },
+  "serration": {
+    "count": 180,
+    "pitch_deg": 2.0,
+    "tip_diameter_mm": 42.7,
+    "derived_root_diameter_mm": 42.193306878180614,
+    "tip_and_root_radius_mm": 0.1
+  },
+  "base_thread": {
+    "pitch_mm": 1,
+    "axial_range_mm": [
+      16,
+      21
+    ]
+  },
+  "radial_thread": {
+    "pitch_mm": 0.7,
+    "axis_height_mm": 75.8,
+    "pilot_diameter_mm": 3.3,
+    "entry_chamfer_mm": 0.5
+  },
+  "volume_after_serration_mm3": 22145.374976078878,
+  "nominal_model": {
+    "body_diameter_mm": 42.700000200000005,
+    "overall_height_mm": 83.0000001,
+    "side_hole_diameter_mm": 26.5,
+    "side_hole_count": 2,
+    "axes_included_angle_deg": 90.00000000000001,
+    "axes_intersection_z_mm": 28.5,
+    "volume_mm3": 18427.372818308795
+  },
+  "native_detail_probes": {
+    "teeth_and_valleys": true,
+    "outer_base_chamfer": true,
+    "inner_base_chamfer": true,
+    "radial_entry_chamfer": true,
+    "M38x1_helix": true,
+    "M4x0.7_helix": true
+  },
+  "step_reopen": {
+    "valid_solids": 1,
+    "faces": 1099,
+    "envelope_max_delta_mm": 3.552713678800501e-15,
+    "volume_delta_mm3": 0.9356543418070942,
+    "detail_probes": {
+      "teeth_and_valleys": true,
+      "outer_base_chamfer": true,
+      "inner_base_chamfer": true,
+      "radial_entry_chamfer": true,
+      "M38x1_helix": true,
+      "M4x0.7_helix": true
+    }
+  },
+  "native_faces": 1099,
+  "sha256": {
+    "FH 8277-01 - detailed.FCStd": "4a94f18121d20af1c7e5da8ec3f22dcdce2b96266cf849ae5a0312755a4f267e",
+    "FH 8277-01 - detailed.step": "5cbf21cafebbddeeaab4d9b87652cf8795f319c2d58918d86762a6e0732ee70e"
+  },
+  "native_gui_reopen": {
+    "result_visible": true,
+    "viewport_capture": "FH 8277-01 - detailed.png"
+  }
+}

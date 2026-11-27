@@ -1,0 +1,139 @@
+{
+  "case": "FH 8277-01",
+  "archive_date": "2026-11-27",
+  "entries": [
+    {
+      "path": "输入/FH 8277-01.dwg",
+      "role": "input",
+      "provenance": "FH 8277-01.dwg",
+      "bytes": 231080,
+      "sha256": "0dbd215515b1a608a9a8938ad040cec7ef7900035b44018f3c9dd455c4c7796e"
+    },
+    {
+      "path": "输入/FH 8277-01.SLDPRT",
+      "role": "input",
+      "provenance": "FH 8277-01.SLDPRT",
+      "bytes": 21939712,
+      "sha256": "5d4cffec465a69c016ea282cf4c975fe9aa43ca3232b431473b6a471cad0b093"
+    },
+    {
+      "path": "复现/build_model.py",
+      "role": "script_snapshot",
+      "provenance": "cad-workflow/build_model.py",
+      "bytes": 11543,
+      "sha256": "4071ad9d30e551a251b6a2f17b76e4d5c7e24ab2e4beb5f0c7140bd94ecef2c5"
+    },
+    {
+      "path": "复现/config.example.json",
+      "role": "script_snapshot",
+      "provenance": "cad-workflow/config.example.json",
+      "bytes": 154,
+      "sha256": "7d1c6818f53949b60156fb3cd85b6b351d06db52351b1bf5081ecb6f38c7bf13"
+    },
+    {
+      "path": "复现/fh-8277-01.plan.json",
+      "role": "script_snapshot",
+      "provenance": "cad-workflow/fh-8277-01.plan.json",
+      "bytes": 3739,
+      "sha256": "f7923db86b8cbc38eff276a23a9f9aa7fa8316621bfc96a29b6045e01b3da6c9"
+    },
+    {
+      "path": "复现/fh8277_details.py",
+      "role": "script_snapshot",
+      "provenance": "cad-workflow/fh8277_details.py",
+      "bytes": 14495,
+      "sha256": "c3d204cb0fc131d289c9ecde3d5de3ef069d9749fdddedb6a62a999a59a8bfba"
+    },
+    {
+      "path": "复现/read_dwg.py",
+      "role": "script_snapshot",
+      "provenance": "cad-workflow/read_dwg.py",
+      "bytes": 6339,
+      "sha256": "c338ae749170c4b6f53d356b46fff9e251747b445d2853c3a90fa77d73e29ef3"
+    },
+    {
+      "path": "复现/visible_fcstd.py",
+      "role": "script_snapshot",
+      "provenance": "cad-workflow/visible_fcstd.py",
+      "bytes": 2866,
+      "sha256": "ee229f07a1949e89fc79a6d9c85121f06e5cae0c3b41e79816720f85aea3355d"
+    },
+    {
+      "path": "输出/DWG临时打印预览.pdf",
+      "role": "intermediate_preview",
+      "provenance": "archived AutoCAD temporary plot",
+      "bytes": 159001,
+      "sha256": "a36f3ac4a73ef75fa88fc3340bfef56dbcfeb5ca2c9991b1005bcfa30634b285"
+    },
+    {
+      "path": "输出/FH 8277-01 - detailed.FCStd",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01 - detailed.FCStd",
+      "bytes": 6217689,
+      "sha256": "4a94f18121d20af1c7e5da8ec3f22dcdce2b96266cf849ae5a0312755a4f267e"
+    },
+    {
+      "path": "输出/FH 8277-01 - detailed.png",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01 - detailed.png",
+      "bytes": 82812,
+      "sha256": "3eec17a250fcb9e0a961835d3d1ad6fab85865bfd3cfb5a21c711cde16f2acb5"
+    },
+    {
+      "path": "输出/FH 8277-01 - detailed.step",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01 - detailed.step",
+      "bytes": 3299312,
+      "sha256": "5cbf21cafebbddeeaab4d9b87652cf8795f319c2d58918d86762a6e0732ee70e"
+    },
+    {
+      "path": "输出/FH 8277-01 - detailed.validation.json",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01 - detailed.validation.json",
+      "bytes": 4102,
+      "sha256": "ca94a0292c0ea6d2029f29c8e50354ae84346dc045a28631a16039e39d609e18"
+    },
+    {
+      "path": "输出/FH 8277-01 - nominal prototype.FCStd",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01 - nominal prototype.FCStd",
+      "bytes": 87255,
+      "sha256": "0ea4573d07ca67ba6afd0ef3acfa88226b18049dcd8ff5ec9f1d3e7d96cc5372"
+    },
+    {
+      "path": "输出/FH 8277-01 - nominal prototype.png",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01 - nominal prototype.png",
+      "bytes": 25774,
+      "sha256": "08f5f4965ea7d4a812a35576a950f61b9147e9eac0f067a0a973af87676b6999"
+    },
+    {
+      "path": "输出/FH 8277-01 - nominal prototype.step",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01 - nominal prototype.step",
+      "bytes": 59442,
+      "sha256": "42aa9760a8a8e96a97878c84fb98c4e0617623cb7c41a2685d34a136185a0a01"
+    },
+    {
+      "path": "输出/FH 8277-01 - nominal prototype.validation.json",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01 - nominal prototype.validation.json",
+      "bytes": 3375,
+      "sha256": "16b2c30c572afe15ae0a3d01b1ad114cc716e4a31642105d5b857d84d6131c95"
+    },
+    {
+      "path": "输出/FH 8277-01.annotations.json",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01.annotations.json",
+      "bytes": 18127,
+      "sha256": "af1227920266db510ef9701a3c593a6165c96b73f518453f16ab187f376bcfa4"
+    },
+    {
+      "path": "输出/FH 8277-01.evidence.json",
+      "role": "artifact",
+      "provenance": "cad-workflow/output/FH 8277-01.evidence.json",
+      "bytes": 1364684,
+      "sha256": "b9ab8d56562cce60c76f4253b4282e4e39d3fd611ab8dca73d67680aa04d871f"
+    }
+  ]
+}
