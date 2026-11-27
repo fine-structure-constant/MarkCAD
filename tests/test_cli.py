@@ -12,6 +12,7 @@ CASE = ROOT / "CAD重建与设计语言" / "01_FH8277-01重建案例"
 EVIDENCE = CASE / "输出" / "FH 8277-01.evidence.json"
 VIEWS = ROOT / "designs" / "fh-8277-01.views.json"
 DESIGN = ROOT / "designs" / "fh-8277-01.nominal.json"
+DETAILED = ROOT / "designs" / "fh-8277-01.detailed.json"
 
 
 def test_version_exits_zero(capsys):
@@ -103,6 +104,43 @@ def test_build_end_to_end(tmp_path):
     assert report["step_reopen"]["valid_solids"] == 1
     assert (output / "FH 8277-01 - nominal prototype.FCStd").is_file()
     assert (output / "FH 8277-01 - nominal prototype.step").is_file()
+
+
+@pytest.mark.integration
+def test_detailed_build_end_to_end(tmp_path):
+    freecad = _freecad_python()
+    if freecad is None:
+        pytest.skip("FreeCAD Python is not available.")
+    drawing = tmp_path / "drawing.json"
+    assert main([
+        "markup", str(EVIDENCE), "--views", str(VIEWS), "--output", str(drawing),
+    ]) == 0
+    output = tmp_path / "build"
+    assert main([
+        "build", str(DETAILED), "--markup", str(drawing),
+        "--freecad-python", str(freecad), "--output", str(output), "--headless",
+        "--timeout", "2400",
+    ]) == 0
+    report = read_json(output / "FH 8277-01 - detailed.validation.json")
+    validate_json(report, "validation-report.schema.json")
+    measurements = report["measurements"]
+    assert measurements["body_diameter_mm"] == pytest.approx(42.7, abs=1e-5)
+    assert measurements["overall_height_mm"] == pytest.approx(83.0, abs=1e-6)
+    assert measurements["side_hole_diameter_mm"] == pytest.approx(26.5, abs=1e-6)
+    assert measurements["axes_included_angle_deg"] == pytest.approx(90.0, abs=1e-6)
+    assert measurements["axes_intersection_z_mm"] == pytest.approx(28.5, abs=1e-6)
+    assert measurements["root_diameter_mm"] == pytest.approx(42.193306878, abs=1e-6)
+    assert measurements["volume_mm3"] == pytest.approx(18427.37, abs=0.01)
+    assert report["detail"]["serration"]["count"] == 180
+    assert report["detail"]["serration"]["pitch_deg"] == pytest.approx(2.0)
+    assert [item["pitch_mm"] for item in report["detail"]["threads"]] == pytest.approx([1.0, 0.7])
+    assert all(report["detail_probes"].values())
+    assert report["native_reopen"]["valid_solids"] == 1
+    assert all(report["native_reopen"]["detail_probes"].values())
+    assert report["step_reopen"]["valid_solids"] == 1
+    assert report["step_reopen"]["volume_delta_mm3"] <= 2.0
+    assert report["step_reopen"]["envelope_max_delta_mm"] <= 1e-3
+    assert all(report["step_reopen"]["detail_probes"].values())
 
 
 def _autocad_console() -> Path | None:

@@ -48,7 +48,7 @@
         "properties": {
           "handle": {"type": "string"},
           "nominal": {"type": "number"},
-          "unit": {"enum": ["mm", "deg"]},
+          "unit": {"enum": ["mm", "deg", "count"]},
           "measured": {"type": "number"}
         },
         "additionalProperties": true
@@ -90,6 +90,7 @@
       "properties": {
         "valid_solids": {"type": "integer", "minimum": 1},
         "volume_delta_mm3": {"type": "number", "minimum": 0},
+        "envelope_max_delta_mm": {"type": "number", "minimum": 0},
         "boolean_symmetric_difference_mm3": {"type": "number", "minimum": 0}
       },
       "additionalProperties": true

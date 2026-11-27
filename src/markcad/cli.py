@@ -235,7 +235,7 @@ def command_build(args) -> int:
     environment["PYTHONPATH"] = os.pathsep.join(
         item for item in (str(source_root), environment.get("PYTHONPATH")) if item
     )
-    print(f"building {design_path.name} with {freecad_python} (this may take a minute)")
+    print(f"building {design_path.name} with {freecad_python} (this may take several minutes)")
     with tempfile.TemporaryDirectory(prefix=".markcad-build-", dir=output) as scratch:
         scratch = Path(scratch)
         report_path = scratch / "validation.json"
@@ -250,11 +250,17 @@ def command_build(args) -> int:
             command.append("--headless")
         if args.screenshot:
             command.extend(["--screenshot", str(args.screenshot.resolve())])
-        run = subprocess.run(
-            command, env=environment, cwd=str(output),
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            timeout=args.timeout,
-        )
+        try:
+            run = subprocess.run(
+                command, env=environment, cwd=str(output),
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                timeout=args.timeout,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise CompileError(
+                f"FreeCAD backend exceeded the {args.timeout}s timeout. "
+                "Use --timeout with a larger value for detailed models."
+            ) from exc
         log = run.stdout.decode("utf-8", errors="replace")
         if run.returncode:
             raise CompileError(
@@ -381,7 +387,7 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--headless", action="store_true",
                        help="Skip GUI visibility state, for CI or machines without Qt.")
     build.add_argument("--screenshot", type=Path)
-    build.add_argument("--timeout", type=int, default=900)
+    build.add_argument("--timeout", type=int, default=1800)
     build.set_defaults(handler=command_build)
 
     archive = subparsers.add_parser("archive-check", help="Verify archived files against the manifest.")
