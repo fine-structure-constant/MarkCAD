@@ -44,6 +44,21 @@
     }
   },
   "$defs": {
+    "residue": {
+      "type": "object",
+      "required": ["code", "token", "message"],
+      "properties": {
+        "code": {
+          "enum": [
+            "pipe_thread_designation", "dash_quantity", "non_integer_multiplier",
+            "depth_annotation", "unparsed_callout"
+          ]
+        },
+        "token": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
     "dimension": {
       "type": "object",
       "required": [
@@ -131,6 +146,10 @@
           "items": {"type": "string"}
         },
         "status": {"enum": ["interpreted", "needs_review"]},
+        "residue": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/residue"}
+        },
         "diagnostics": {
           "type": "array",
           "items": {"$ref": "#/$defs/diagnostic"}
@@ -147,6 +166,10 @@
         "tag": {"type": ["string", "null"]},
         "content": {"type": "string"},
         "plain_text": {"type": "string"},
+        "residue": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/residue"}
+        },
         "layer": {"type": ["string", "null"]}
       },
       "additionalProperties": true

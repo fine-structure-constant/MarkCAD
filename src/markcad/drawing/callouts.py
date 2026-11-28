@@ -16,6 +16,17 @@ _DIMENSION_SUBTYPE_KINDS = {
 _THREAD_PATTERN = re.compile(
     r"^\s*M\s*(\d+(?:\.\d+)?)(?:\s*[×xX]\s*(\d+(?:\.\d+)?))?\s*$"
 )
+_PIPE_THREAD = re.compile(r"^(?:G|Rc|Rp|NPT|BSP)\s*\d+(?:/\d+)?$", re.IGNORECASE)
+_DEPTH = re.compile(r"(?:深|DEPTH)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
+_DASH_QUANTITY = re.compile(r"^\s*(\d+)\s*[-–—]\s*(?=[ØøΦφ])")
+_LEADING_MULTIPLIER = re.compile(rf"^\s*({NUMBER})\s*[×xX*]\s*")
+_CALLOUT_ANCHOR = re.compile(
+    r"[ØøΦφ]|±|°|^\s*[（(]?\s*\d+(?:\.\d+)?\s*[×xX*]"
+    r"|(?<![A-Za-z])(?:M|G|Rc|Rp|NPT|BSP|R|SR)\s*\d",
+    re.IGNORECASE,
+)
+_CALLOUT_WORDS = {"M", "R", "SR", "G", "RC", "RP", "NPT", "BSP", "DEPTH"}
+_CALLOUT_MAX_LENGTH = 40
 
 
 def clean_callout(raw: str) -> str:
@@ -79,6 +90,95 @@ def _spaced_display(analysis: str, value_text: str) -> str:
     if re.search(r" 0/-", display):
         display = display.replace(" 0/-", " +0/-", 1)
     return display
+
+
+def _residue(core: str, *, thread: bool) -> list[dict]:
+    """Find callout content that the normalized fields do not represent."""
+    if thread or _THREAD_PATTERN.match(core):
+        return []
+    text = core
+    residues = []
+    pipe = text.strip()
+    if _PIPE_THREAD.match(pipe):
+        return [{
+            "code": "pipe_thread_designation",
+            "token": pipe,
+            "message": (
+                "Pipe-thread designations have no structured thread field; record the "
+                "standard, fit and any modeling approximation explicitly."
+            ),
+        }]
+    dash = _DASH_QUANTITY.match(text)
+    if dash:
+        residues.append({
+            "code": "dash_quantity",
+            "token": dash.group(0).strip(),
+            "message": (
+                "A quantity prefix before the diameter is not a recognized count "
+                "separator; use N× or split the callout into separate fields."
+            ),
+        })
+        text = text[dash.end():]
+    multiplier = _LEADING_MULTIPLIER.match(text)
+    if multiplier:
+        value = float(multiplier.group(1))
+        if not value.is_integer():
+            residues.append({
+                "code": "non_integer_multiplier",
+                "token": multiplier.group(0).strip(),
+                "message": (
+                    "A non-integer multiplier is not a count; model the width or "
+                    "spacing as a separate sourced parameter."
+                ),
+            })
+        text = text[multiplier.end():]
+    depth = _DEPTH.search(text)
+    while depth:
+        residues.append({
+            "code": "depth_annotation",
+            "token": depth.group(0).strip(),
+            "message": (
+                "Depth text is not represented by the normalized diameter or linear "
+                "fields; add it as a separate dimension or waiver."
+            ),
+        })
+        text = text[:depth.start()] + " " + text[depth.end():]
+        depth = _DEPTH.search(text)
+    text = re.sub(rf"±\s*{NUMBER}\s*[′'″\"]?", " ", text)
+    text = re.sub(rf"{NUMBER}\s*\^\s*{NUMBER}", " ", text)
+    text = re.sub(rf"\+\s*{NUMBER}\s*/\s*[-+]?{NUMBER}", " ", text)
+    text = re.sub(r"^\s*\d+\s*[×xX*]\s*", " ", text)
+    text = re.sub(rf"[ØøΦφ]\s*{NUMBER}", " ", text)
+    text = re.sub(rf"(?<![A-Za-z])R\s*{NUMBER}", " ", text)
+    text = re.sub(rf"{NUMBER}\s*(?:°|′|″|deg|mm)?", " ", text, flags=re.IGNORECASE)
+    leftover = re.sub(r"[\s,，;；:：()（）\-–—/^ØøΦφ]+", "", text)
+    if leftover:
+        residues.append({
+            "code": "unparsed_callout",
+            "token": leftover,
+            "message": (
+                "Callout content is not represented by the normalized quantity, kind "
+                "or thread fields; split it into sourced dimensions or record a waiver."
+            ),
+        })
+    return residues
+
+
+def scan_text_residue(content: str) -> list[dict]:
+    """Scan a free text annotation only when it looks like a dimensional callout."""
+    cleaned = clean_callout(content)
+    if not cleaned or len(cleaned) > _CALLOUT_MAX_LENGTH or "\n" in cleaned:
+        return []
+    if re.search(r"[。；，、]", cleaned):
+        return []
+    if not _CALLOUT_ANCHOR.search(cleaned) or not re.search(r"\d", cleaned):
+        return []
+    words = re.findall(r"[A-Za-z]+", cleaned)
+    if any(word.upper() not in _CALLOUT_WORDS for word in words):
+        return []
+    reference = bool(re.fullmatch(r"\(\s*.*\s*\)", cleaned))
+    core = cleaned[1:-1].strip() if reference else cleaned
+    return _residue(core, thread=bool(_THREAD_PATTERN.match(core)))
 
 
 def normalize_callout(
@@ -154,4 +254,5 @@ def normalize_callout(
         "thread": thread,
         "role_hint": role_hint,
         "issues": issues,
+        "residue": _residue(core, thread=thread_match is not None),
     }

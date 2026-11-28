@@ -6,6 +6,7 @@ from markcad.drawing.callouts import (
     clean_callout,
     kind_from_subtypes,
     normalize_callout,
+    scan_text_residue,
 )
 
 
@@ -91,6 +92,44 @@ def test_encoding_loss_is_reported():
 def test_unexpanded_percent_code_is_reported():
     result = normalize_callout("%%X<>", 10.0, "mm")
     assert "unexpanded_code" in result["issues"]
+
+
+@pytest.mark.parametrize(
+    ("raw", "code", "token"),
+    [
+        ("1.5×Ø14.8", "non_integer_multiplier", "1.5×"),
+        ("4-Ø6.6", "dash_quantity", "4-"),
+        ("4×Ø6.6 深10", "depth_annotation", "深10"),
+        ("G1/2", "pipe_thread_designation", "G1/2"),
+        ("2×M18×1.5左", "unparsed_callout", "M×左"),
+    ],
+)
+def test_residue_reports_unstructured_callout_content(raw, code, token):
+    result = normalize_callout(raw, 14.8, "mm")
+    assert [(item["code"], item["token"]) for item in result["residue"]] == [(code, token)]
+
+
+def test_residue_is_empty_for_fully_structured_callouts():
+    for raw in ("2×Ø26.5 +0.10/0", "Ø39.8 +0/-0.10", "M38×1", "R5", "(48°)"):
+        assert normalize_callout(raw, 10.0, "mm")["residue"] == []
+
+
+def test_tolerance_callout_does_not_leave_diameter_glyph():
+    result = normalize_callout(r"%%C<>{\H0.504x;\S  0^ -0.10;}", 39.8, "mm")
+    assert result["display"] == "Ø39.8 +0/-0.10"
+    assert result["residue"] == []
+
+
+def test_scan_text_residue_ignores_prose_and_titles():
+    assert scan_text_residue("HPb59-1 φ30") == []
+    assert scan_text_residue(
+        "技术要求：未注尺寸公差按GB/T 1804-m，未注圆角R2，表面镀铬。"
+    ) == []
+
+
+def test_scan_text_residue_reports_short_callout_notes():
+    codes = [item["code"] for item in scan_text_residue("1.5×Ø14.8 深2")]
+    assert codes == ["non_integer_multiplier", "depth_annotation"]
 
 
 @pytest.mark.parametrize(

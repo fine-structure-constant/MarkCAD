@@ -10,7 +10,7 @@ from typing import Any
 from .. import __version__
 from ..errors import ValidationError
 from ..jsonio import read_json
-from .callouts import clean_callout, kind_from_subtypes, normalize_callout
+from .callouts import clean_callout, kind_from_subtypes, normalize_callout, scan_text_residue
 from .geometry import build_view_geometry, is_finite_number
 
 INSUNITS_LENGTH = {4: "mm", 1: "inch"}
@@ -88,6 +88,13 @@ def _dimension(record: dict) -> tuple[dict | None, list[dict]]:
         _diagnostic(code, "warning", _ISSUE_MESSAGES.get(code, code), [handle])
         for code in callout["issues"]
     ]
+    if callout["residue"]:
+        diagnostics.append(_diagnostic(
+            "callout_residue", "warning",
+            f"Dimension {handle} has callout content not represented by normalized "
+            f"fields: {', '.join(item['token'] for item in callout['residue'])}.",
+            [handle],
+        ))
     dimension = {
         "id": f"dwg:{layout}:{handle}",
         "raw_entity": {
@@ -108,6 +115,7 @@ def _dimension(record: dict) -> tuple[dict | None, list[dict]]:
             "thread": callout["thread"],
         },
         "role_hint": callout["role_hint"],
+        "residue": callout["residue"],
         "views": [],
         "status": "needs_review" if diagnostics else "interpreted",
     }
@@ -192,6 +200,7 @@ def build_markup(evidence: dict, views_profile: dict | None = None) -> dict:
                 "tag": _first(pairs, 2),
                 "content": content,
                 "plain_text": clean_callout(content),
+                "residue": scan_text_residue(content),
                 "layer": record.get("layer"),
             })
 
