@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .capabilities import capability_manifest, feature_audit
+from .coverage import build_coverage
 from .errors import ValidationError
 from .jsonio import read_json, validate_json
 
@@ -814,6 +815,21 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
             ))
         markup_dimensions[dimension_id] = dimension
 
+    markup_text_ids = {text.get("id") for text in markup.get("texts", [])}
+    for index, waiver in enumerate(design.get("waivers") or []):
+        path = f"waivers/{index}"
+        source = waiver.get("source")
+        if source not in markup_dimensions and source not in markup_text_ids:
+            errors.append(_error(
+                "unknown_waiver_source", path,
+                f"Waiver references missing markup source {source!r}.",
+            ))
+        elif not str(waiver.get("reason") or "").strip():
+            errors.append(_error(
+                "waiver_without_reason", path,
+                "Waivers must explain why the drawing content is not modeled.",
+            ))
+
     parameters, sources = _resolve_dimensions(design, markup, errors, warnings)
 
     reference_results = []
@@ -1003,6 +1019,26 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
     roles = {role: 0 for role in _ROLES}
     for spec in design["dimensions"].values():
         roles[spec["role"]] = roles.get(spec["role"], 0) + 1
+
+    coverage = build_coverage(design, markup)
+    for entry in coverage["dimensions"] + coverage["texts"]:
+        if entry["status"] == "unresolved":
+            tokens = ", ".join(item["token"] for item in entry["residue"])
+            warnings.append(_warning(
+                "unresolved_markup_content", f"coverage/{entry['kind']}s/{entry['id']}",
+                f"{entry['id']} ({entry['callout']}) has content not represented by the "
+                f"design or a waiver: {tokens}.",
+            ))
+        elif entry["status"] == "used" and entry["id"] in {
+            waiver.get("source") for waiver in design.get("waivers") or []
+        }:
+            warnings.append(_warning(
+                "waiver_not_needed", f"coverage/{entry['kind']}s/{entry['id']}",
+                f"{entry['id']} is already used by {', '.join(entry['used_by'])}; "
+                "remove the waiver.",
+            ))
+    report["coverage"] = coverage
+
     report["ok"] = not errors
     report["summary"] = {
         "part": design["part"],
@@ -1017,6 +1053,7 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
         "views": len(markup.get("views", [])),
         "source_dimensions": len(markup_dimensions),
         "probes": probe_summary["point"] + probe_summary["helix"] + probe_summary["tooth"],
+        "coverage_unresolved": coverage["summary"]["unresolved"],
     }
     report["reference_checks"] = reference_results
     report["dimension_sources"] = sources

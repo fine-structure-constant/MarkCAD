@@ -58,6 +58,18 @@
     "omissions": {
       "type": "array",
       "items": {"type": "string"}
+    },
+    "waivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "reason"],
+        "properties": {
+          "source": {"type": "string", "pattern": "^dwg:"},
+          "reason": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
     }
   },
   "$defs": {
