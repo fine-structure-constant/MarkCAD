@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from .capabilities import capability_manifest, feature_audit
 from .errors import ValidationError
 from .jsonio import read_json, validate_json
 
@@ -556,11 +557,6 @@ def _validate_feature(
         for key in ("z", "rotation_y"):
             if key in feature:
                 value(key, required=False)
-        if "base" in feature or "tool" in feature:
-            warnings.append(_warning(
-                "unused_cylinder_field", path,
-                "Cylinder feature declares base/tool, which the backend ignores.",
-            ))
     elif operation in ("fuse", "cut"):
         for key in ("base", "tool"):
             if key not in feature:
@@ -751,6 +747,12 @@ def _validate_feature(
                 ))
     else:
         errors.append(_error("unsupported_operation", path, f"Unsupported operation {operation!r}."))
+    for issue in feature_audit(feature):
+        field_path = f"{path}/{issue['field']}"
+        if issue["severity"] == "error":
+            errors.append(_error(issue["code"], field_path, issue["message"]))
+        else:
+            warnings.append(_warning(issue["code"], field_path, issue["message"]))
     return dependencies
 
 
@@ -763,6 +765,7 @@ def check_design(design: dict, markup: dict, *, schema: bool = True) -> dict:
         "errors": [],
         "warnings": [],
         "summary": {},
+        "backend": capability_manifest(),
     }
     if schema:
         try:
