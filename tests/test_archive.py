@@ -6,7 +6,7 @@ from markcad.jsonio import read_json, sha256_file
 
 
 def test_archive_matches_manifest(root):
-    manifest = root / "CAD重建与设计语言" / "01_FH8277-01重建案例" / "档案清单.json"
+    manifest = root / "archive" / "fh8277-01" / "档案清单.json"
     result = verify_archive(manifest)
     assert result["ok"], result["errors"]
     assert result["entries"] == 19
@@ -23,7 +23,7 @@ def test_archive_matches_manifest(root):
 
 
 def test_manifest_hashes_match_project_provenance(root):
-    case = root / "CAD重建与设计语言" / "01_FH8277-01重建案例"
+    case = root / "archive" / "fh8277-01"
     manifest = read_json(case / "档案清单.json")
     design = read_json(root / "designs" / "fh-8277-01.nominal.json")
     drawing = next(item for item in manifest["entries"] if item["role"] == "input"

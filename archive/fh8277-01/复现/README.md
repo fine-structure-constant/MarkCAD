@@ -1,6 +1,6 @@
 # 复现脚本与运行方式
 
-本目录是此次交付时的脚本快照。执行以下命令时，当前目录应为上一级 **01_FH8277-01重建案例**。需要 Python 3、本机 AutoCAD 2025 控制台，以及可导入 FreeCAD 的 FreeCAD 1.0 自带 Python。根据安装位置复制并修改 `config.example.json`。
+本目录是此次交付时的脚本快照。执行以下命令时，当前目录应为上一级 **fh8277-01**（归档根）。需要 Python 3、本机 AutoCAD 2025 控制台，以及可导入 FreeCAD 的 FreeCAD 1.0 自带 Python。根据安装位置复制并修改 `config.example.json`。
 
 ## 提取原生证据并重建
 

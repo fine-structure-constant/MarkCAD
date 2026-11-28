@@ -2,8 +2,8 @@
 
 ## 开工顺序
 
-1. 读 [README.md](README.md) 和 [项目架构](docs/architecture.md)。
-2. 涉及图纸证据、视图或验收时，读 [标记与接口草案](CAD重建与设计语言/02_项目计划与复用资料/标记与接口草案.md) 和案例的 [历程与复盘](CAD重建与设计语言/01_FH8277-01重建案例/历程与复盘.md)。
+1. 读 [AGENTS.md](AGENTS.md)、[README.md](README.md) 和 [项目架构](docs/architecture.md)。
+2. 涉及图纸证据、视图或验收时，读 [读图规程](docs/reading-rules.md)、[标记与接口草案](docs/contracts.md) 和案例的 [历程与复盘](docs/lessons-fh8277-01.md)。
 3. 代码改动先用 `pytest -m "not integration"` 验证；涉及 FreeCAD 的改动按下方验收表在本机实际跑一遍。
 
 ## Git 工作流
@@ -14,10 +14,17 @@
 - 提交前：
   ```bash
   pytest -m "not integration"
-  markcad archive-check "CAD重建与设计语言/01_FH8277-01重建案例/档案清单.json"
+  markcad archive-check
+  markcad trial trials/fh-8277-01.trial.json --output-dir build/trial
   ```
 - 发布使用 annotated tag：`git tag -a v0.1.0 -m "..."`，并更新 [CHANGELOG.md](CHANGELOG.md)。
 - 不对归档目录做批量格式化、重命名或换行转换；`.gitattributes` 已将其标记为 `-text`，应保持字节一致。
+
+## 文档布局
+
+- 根目录 [AGENTS.md](AGENTS.md) 是唯一总入口；经验、规程、计划、复盘和实测记录放在 `docs/`；`archive/` 只放字节证据，不放工作文档。
+- 不要再创建 `CAD重建与设计语言/` 或其他并行的说明目录；新增经验先写入 `docs/field-tests.md` 或 `docs/lessons-*.md`，再决定是否改契约或规程。
+- README、CONTRIBUTING、docs 和 CLI 帮助中的路径必须指向当前布局；移动归档或文档时同步更新 CI 和测试中的路径。
 
 ## 文件与二进制
 
@@ -29,19 +36,23 @@
 
 ## 新增图纸或零件
 
-1. 把输入证据放到新案例目录，保留源哈希、原始图元和打印/截图依据。
-2. 在 `designs/` 增加视图归属配置和三维设计标记；每个驱动尺寸必须有 `source_dimension`。
-3. 在 `tests/` 增加该案例的最小样例，至少覆盖一条驱动尺寸、一条参考校核和一处局部特征。
-4. 运行 `markcad check`，确认错误为空；再运行 `markcad build` 并归档验证报告。
-5. 若是范围扩展（新格式、新后端、装配件），先在 [实施计划](CAD重建与设计语言/02_项目计划与复用资料/实施计划.md) 记录依据、边界和验收用例。
+1. 把输入证据放到新案例目录，保留源哈希、原始图元和打印/截图依据；工作文档放 `docs/`，字节证据放 `archive/<case>/`。
+2. 在 `designs/` 增加视图归属配置和三维设计标记；每个驱动尺寸必须有 `source_dimension`。无法解释的标注写入 `waivers` 并说明理由。
+3. 在 `trials/` 增加单样本清单，预登记提取、读图、设计和编译阶段的验收值，至少包含一条负向特征或空腔断言。
+4. 在 `tests/` 增加该案例的最小样例，至少覆盖一条驱动尺寸、一条参考校核和一处局部特征。
+5. 运行 `markcad check`，确认错误为空且 `coverage` 中没有未处理的 `unresolved`；运行 `markcad trial`，再运行 `markcad build` 并归档验证报告。
+6. 若是范围扩展（新格式、新后端、装配件），先在 [实施计划](docs/plan.md) 记录依据、边界和验收用例。
 
 ## 修改后的验收
 
 | 修改位置 | 必须复核 |
 | --- | --- |
 | DWG 提取或二维标记 | 用 FH 8277-01 重跑，核对源哈希、754 条记录、49 个尺寸、关键句柄、视图比例和中文文字。 |
-| 标注解析 | 覆盖数量、直径、参考尺寸、单向/对称/角度公差、螺纹和损坏编码样例。 |
+| 标注解析 | 覆盖数量、直径、参考尺寸、单向/对称/角度公差、螺纹、管螺纹、深度和复合标注剩余片段。 |
+| 覆盖账本或 `waivers` | `coverage` 的 `used`/`redundant`/`waived`/`unresolved` 计数正确；未知或空理由的 `waivers` 报错；`unresolved` 不被静默忽略。 |
+| 后端能力清单 | 给 `revolve` 注入 `sweep_angle_deg`、`start_angle_deg`，应在启动 FreeCAD 前报 `unsupported_feature_field`，并指出特征名、字段和后端能力。 |
 | 三维校验 | 故障注入：改 nominal、删出处、未知参数、特征环、哈希不符，均应报出可读错误。 |
+| trial runner | 修改预登记值应让对应阶段失败；负向特征断言能失败；`--build` 用注入的假构建器测试阶段归因。 |
 | FreeCAD 编译 | 重建名义原型，实测 83 mm、Ø42 mm 包络、两处 Ø26.5 mm 斜孔和 90° 夹角；改孔径和夹角后同步重算。 |
 | STEP 或新后端 | 独立回读，检查有效实体数、关键尺寸和局部样点；记录实际保留的语义。 |
 | 归档更新 | 仅新增版本化目录；如替换基准，记录原因、替换对象、新哈希和实测结果。 |

@@ -11,7 +11,7 @@
 
 # The archived case is a byte-identical evidence snapshot protected by
 # SHA-256 in its manifest. Never normalize line endings or encodings there.
-CAD重建与设计语言/** -text
+archive/** -text
 
 # CAD and other binary exchange formats.
 *.dwg -text -diff

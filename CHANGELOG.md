@@ -12,11 +12,65 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Optional view geometry with source handles, calibrated local coordinates
   and explicit annotation-to-contour links. Dimension definition points retain
   their original group-code values.
+- Root `AGENTS.md` as the single agent entry point, `docs/` for plans,
+  contracts, reading rules, case lessons and field tests, and
+  `archive/fh8277-01/` for the byte snapshot. The hash manifest stays valid
+  because its paths are relative to the archive root.
+- Reading rules in `docs/reading-rules.md`: each rule pairs a real drawing
+  callout with the MarkCAD field and a concrete misread, covering the
+  authority order of displayed text, DWG group-42 measurement and standard
+  defaults; scale proof `[drawn, actual]`; section/end-view agreement;
+  compound callouts; threads; detail views; apparent gaps and phantom
+  features; coverage; backend capability; and stage attribution.
+- Field-test record for FH 7128-03/05/06/07 in `docs/field-tests.md`.
+  FH 7128-07 ran end to end without code changes: one valid solid, 76 faces,
+  19/19 probes on the native shape and the STEP re-import, STEP volume delta
+  0.0007416 mm³ against a 2.0 mm³ tolerance and 0.0 mm envelope delta. Its
+  remaining cost was reading, not extraction or compilation.
+- Backend capability manifest (`.capabilities`) checked by `markcad check`:
+  geometry-affecting fields the FreeCAD backend does not execute are rejected
+  as `unsupported_feature_field` before FreeCAD starts, naming the feature,
+  field and backend support. The report embeds the manifest. This covers the
+  FH 7128-05 regression where a design declared `start_angle_deg` and
+  `sweep_angle_deg` for a partial revolve, the old check passed, and FreeCAD
+  silently produced a closed ring.
+- Callout residue diagnostics: each 2D dimension and dimensional-looking text
+  reports content the normalized fields do not explain. Pipe-thread
+  designations (`G1/2`), depth text (`深10`), non-integer multipliers
+  (`1.5×Ø14.8`), dash quantities (`4-Ø6.6`) and unparsed leftovers become a
+  `callout_residue` warning keyed to the drawing handle and set the markup
+  status to `needs_review`.
+- Per-handle 2D coverage ledger in the check report: `used` (referenced by a
+  design dimension, reference check or feature evidence), `redundant`,
+  `waived` or `unresolved` (unexplained residue). Designs can record explicit
+  `waivers` with a source and reason; unreferenced dimensions are visible in
+  the ledger instead of disappearing.
+- `markcad trial` and a `trial-manifest` schema: one sample manifest drives
+  extraction checks, markup reading, design binding, acceptance values and an
+  optional FreeCAD build, and attributes the first failure to `extraction`,
+  `reading`, `design` or `compilation`. Manifests can pre-register geometry
+  tolerances and negative feature/probe assertions; offline mode needs no CAD
+  installation.
 
 ### Changed
 
 - Side-hole measurements run only when the design configures the required
   pair of tools and its diameter parameter.
+- Documentation no longer has two competing entry points: the nested
+  `CAD重建与设计语言/` entry documents were moved to `docs/` and the case
+  snapshot to `archive/fh8277-01/`. README and CONTRIBUTING now point at the
+  new locations, and the CI archive check uses the new manifest path.
+- `markcad check` validates feature fields against the backend capability
+  manifest; the previous silent treatment of unused cylinder fields is
+  replaced by explicit `unused_feature_field` warnings.
+
+### Verified
+
+- The capability lint rejects an FH 7128-05-style partial revolve at
+  `features/.../BodyProfile/sweep_angle_deg` and
+  `.../start_angle_deg` before any FreeCAD process starts.
+- The byte archive still passes `markcad archive-check` after moving
+  `archive/fh8277-01/`; all 19 manifest entries match their SHA-256 hashes.
 
 ## [0.2.0] - 2026-11-27
 

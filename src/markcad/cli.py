@@ -17,7 +17,7 @@ from .drawing.views import infer_views
 from .errors import ArchiveError, CompileError, ConfigError, MarkcadError
 from .jsonio import read_json, sha256_file, validate_json, write_json
 
-CASE_RELATIVE = Path("CAD重建与设计语言") / "01_FH8277-01重建案例"
+CASE_RELATIVE = Path("archive") / "fh8277-01"
 
 
 def _repo_root(start: Path | None = None) -> Path:

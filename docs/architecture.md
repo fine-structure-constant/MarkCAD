@@ -27,7 +27,7 @@ DWG ──提取──> 原始证据 ──归一化──> 二维标记
 
 ## 文件契约
 
-四类 JSON 都有 `format` 与 `version`，模式在 [src/markcad/schemas](../src/markcad/schemas)。
+五类 JSON 都有 `format` 与 `version`，模式在 [src/markcad/schemas](../src/markcad/schemas)。
 
 ### 原始证据 `cad-drawing-evidence` v1
 
@@ -42,6 +42,7 @@ DWG ──提取──> 原始证据 ──归一化──> 二维标记
 - `reference`：括号参考尺寸。
 - `tolerance`：对称、单向和角度公差的上/下偏差。
 - `thread`：螺纹代号与螺距。
+- `residue`：归一化字段没有表示的剩余片段。管螺纹代号（`G1/2`）、深度文字（`深10`）、非整数倍率（`1.5×Ø14.8`）、破折号数量（`4-Ø6.6`）和未解析内容会生成带句柄的 `callout_residue` 诊断，并把尺寸状态置为 `needs_review`。自由文字只在整体像标注且不含标题或说明文字时才扫描。
 
 视图配置可用 `markcad views` 从原始证据生成，并由 `markcad markup --views` 消费。`markcad extract --auto-views` 一次写出三层文件。自动配置的 `drawing_sha256` 绑定原图版本，人工配置也可以指定此字段。尺寸的 `raw_entity.definition_points` 按组码保留 10 至 16 的原始三维坐标。组码含义和坐标系由尺寸子类型决定，这些点保留 AutoCAD 读出值。
 
@@ -72,6 +73,31 @@ DWG ──提取──> 原始证据 ──归一化──> 二维标记
   - `tooth_probe`：在指定半径与高度上逐角度验证“齿-谷”交替；
   - `helix_probes`：沿螺纹轴向采样，要求非全实、非全空且前后半程一致。
 - `omissions`：明确未建特征，防止把简化模型误当完整交付。
+- `waivers`：显式声明不进入设计的二维来源，每项包含 `source`（`dwg:<layout>:<handle>`）和 `reason`。来源缺失或理由为空是错误；已使用的来源再写豁免会得到 `waiver_not_needed` 警告。
+- 后端能力清单：`check` 报告和 `src/markcad/capabilities.py` 按操作声明字段是 executed、metadata、ignored 还是 unsupported。`revolve` 的部分回转字段（`start_angle_deg`、`sweep_angle_deg`、`angle_deg`、`angle`）在后端执行整周回转，必须在启动 FreeCAD 前报 `unsupported_feature_field`，错误路径包含特征名和字段名。只作为说明的字段产生 `unused_feature_field` 警告。
+
+### 覆盖账本
+
+`markcad check` 报告的 `coverage` 以 `dwg:<layout>:<handle>` 为键，逐条记录二维尺寸和带标注文字的状态：
+
+- `used`：被三维尺寸、参考校核或特征证据引用；
+- `redundant`：未被引用且没有未解释片段，可作为人工校核；
+- `waived`：设计用 `waivers` 明确排除；
+- `unresolved`：仍有 `residue`，即使该尺寸已被部分引用，也算没有完全覆盖。
+
+`coverage.summary` 给出四类计数；`unresolved` 同时生成 `unresolved_markup_content` 警告。覆盖只证明“有来源或已声明豁免”，不证明解释一定正确；没有句柄的文字仍需人工核对。
+
+### Trial 清单 `markcad-trial` v1
+
+一份清单绑定样本、证据、视图和设计，并预登记验收项。每项声明 `stage`（extraction / reading / design / compilation）和 `kind`：
+
+- `evidence`：按点分路径读取原始证据字段；
+- `markup`：按二维尺寸 id 读 `value`、`quantity`、`thread_pitch`、`residue_count` 等；
+- `coverage`：断言某句柄的覆盖状态；
+- `design` / `feature`：断言三维参数值或特征存在/不存在；
+- `measurement` / `probe` / `step`：从验证报告读取实测、局部探针或 STEP 回读值，只在 `--build` 时评估。
+
+runner 不启动 AutoCAD：证据和图纸哈希用于 extraction 校验，二维标记由归档证据和视图配置重建。读取阶段会自动把任何 `unresolved` 当作失败；通过后依次运行 `check_design` 和可选构建。报告给出各阶段状态和 `first_failure_stage`，失败检查保留期望值、实测值和消息。
 
 ### 验证报告 `markcad-validation` v1
 
@@ -89,13 +115,13 @@ DWG ──提取──> 原始证据 ──归一化──> 二维标记
 - 原生 FCStd 必须含 `GuiDocument.xml` 才能从磁盘重开时默认可见，因此构建默认使用 GUI 模式；`--headless` 不写界面状态，而且本机无 OpenGL 时重算会以 `device or resource busy` 失败，只用于无图形依赖的排查。
 - 验证报告记录单实体、壁数、最优包围盒、孔径/夹角/轴线交点、齿根直径、体积、改参前后值、原生重开、STEP 独立回读和文件哈希。STEP 回读以体积差（默认或设计指定容差）、包络最大偏差（≤0.001 mm）和同一组局部探针验收；不对此类多面实体做布尔对称差，避免把分钟级布尔运算当作几何正确性的前提。
 - 探针在原生几何和 STEP 回读几何上各跑一遍；报告逐项记录通过状态，任一失败即中止构建。
-- `archive-check` 按路径、文件名和 SHA-256 匹配清单条目；归档目录只增不改。
-- 测试分两层：`pytest -m "not integration"` 覆盖契约、解析、校验、CLI 与归档完整性；`pytest -m integration` 额外调用本机 AutoCAD 和 FreeCAD。
+- `archive-check` 按路径、文件名和 SHA-256 匹配清单条目；归档目录只增不改，默认清单是 `archive/fh8277-01/档案清单.json`。
+- 测试分两层：`pytest -m "not integration"` 覆盖契约、解析、校验、覆盖、trial、CLI 与归档完整性；`pytest -m integration` 额外调用本机 AutoCAD 和 FreeCAD。
 
 ## 扩展点
 
-- 新后端：在 `src/markcad/backends/` 增加编译模块，复用 `design` 校验报告；在验证报告中记录后端版本和实际保留的语义。
-- 新特征：先在 `part-design` 模式中定义操作及参数，再在 FreeCAD 后端注册编译函数和测量函数；一次迁移一个特征并补测试。
+- 新后端：在 `src/markcad/backends/` 增加编译模块，复用 `design` 校验报告；同时提供该后端的能力清单，并在验证报告中记录后端版本和实际保留的语义。
+- 新特征：先在 `part-design` 模式中定义操作及参数，再在 FreeCAD 后端注册编译函数和测量函数，并在 `capabilities.py` 中声明实际执行的字段；一次迁移一个特征并补测试。
 - 新视图：增强自动分组与比例、尺寸匹配规则，或通过 views 配置补充有出处的关联。标签句柄缺失时视图状态降级为 `needs_review`。
 - MCP/服务化：CLI 函数已是薄封装；后续包装时保持校验与编译分离，避免服务端绕过来源检查。
 

@@ -8,7 +8,7 @@ from markcad.cli import main
 from markcad.jsonio import read_json, validate_json
 
 ROOT = Path(__file__).resolve().parents[1]
-CASE = ROOT / "CAD重建与设计语言" / "01_FH8277-01重建案例"
+CASE = ROOT / "archive" / "fh8277-01"
 EVIDENCE = CASE / "输出" / "FH 8277-01.evidence.json"
 VIEWS = ROOT / "designs" / "fh-8277-01.views.json"
 DESIGN = ROOT / "designs" / "fh-8277-01.nominal.json"
