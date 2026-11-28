@@ -1,0 +1,150 @@
+{
+  "format": "markcad-trial",
+  "version": 1,
+  "sample": "FH 8277-01",
+  "note": "Detailed nominal design; compilation assertions require --build and a configured FreeCAD Python.",
+  "drawing": "../archive/fh8277-01/输入/FH 8277-01.dwg",
+  "evidence": "../archive/fh8277-01/输出/FH 8277-01.evidence.json",
+  "views": "../designs/fh-8277-01.views.json",
+  "design": "../designs/fh-8277-01.detailed.json",
+  "acceptance": [
+    {
+      "name": "49 drawing dimensions extracted",
+      "stage": "extraction",
+      "kind": "evidence",
+      "field": "entity_counts.DIMENSION",
+      "expect": 49
+    },
+    {
+      "name": "overall height measures 83",
+      "stage": "reading",
+      "kind": "markup",
+      "source": "dwg:Model:23E3D",
+      "field": "value",
+      "expect": 83.0,
+      "tolerance": 0.001
+    },
+    {
+      "name": "side holes remain a pair",
+      "stage": "reading",
+      "kind": "markup",
+      "source": "dwg:Model:24FB2",
+      "field": "quantity",
+      "expect": 2
+    },
+    {
+      "name": "side-hole dimension is used",
+      "stage": "reading",
+      "kind": "coverage",
+      "source": "dwg:Model:24FB2",
+      "expect": "used"
+    },
+    {
+      "name": "tooth tip diameter is 42.7",
+      "stage": "design",
+      "kind": "design",
+      "dimension": "ToothTipDiameter",
+      "expect": 42.7,
+      "tolerance": 0.001
+    },
+    {
+      "name": "side holes are 26.5",
+      "stage": "design",
+      "kind": "design",
+      "dimension": "SideHoleDiameter",
+      "expect": 26.5,
+      "tolerance": 0.001
+    },
+    {
+      "name": "no separate M4 drill point",
+      "stage": "design",
+      "kind": "feature",
+      "feature": "M4DrillPoint",
+      "expect": "absent"
+    },
+    {
+      "name": "built envelope diameter",
+      "stage": "compilation",
+      "kind": "measurement",
+      "measurement": "body_diameter_mm",
+      "expect": 42.7,
+      "tolerance": 0.001
+    },
+    {
+      "name": "built overall height",
+      "stage": "compilation",
+      "kind": "measurement",
+      "measurement": "overall_height_mm",
+      "expect": 83.0,
+      "tolerance": 0.001
+    },
+    {
+      "name": "built side-hole count",
+      "stage": "compilation",
+      "kind": "measurement",
+      "measurement": "side_hole_count",
+      "expect": 2
+    },
+    {
+      "name": "built included angle",
+      "stage": "compilation",
+      "kind": "measurement",
+      "measurement": "axes_included_angle_deg",
+      "expect": 90.0,
+      "tolerance": 0.001
+    },
+    {
+      "name": "built axes intersection",
+      "stage": "compilation",
+      "kind": "measurement",
+      "measurement": "axes_intersection_z_mm",
+      "expect": 28.5,
+      "tolerance": 0.001
+    },
+    {
+      "name": "built root diameter",
+      "stage": "compilation",
+      "kind": "measurement",
+      "measurement": "root_diameter_mm",
+      "expect": 42.1933,
+      "tolerance": 0.001
+    },
+    {
+      "name": "built volume",
+      "stage": "compilation",
+      "kind": "measurement",
+      "measurement": "volume_mm3",
+      "expect": 18427.3728,
+      "tolerance": 0.05
+    },
+    {
+      "name": "teeth and valleys present",
+      "stage": "compilation",
+      "kind": "probe",
+      "probe": "teeth_and_valleys",
+      "expect": true
+    },
+    {
+      "name": "M38x1 helix present",
+      "stage": "compilation",
+      "kind": "probe",
+      "probe": "M38x1_helix",
+      "expect": true
+    },
+    {
+      "name": "STEP reimport is one solid",
+      "stage": "compilation",
+      "kind": "step",
+      "measurement": "valid_solids",
+      "expect": 1
+    },
+    {
+      "name": "STEP volume delta within 0.1 mm3",
+      "stage": "compilation",
+      "kind": "step",
+      "measurement": "volume_delta_mm3",
+      "expect": 0.9357,
+      "tolerance": 0.1
+    }
+  ]
+}

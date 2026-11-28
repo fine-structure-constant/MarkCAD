@@ -16,6 +16,7 @@ from .drawing.markup import build_markup, load_views_profile
 from .drawing.views import infer_views
 from .errors import ArchiveError, CompileError, ConfigError, MarkcadError
 from .jsonio import read_json, sha256_file, validate_json, write_json
+from .trial import run_trial
 
 CASE_RELATIVE = Path("archive") / "fh8277-01"
 
@@ -238,49 +239,59 @@ def command_check(args) -> int:
     return 0
 
 
-def command_build(args) -> int:
-    config = _load_config(args.config)
-    freecad_python = _path_from_config(
-        config, "freecad_python", args.freecad_python, "FreeCAD Python"
+def build_design(
+    design_path: Path,
+    markup_path: Path,
+    *,
+    config: dict,
+    freecad_python: str | None = None,
+    output: Path | None = None,
+    headless: bool = False,
+    screenshot: Path | None = None,
+    timeout: int = 1800,
+) -> tuple[dict, list[Path]]:
+    """Compile a design and move the artifacts into ``output``."""
+    executable = _path_from_config(
+        config, "freecad_python", freecad_python, "FreeCAD Python"
     )
-    design_path = args.design.resolve()
-    markup_path = args.markup.resolve()
+    design_path = design_path.resolve()
+    markup_path = markup_path.resolve()
     for path in (design_path, markup_path):
         if not path.is_file():
             raise ConfigError(f"Input not found: {path}")
-    if args.screenshot and args.headless:
+    if screenshot and headless:
         raise ConfigError("--screenshot requires the GUI; do not combine it with --headless.")
-    output = (args.output or Path("build") / design_path.stem).resolve()
+    output = (output or Path("build") / design_path.stem).resolve()
     output.mkdir(parents=True, exist_ok=True)
     source_root = Path(__file__).resolve().parents[1]
     environment = os.environ.copy()
     environment["PYTHONPATH"] = os.pathsep.join(
         item for item in (str(source_root), environment.get("PYTHONPATH")) if item
     )
-    print(f"building {design_path.name} with {freecad_python} (this may take several minutes)")
+    print(f"building {design_path.name} with {executable} (this may take several minutes)")
     with tempfile.TemporaryDirectory(prefix=".markcad-build-", dir=output) as scratch:
         scratch = Path(scratch)
         report_path = scratch / "validation.json"
         command = [
-            str(freecad_python), "-m", "markcad.backends.freecad",
+            str(executable), "-m", "markcad.backends.freecad",
             "--design", str(design_path),
             "--markup", str(markup_path),
             "--output", str(scratch),
             "--report", str(report_path),
         ]
-        if args.headless:
+        if headless:
             command.append("--headless")
-        if args.screenshot:
-            command.extend(["--screenshot", str(args.screenshot.resolve())])
+        if screenshot:
+            command.extend(["--screenshot", str(screenshot.resolve())])
         try:
             run = subprocess.run(
                 command, env=environment, cwd=str(output),
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                timeout=args.timeout,
+                timeout=timeout,
             )
         except subprocess.TimeoutExpired as exc:
             raise CompileError(
-                f"FreeCAD backend exceeded the {args.timeout}s timeout. "
+                f"FreeCAD backend exceeded the {timeout}s timeout. "
                 "Use --timeout with a larger value for detailed models."
             ) from exc
         log = run.stdout.decode("utf-8", errors="replace")
@@ -303,6 +314,22 @@ def command_build(args) -> int:
         validation_path = output / (report["part"] + ".validation.json")
         report_path.replace(validation_path)
         moved.append(validation_path)
+    return report, moved
+
+
+def command_build(args) -> int:
+    config = _load_config(args.config)
+    output = args.output.resolve() if args.output else None
+    report, moved = build_design(
+        args.design,
+        args.markup,
+        config=config,
+        freecad_python=args.freecad_python,
+        output=output,
+        headless=args.headless,
+        screenshot=args.screenshot,
+        timeout=args.timeout,
+    )
     measurements = report["measurements"]
     print(
         f"built {report['part']}: Ø{measurements['body_diameter_mm']:.3f} × "
@@ -324,6 +351,52 @@ def command_build(args) -> int:
     for path in moved:
         print(f"wrote {path}")
     return 0
+
+
+def command_trial(args) -> int:
+    output_dir = args.output_dir.resolve()
+    build_runner = None
+    if args.build:
+        config = _load_config(args.config)
+
+        def build_runner(design_path: Path, markup_path: Path, output: Path) -> dict:
+            report, _moved = build_design(
+                design_path,
+                markup_path,
+                config=config,
+                freecad_python=args.freecad_python,
+                output=output,
+                headless=True,
+                timeout=args.timeout,
+            )
+            return report
+
+    result = run_trial(
+        args.manifest,
+        output_dir=output_dir,
+        build=args.build,
+        build_runner=build_runner,
+    )
+    report_path = (args.report or (output_dir / "trial.json")).resolve()
+    write_json(report_path, result)
+    state = "passed" if result["ok"] else f"failed at {result['first_failure_stage']}"
+    print(
+        f"trial {result['sample']}: {state} "
+        f"({result['summary']['checks']} checks, "
+        f"{result['summary']['failed_checks']} failed)"
+    )
+    for name, stage in result["stages"].items():
+        print(f"{name}: {stage['status']}")
+        for error in stage["errors"]:
+            print(f"  error: {error}")
+        for check in stage["checks"]:
+            if not check["ok"]:
+                print(
+                    f"  failed: {check['name']}: expected {check['expected']!r}, "
+                    f"got {check['actual']!r}"
+                )
+    print(f"wrote {report_path}")
+    return 0 if result["ok"] else 1
 
 
 def command_archive_check(args) -> int:
@@ -423,6 +496,20 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--screenshot", type=Path)
     build.add_argument("--timeout", type=int, default=1800)
     build.set_defaults(handler=command_build)
+
+    trial = subparsers.add_parser(
+        "trial", help="Run a pre-registered single-sample trial."
+    )
+    trial.add_argument("manifest", type=Path)
+    trial.add_argument("--output-dir", type=Path, default=Path("build") / "trial")
+    trial.add_argument("--report", type=Path,
+                       help="Trial report path, default <output-dir>/trial.json.")
+    trial.add_argument("--config", type=Path)
+    trial.add_argument("--freecad-python", help="Override the FreeCAD Python executable.")
+    trial.add_argument("--build", action="store_true",
+                       help="Compile with FreeCAD and evaluate compilation assertions.")
+    trial.add_argument("--timeout", type=int, default=1800)
+    trial.set_defaults(handler=command_trial)
 
     archive = subparsers.add_parser("archive-check", help="Verify archived files against the manifest.")
     archive.add_argument("manifest", nargs="?", type=Path)

@@ -23,3 +23,7 @@ class CompileError(MarkcadError):
 
 class ArchiveError(MarkcadError):
     """The archived evidence snapshot does not match its manifest."""
+
+
+class TrialError(MarkcadError):
+    """A trial manifest is malformed or cannot be executed."""

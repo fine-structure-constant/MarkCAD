@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://markcad.invalid/schemas/trial-manifest.schema.json",
+  "title": "Single-sample trial manifest",
+  "description": "Pre-registered acceptance values and stage attribution for one drawing sample.",
+  "type": "object",
+  "required": ["format", "version", "sample", "evidence", "views", "design", "acceptance"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "markcad-trial"},
+    "version": {"const": 1},
+    "sample": {"type": "string", "minLength": 1},
+    "note": {"type": "string"},
+    "drawing": {"type": "string", "minLength": 1},
+    "evidence": {"type": "string", "minLength": 1},
+    "views": {"type": "string", "minLength": 1},
+    "design": {"type": "string", "minLength": 1},
+    "acceptance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "stage", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "stage": {
+            "enum": ["extraction", "reading", "design", "compilation"]
+          },
+          "kind": {
+            "enum": [
+              "evidence", "markup", "coverage", "design", "feature",
+              "measurement", "probe", "step"
+            ]
+          },
+          "source": {"type": "string", "pattern": "^dwg:"},
+          "field": {"type": "string", "minLength": 1},
+          "dimension": {"type": "string", "minLength": 1},
+          "feature": {"type": "string", "minLength": 1},
+          "measurement": {"type": "string", "minLength": 1},
+          "probe": {"type": "string", "minLength": 1},
+          "expect": {"type": ["number", "string", "boolean"]},
+          "tolerance": {"type": "number", "minimum": 0},
+          "note": {"type": "string"}
+        }
+      }
+    }
+  }
+}
