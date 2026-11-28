@@ -13,6 +13,7 @@ from . import __version__
 from .design import check_design, format_report
 from .drawing.evidence import extract_drawing, load_evidence
 from .drawing.markup import build_markup, load_views_profile
+from .drawing.views import infer_views
 from .errors import ArchiveError, CompileError, ConfigError, MarkcadError
 from .jsonio import read_json, sha256_file, validate_json, write_json
 
@@ -173,14 +174,35 @@ def command_extract(args) -> int:
     )
     for diagnostic in evidence.get("diagnostics", []):
         print(f"{diagnostic['severity']}: {diagnostic['message']}")
-    if args.views:
-        markup = build_markup(evidence, load_views_profile(args.views))
+    profile = None
+    if args.auto_views:
+        profile = infer_views(evidence)
+        profile_path = output_dir / f"{drawing.stem}.views.json"
+        write_json(profile_path, profile)
+        print(f"wrote {profile_path} ({len(profile['views'])} inferred views)")
+    elif args.views:
+        profile = load_views_profile(args.views)
+    if profile is not None:
+        markup = build_markup(evidence, profile)
         markup_path = output_dir / f"{drawing.stem}.drawing.json"
         write_json(markup_path, markup)
         print(
             f"wrote {markup_path} ({len(markup['dimensions'])} dimensions, "
             f"{len(markup['views'])} views)"
         )
+        if args.auto_views:
+            for diagnostic in markup["diagnostics"]:
+                if diagnostic["severity"] != "info":
+                    print(f"{diagnostic['severity']}: {diagnostic['message']}")
+    return 0
+
+
+def command_views(args) -> int:
+    profile = infer_views(load_evidence(args.evidence))
+    write_json(args.output, profile)
+    print(f"wrote {args.output} ({len(profile['views'])} inferred views)")
+    for diagnostic in profile["diagnostics"]:
+        print(f"{diagnostic['severity']}: {diagnostic['message']}")
     return 0
 
 
@@ -366,9 +388,17 @@ def build_parser() -> argparse.ArgumentParser:
     extract.add_argument("--console", help="Override the AutoCAD console executable.")
     extract.add_argument("--language", help="AutoCAD console language, default zh-CN.")
     extract.add_argument("--encoding", help="Force the record-file encoding instead of DWGCODEPAGE.")
-    extract.add_argument("--views", type=Path, help="Also build markup with this views profile.")
+    extract_views = extract.add_mutually_exclusive_group()
+    extract_views.add_argument("--views", type=Path, help="Also build markup with this views profile.")
+    extract_views.add_argument("--auto-views", action="store_true",
+                               help="Infer a views profile and use it to build markup.")
     extract.add_argument("--output-dir", required=True, type=Path)
     extract.set_defaults(handler=command_extract)
+
+    views = subparsers.add_parser("views", help="Infer a views profile from drawing evidence.")
+    views.add_argument("evidence", type=Path)
+    views.add_argument("--output", required=True, type=Path)
+    views.set_defaults(handler=command_views)
 
     markup = subparsers.add_parser("markup", help="Normalize evidence into drawing markup.")
     markup.add_argument("evidence", type=Path)

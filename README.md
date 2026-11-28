@@ -9,7 +9,7 @@
 | 能力 | 状态 | 证据 |
 | --- | --- | --- |
 | DWG → 原始证据 | 已实现。AutoLISP 把记录写入临时文件，再按图纸代码页（本例 ANSI_936 → gb18030）解码，避免控制台 stdout 把中文替换为 U+FFFD。归档证据本身中文完整。 | `markcad extract`；本机 AutoCAD 2025 实测；归档 754 条记录、49 个尺寸作为回归基线。 |
-| 原始证据 → 二维标记 | 支持尺寸归一化、视图归属、图面与实物坐标，以及配置标注和轮廓的关联。 | `markcad markup`。装饰套轴向剖视有 19 个轮廓图元、12 条关联。 |
+| 原始证据 → 二维标记 | 支持从 DWG 图元自动分组视图、推断比例、匹配尺寸定义点，也支持人工视图配置。 | `markcad extract --auto-views` 或 `markcad views`。隔圈实测自动识别两个 2:1 视图、7 个尺寸和 7 条轮廓关联。 |
 | 三维设计标记 → 校验 | 已实现契约 v2。驱动、参考、派生与假设四类尺寸，数量/螺纹/文字来源，回转、齿形和螺纹刀体特征，参考校核与探针逐项检查。 | `markcad check`；名义与详细两套设计标记、故障注入测试。 |
 | 三维设计标记 → CAD | 外壳详细模型含 180 齿、M38×1 与 M4×0.7 两处螺纹、底口倒角。装饰套含阶梯内孔、锥面、倒圆和入口倒角。输出 FCStd、STEP 和独立回读报告。 | `markcad build`。本机 FreeCAD 1.0 实测。 |
 | 细节特征迁移 | 已完成。细齿、两处螺纹、倒圆与倒角均由三维标记驱动，不再依赖归档脚本。 | 详细设计标记、后端探针与验证报告。 |
@@ -60,7 +60,15 @@ markcad build designs/fh-8277-01.detailed.json \
 
 详细模型含 180 齿和两处螺旋螺纹，构建与 STEP 回读需要数分钟到十几分钟；默认超时为 1800 秒，慢机器可再调大。
 
-从原 DWG 重新提取（调用本机 AutoCAD 控制台，需要有效用户配置）：
+给新 DWG 自动生成二维标记（调用本机 AutoCAD 控制台，需要有效用户配置）：
+
+```bash
+markcad extract "part.dwg" --config config.json --auto-views --output-dir build/part
+```
+
+输出 `part.evidence.json`、`part.views.json` 和 `part.drawing.json`。已有原始证据时，可以用 `markcad views part.evidence.json --output part.views.json` 单独生成配置，再用 `markcad markup` 重放。优先把 `drawing.json` 交给 AI。比例或关联存在疑问时，检查对应诊断和句柄。缺少比例的视图仍保留图面坐标。
+
+使用人工确认的视图配置时，传入 `--views`：
 
 ```bash
 markcad extract "CAD重建与设计语言/01_FH8277-01重建案例/输入/FH 8277-01.dwg" \

@@ -162,7 +162,7 @@
         "label": {"type": "string"},
         "label_handles": {"type": "array", "items": {"type": "string"}},
         "scale": {
-          "type": "array",
+          "type": ["array", "null"],
           "minItems": 2,
           "maxItems": 2,
           "items": {"type": "number", "exclusiveMinimum": 0}
@@ -183,6 +183,10 @@
         "origin": {"$ref": "#/$defs/xy"},
         "length_unit": {"enum": ["mm", "inch", "drawing_units"]},
         "entities": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/contour_entity"}
+        },
+        "auxiliary": {
           "type": "array",
           "items": {"$ref": "#/$defs/contour_entity"}
         },
@@ -216,7 +220,7 @@
         "type": {"enum": ["LINE", "ARC", "CIRCLE"]},
         "layer": {"type": ["string", "null"]},
         "drawing": {"$ref": "#/$defs/contour_coordinates"},
-        "actual": {"$ref": "#/$defs/contour_coordinates"}
+        "actual": {"anyOf": [{"$ref": "#/$defs/contour_coordinates"}, {"type": "null"}]}
       },
       "allOf": [
         {

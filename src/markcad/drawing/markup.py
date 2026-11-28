@@ -136,7 +136,13 @@ def build_markup(evidence: dict, views_profile: dict | None = None) -> dict:
     if not entities:
         raise ValidationError("Evidence contains no entities.")
 
-    diagnostics: list[dict] = []
+    profile_diagnostics = profile.get("diagnostics", [])
+    if not isinstance(profile_diagnostics, list) or any(
+        not isinstance(item, dict) or not {"code", "severity", "message"} <= item.keys()
+        for item in profile_diagnostics
+    ):
+        raise ValidationError("Views profile diagnostics must contain code, severity and message.")
+    diagnostics: list[dict] = list(profile_diagnostics)
     if evidence.get("format") != "cad-drawing-evidence":
         diagnostics.append(_diagnostic(
             "legacy_evidence", "info",
@@ -207,9 +213,11 @@ def build_markup(evidence: dict, views_profile: dict | None = None) -> dict:
             raise ValidationError(f"View id is missing or duplicated: {view_id!r}")
         seen_views.add(view_id)
         scale = configured.get("scale")
-        if not (isinstance(scale, list) and len(scale) == 2
-                and all(is_finite_number(value) and value > 0 for value in scale)):
-            raise ValidationError(f"View {view_id} needs a positive [drawn, actual] scale.")
+        if "scale" not in configured or (scale is not None and not (
+            isinstance(scale, list) and len(scale) == 2
+            and all(is_finite_number(value) and value > 0 for value in scale)
+        )):
+            raise ValidationError(f"View {view_id} needs a positive [drawn, actual] scale or null.")
         label_handles = [str(handle) for handle in configured.get("label_handles", [])]
         dimension_handles = [str(handle) for handle in configured.get("dimension_handles", [])]
         evidence_handles = [str(handle) for handle in configured.get("evidence_handles", [])]
@@ -247,8 +255,13 @@ def build_markup(evidence: dict, views_profile: dict | None = None) -> dict:
             "basis": str(configured.get("basis", "configured")),
             "dimension_ids": dimension_ids,
             "evidence_handles": evidence_handles,
-            "status": "needs_review" if missing or not_dimensions else "confirmed",
+            "status": "needs_review" if (
+                missing or not_dimensions or scale is None or configured.get("status") == "needs_review"
+            ) else "confirmed",
         }
+        for key in ("kind", "drawing_bounds"):
+            if key in configured:
+                view[key] = configured[key]
         if "geometry" in configured:
             annotations = text_ids | {
                 handle: dimension_by_handle[handle]["id"]
@@ -262,12 +275,17 @@ def build_markup(evidence: dict, views_profile: dict | None = None) -> dict:
                 view["status"] = "needs_review"
         views.append(view)
 
-    unassigned = [dim["id"] for dim in dimensions if not dim["views"]]
+    reported_unassigned = {
+        handle for item in profile_diagnostics if item["code"] == "auto_view_unassigned_dimensions"
+        for handle in item.get("handles", [])
+    }
+    unassigned = [dim for dim in dimensions if not dim["views"]
+                  and dim["raw_entity"]["handle"] not in reported_unassigned]
     if unassigned:
         diagnostics.append(_diagnostic(
             "unassigned_dimensions", "info",
             f"{len(unassigned)} dimensions have no configured view attribution.",
-            [dimension["raw_entity"]["handle"] for dimension in dimensions if not dimension["views"]],
+            [dimension["raw_entity"]["handle"] for dimension in unassigned],
         ))
 
     return {
