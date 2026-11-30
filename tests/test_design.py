@@ -10,6 +10,7 @@ from markcad.design import (
     freecad_expression,
 )
 from markcad.errors import ValidationError
+from markcad.jsonio import validate_json
 
 
 def _report(design, markup):
@@ -50,6 +51,42 @@ def test_dimension_value_mismatch(design, markup):
     report = _report(broken, markup)
     assert not report["ok"]
     assert any(item["code"] == "dimension_value_mismatch" for item in report["errors"])
+
+
+def test_callout_depth_requires_its_own_binding(evidence, views_profile, design):
+    evidence = copy.deepcopy(evidence)
+    design = copy.deepcopy(design)
+    source_id = design["dimensions"]["SideHoleDiameter"]["source_dimension"]
+    handle = source_id.rsplit(":", 1)[1]
+    entity = next(item for item in evidence["entities"] if item["handle"] == handle)
+    for pair in entity["dxf"]:
+        if pair[0] == 1:
+            pair[1] = "2×%%C<>深5"
+            break
+    markup = build_markup(evidence, views_profile)
+    validate_json(markup, "drawing-markup")
+    source = next(item for item in markup["dimensions"] if item["id"] == source_id)
+    assert source["normalized"]["depth_mm"] == 5.0
+    assert source["measured_value"]["value"] == 26.5
+
+    report = _report(design, markup)
+    entry = next(item for item in report["coverage"]["dimensions"] if item["id"] == source_id)
+    assert report["ok"]
+    assert entry["status"] == "unresolved"
+    assert entry["residue"][0]["code"] == "unbound_depth"
+
+    depth = {"nominal": 5.0, "unit": "mm", "role": "reference",
+             "source_dimension": source_id, "source_field": "depth"}
+    design["dimensions"]["SideHoleDepth"] = depth
+    report = _report(design, markup)
+    entry = next(item for item in report["coverage"]["dimensions"] if item["id"] == source_id)
+    assert report["ok"], report["errors"]
+    assert entry["status"] == "used"
+
+    depth["nominal"] = 6.0
+    assert any(item["code"] == "dimension_value_mismatch" for item in _report(design, markup)["errors"])
+    source["normalized"].pop("depth_mm")
+    assert any(item["code"] == "invalid_source_depth" for item in _report(design, markup)["errors"])
 
 
 def test_unknown_source_dimension(design, markup):
@@ -150,6 +187,20 @@ def test_freecad_expression_qualifies_parameters():
     )
     with pytest.raises(ValidationError):
         freecad_expression("Unknown + 1", {"Known"})
+
+
+def test_freecad_expression_carries_units_on_literals():
+    names = {"PadTopZ", "BossTopZ", "M6BoreDia", "M6OuterChamfer", "AxesAngle"}
+    assert freecad_expression("PadTopZ - 0.5", names, "mm") == "Parameters.PadTopZ - 0.5 mm"
+    assert freecad_expression("BossTopZ - PadTopZ + 0.5", names, "mm") == (
+        "Parameters.BossTopZ - Parameters.PadTopZ + 0.5 mm"
+    )
+    assert freecad_expression("M6BoreDia + 2 * M6OuterChamfer", names, "mm") == (
+        "Parameters.M6BoreDia + 2 * Parameters.M6OuterChamfer"
+    )
+    assert freecad_expression("-AxesAngle / 2", names, "deg") == "-Parameters.AxesAngle / 2"
+    assert freecad_expression(5.7, names, "mm") == "5.7 mm"
+    assert freecad_expression("PadTopZ - 0.5", names) == "Parameters.PadTopZ - 0.5"
 
 def test_detailed_design_check_passes(detailed, markup):
     report = _report(detailed, markup)

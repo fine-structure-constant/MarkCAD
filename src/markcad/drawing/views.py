@@ -17,9 +17,9 @@ Point = tuple[float, float]
 Bounds = tuple[float, float, float, float]
 _PRIMITIVES = {"LINE", "ARC", "CIRCLE"}
 _OTHER_CURVES = {"ELLIPSE", "SPLINE", "LWPOLYLINE", "POLYLINE"}
-_NON_CONTOUR_LAYERS = {"标", "文", "块", "剖", "中", "粗点划", "双", "defpoints"}
+_NON_CONTOUR_LAYERS = {"标", "文", "块", "剖", "中", "粗点划", "defpoints"}
 _SCALE_LABEL = re.compile(r"(?:比例\s*)?(\d+\.?\d*)\s*[:：∶]\s*(\d+\.?\d*)")
-_VIEW_LABEL = re.compile(r"(?:[A-Z]\s*[-－–]\s*[A-Z]|[A-Z]\s*向|[ⅠⅡⅢⅣⅤⅥ]+)")
+_VIEW_LABEL = re.compile(r"(?:[A-Z]\s*[-－–]\s*[A-Z]|[A-Z]\s*向(?:\s*局\s*部)?|[ⅠⅡⅢⅣⅤⅥ]+)")
 
 
 def _point(data) -> Point | None:
@@ -103,11 +103,19 @@ def _shape(record: dict) -> _Shape | None:
         bounds = (_curve_bounds(center, major, minor) if end - start >= math.tau - 1e-5
                   else _curve_bounds(center, major, minor, start, end))
     elif kind in _OTHER_CURVES:
-        vertices = [value for code, value in record["dxf"] if code == 10]
-        points = [point for value in vertices if (point := _point(value)) is not None]
-        if len(set(points)) < 2:
-            return None
-        bounds = _bounds(points)
+        if kind == "LWPOLYLINE":
+            try:
+                geometry = drawing_geometry(record)
+            except ValueError:
+                pass
+        if geometry is not None:
+            bounds = _bounds(geometry["vertices"])
+        else:
+            vertices = [value for code, value in record["dxf"] if code == 10]
+            points = [point for value in vertices if (point := _point(value)) is not None]
+            if len(set(points)) < 2:
+                return None
+            bounds = _bounds(points)
     else:
         return None
     return _Shape(str(record["handle"]), kind, bounds, geometry)
@@ -122,7 +130,7 @@ def _layer_role(record: dict) -> str:
     if (layer in _NON_CONTOUR_LAYERS or any(word in layer for word in
             ("图框", "尺寸", "标注", "边框", "defpoint", "border", "title", "dimension", "annotation", "viewport"))):
         return "annotation"
-    if layer == "细" or "hidden" in layer or "hidden" in linetype or "辅助" in layer:
+    if layer in {"细", "双"} or "hidden" in layer or "hidden" in linetype or "辅助" in layer:
         return "secondary"
     return "outline"
 
@@ -242,10 +250,34 @@ def _label_view(views: list[_View], point: Point) -> _View | None:
     return view
 
 
+def _scale_label_view(views: list[_View], point: Point, scale: list[float], height: float) -> _View | None:
+    nearest = _label_view(views, point)
+    if nearest is None:
+        return None
+    distance = _distance_to_box(point, nearest.bounds)
+    ratio = scale[0] / scale[1]
+    _, closest_consensus, _ = _dimension_ratios(nearest)
+    if distance == 0 or closest_consensus is None or _matching_ratio(closest_consensus, ratio):
+        return nearest
+
+    # Between views, a nearby alternative must independently corroborate a scale label.
+    reach = distance + max(3 * height, _span(nearest.bounds) * 0.1)
+    alternatives = []
+    for view in views:
+        if view is nearest or _distance_to_box(point, view.bounds) > min(reach, _span(view.bounds) * 0.6):
+            continue
+        _, candidate, _ = _dimension_ratios(view)
+        if candidate is not None and _matching_ratio(candidate, ratio):
+            alternatives.append(view)
+    return alternatives[0] if len(alternatives) == 1 else nearest
+
+
 def _assign_labels(views: list[_View], labels) -> None:
     scale_positions = []
-    for handle, text, scale, point, _ in labels:
-        if scale is not None and point is not None and (view := _label_view(views, point)) is not None:
+    for handle, text, scale, point, height in labels:
+        if scale is None or point is None:
+            continue
+        if (view := _scale_label_view(views, point, scale, height)) is not None:
             view.labels.append((handle, text, scale))
             scale_positions.append((point, view))
     for handle, text, scale, point, height in labels:
@@ -291,8 +323,7 @@ def _diagnostic(code: str, message: str, handles=()) -> dict:
     return diagnostic
 
 
-def _infer_scale(view: _View, defaults: list[tuple[str, list]], view_id: str):
-    local = [(handle, scale) for handle, _, scale in view.labels if scale is not None]
+def _dimension_ratios(view: _View) -> tuple[list[tuple[str, float]], float | None, int]:
     votes = [(dim.handle, dim.ratio) for dim in view.dimensions if dim.ratio is not None]
     groups = []
     for _, ratio in sorted(votes, key=lambda vote: vote[1]):
@@ -303,6 +334,12 @@ def _infer_scale(view: _View, defaults: list[tuple[str, list]], view_id: str):
     consensus = median(groups[0]) if groups and len(groups[0]) >= 2 and (
         len(groups) == 1 or len(groups[0]) > len(groups[1])
     ) else None
+    return votes, consensus, len(groups)
+
+
+def _infer_scale(view: _View, defaults: list[tuple[str, list]], view_id: str):
+    local = [(handle, scale) for handle, _, scale in view.labels if scale is not None]
+    votes, consensus, group_count = _dimension_ratios(view)
 
     labels = local or defaults
     ratios = [scale[0] / scale[1] for _, scale in labels]
@@ -333,18 +370,29 @@ def _infer_scale(view: _View, defaults: list[tuple[str, list]], view_id: str):
         return scale, [], basis, issue
 
     handles = label_handles + [handle for handle, _ in votes]
-    code = "auto_view_scale_conflict" if labels or len(groups) > 1 else "auto_view_scale_unknown"
+    code = "auto_view_scale_conflict" if labels or group_count > 1 else "auto_view_scale_unknown"
     return None, label_handles, "Scale could not be established from the available evidence.", _diagnostic(
         code, f"{view_id}: scale is unresolved. Coordinates are in drawing units.", handles,
     )
 
 
-def _distance_to_geometry(point: Point, geometry: dict) -> float:
+def _segments(geometry: dict):
     if "start" in geometry:
-        start, end = geometry["start"], geometry["end"]
-        delta = end[0] - start[0], end[1] - start[1]
-        fraction = sum((p - s) * d for p, s, d in zip(point, start, delta)) / sum(d * d for d in delta)
-        return math.dist(point, [s + min(1, max(0, fraction)) * d for s, d in zip(start, delta)])
+        return [(geometry["start"], geometry["end"])]
+    vertices = geometry.get("vertices", [])
+    return list(zip(vertices, vertices[1:] + vertices[:1]))
+
+
+def _distance_to_segment(point, start, end) -> float:
+    delta = end[0] - start[0], end[1] - start[1]
+    fraction = sum((p - s) * d for p, s, d in zip(point, start, delta)) / sum(d * d for d in delta)
+    return math.dist(point, [s + min(1, max(0, fraction)) * d for s, d in zip(start, delta)])
+
+
+def _distance_to_geometry(point: Point, geometry: dict) -> float:
+    segments = _segments(geometry)
+    if segments:
+        return min(_distance_to_segment(point, a, b) for a, b in segments)
     center, radius = geometry["center"], geometry["radius"]
     if "start_angle_rad" in geometry:
         angle = math.atan2(point[1] - center[1], point[0] - center[0])
@@ -355,20 +403,24 @@ def _distance_to_geometry(point: Point, geometry: dict) -> float:
     return abs(math.dist(point, center) - radius)
 
 
-def _point_targets(point: Point, geometry: dict[str, dict], tolerance: float, direction=None) -> set[str]:
+def _point_targets(point: Point, geometry: dict[str, dict], tolerance: float, direction=None,
+                   *, perpendicular_only: bool = False) -> set[str]:
     hits = {handle for handle, shape in geometry.items() if _distance_to_geometry(point, shape) <= tolerance}
     perpendicular = set()
     if direction is not None:
         for handle in hits:
-            shape = geometry[handle]
-            if "start" in shape:
-                delta = [b - a for a, b in zip(shape["start"], shape["end"])]
+            for start, end in _segments(geometry[handle]):
+                if _distance_to_segment(point, start, end) > tolerance:
+                    continue
+                delta = [b - a for a, b in zip(start, end)]
                 if abs(sum(a * b for a, b in zip(delta, direction))) <= 1e-4 * math.hypot(*delta):
                     perpendicular.add(handle)
-    return perpendicular or hits
+                    break
+    return perpendicular if perpendicular_only else perpendicular or hits
 
 
-def _dimension_targets(dim: _Dimension, geometry: dict[str, dict], tolerance: float):
+def _dimension_targets(dim: _Dimension, geometry: dict[str, dict], tolerance: float,
+                       *, perpendicular_only: bool = False) -> set[str]:
     if dim.kind == 2:
         # The two definition-point pairs are the angular dimension's two sides.
         sides = [_point_targets(a, geometry, tolerance) & _point_targets(b, geometry, tolerance)
@@ -378,7 +430,8 @@ def _dimension_targets(dim: _Dimension, geometry: dict[str, dict], tolerance: fl
         return {handle for handle in _point_targets(dim.points[0], geometry, tolerance)
                 if "center" in geometry[handle]
                 and math.dist(geometry[handle]["center"], dim.radius_center) <= tolerance}
-    targets = [_point_targets(point, geometry, tolerance, dim.direction) for point in dim.points]
+    targets = [_point_targets(point, geometry, tolerance, dim.direction,
+                              perpendicular_only=perpendicular_only) for point in dim.points]
     return set.union(*targets) if all(targets) else set()
 
 
@@ -417,8 +470,14 @@ def _view_profile(view: _View, layout: str, view_id: str, scales, diagnostics, l
     links = []
     unlinked = []
     for dim in view.dimensions:
-        targets = (_dimension_targets(dim, geometry, tolerance)
-                   or _dimension_targets(dim, all_geometry, tolerance))
+        targets = _dimension_targets(dim, geometry, tolerance)
+        if dim.direction is not None and len(targets) == 1 and "start" in geometry[next(iter(targets))]:
+            # A single straight edge through both points can just be a coincident projection.
+            edges = _dimension_targets(dim, all_geometry, tolerance, perpendicular_only=True)
+            if len(edges) > 1:
+                targets = edges
+        if not targets:
+            targets = _dimension_targets(dim, all_geometry, tolerance)
         if targets:
             links.append(_link(dim.handle, targets, "DWG dimension definition points coincide with this geometry."))
         else:
@@ -426,7 +485,10 @@ def _view_profile(view: _View, layout: str, view_id: str, scales, diagnostics, l
     for handle, kind, points in leaders:
         evidence.add(handle)
         if kind == "MULTILEADER":
-            targets = set().union(*(_point_targets(point, geometry, tolerance) for point in points))
+            targets = set().union(*(
+                _point_targets(point, geometry, tolerance) or _point_targets(point, auxiliary, tolerance)
+                for point in points
+            ))
             if targets:
                 links.append(_link(handle, targets, "DWG multileader arrow touches this geometry."))
 

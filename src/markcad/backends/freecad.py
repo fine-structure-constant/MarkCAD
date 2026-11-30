@@ -125,39 +125,62 @@ def _add_read_only(obj, property_type, name, group, value):
     obj.setEditorMode(name, 1)
 
 
-def _radial_wire(profile, values):
-    def point(radius, height):
-        return App.Vector(radius, 0, height)
-
+def _profile_wire(profile, values, make_point):
     def entry_values(entry):
         return [evaluate_expression(item, values) for item in entry]
 
-    first = previous = point(*entry_values(profile[0]))
+    first_fields = entry_values(profile[0])
+    if len(first_fields) != 2:
+        raise CompileError("The first profile entry must be a two-coordinate point.")
+    first = previous = make_point(*first_fields)
     edges = []
     for entry in profile[1:]:
         fields = entry_values(entry)
         if len(fields) == 2:
-            start = end = point(*fields)
-        else:
-            radius, height, fillet, start_angle, end_angle = fields
+            start = end = make_point(*fields)
+            is_arc = False
+        elif len(fields) == 5:
+            center_x, center_y, fillet, start_angle, end_angle = fields
 
             def arc_point(angle):
                 angle = math.radians(angle)
-                return point(
-                    radius + fillet * math.cos(angle),
-                    height + fillet * math.sin(angle),
+                return make_point(
+                    center_x + fillet * math.cos(angle),
+                    center_y + fillet * math.sin(angle),
                 )
 
             start = arc_point(start_angle)
             middle = arc_point((start_angle + end_angle) / 2)
             end = arc_point(end_angle)
+            is_arc = True
+        else:
+            raise CompileError("Profile entries must have 2 coordinates or 5 arc fields.")
         if (start - previous).Length > 1e-8:
             edges.append(Part.makeLine(previous, start))
-        if len(fields) == 5:
+        if is_arc:
             edges.append(Part.Arc(start, middle, end).toShape())
         previous = end
-    edges.append(Part.makeLine(previous, first))
+    if (previous - first).Length > 1e-8:
+        edges.append(Part.makeLine(previous, first))
     return Part.Wire(edges)
+
+
+def _radial_wire(profile, values):
+    return _profile_wire(profile, values, lambda radius, height: App.Vector(radius, 0, height))
+
+
+def _planar_wire(profile, values):
+    return _profile_wire(profile, values, lambda x, y: App.Vector(x, y, 0))
+
+
+def _profile_face(wire, label):
+    try:
+        face = Part.Face(wire)
+    except Exception as exc:
+        raise CompileError(f"{label}: cannot build a face from the closed profile: {exc}") from exc
+    if not face.isValid():
+        raise CompileError(f"{label}: the closed profile produced an invalid face.")
+    return face
 
 
 def _serration_wire(count, pitch, tip_diameter, corner_radius, flank_angle_deg):
@@ -236,6 +259,25 @@ def _helical_tool(major, pilot, pitch, length):
     return solid.common(Part.makeCylinder(major + 1, length))
 
 
+def _placement_values(feature, values):
+    origin = [evaluate_expression(item, values) for item in feature.get("origin", [0, 0, 0])]
+    rotation = feature.get("rotation") or {"axis": [0, 0, 1]}
+    axis = [evaluate_expression(item, values) for item in rotation["axis"]]
+    angle = evaluate_expression(rotation.get("angle_deg", 0), values)
+    return origin, axis, angle
+
+
+def _feature_placement(feature, values):
+    origin, axis, angle = _placement_values(feature, values)
+    return App.Placement(App.Vector(*origin), App.Rotation(App.Vector(*axis), angle))
+
+
+def _optional_feature_placement(feature, values):
+    if "origin" not in feature and "rotation" not in feature:
+        return None
+    return _feature_placement(feature, values)
+
+
 def _thread_shape(feature, values):
     major = evaluate_expression(feature["major_diameter"], values) / 2
     pilot = evaluate_expression(feature["pilot_diameter"], values) / 2
@@ -244,10 +286,6 @@ def _thread_shape(feature, values):
     pilot_start = evaluate_expression(feature.get("pilot_start", 0), values)
     pilot_length = evaluate_expression(feature.get("pilot_length", 0), values)
     entry_chamfer = evaluate_expression(feature.get("entry_chamfer", 0), values)
-    origin = [evaluate_expression(item, values) for item in feature["origin"]]
-    rotation = feature.get("rotation") or {"axis": [0, 0, 1], "angle_deg": 0}
-    axis = [evaluate_expression(item, values) for item in rotation["axis"]]
-    angle = evaluate_expression(rotation.get("angle_deg", 0), values)
     shape = _helical_tool(major, pilot, pitch, length)
     parts = []
     if pilot_length > 0:
@@ -258,10 +296,7 @@ def _thread_shape(feature, values):
         parts.append(Part.makeCone(pilot + entry_chamfer, pilot, entry_chamfer))
     if parts:
         shape = shape.fuse(tuple(parts)).removeSplitter()
-    shape.Placement = App.Placement(
-        App.Vector(*origin),
-        App.Rotation(App.Vector(*axis), angle),
-    )
+    shape.Placement = _feature_placement(feature, values)
     return shape
 
 
@@ -275,35 +310,108 @@ def add_features(document, design, parameter_names):
         if operation == "cylinder":
             node = document.addObject("Part::Cylinder", name)
             node.setExpression(
-                "Radius", f"({freecad_expression(feature['diameter'], parameter_names)}) / 2"
+                "Radius",
+                f"({freecad_expression(feature['diameter'], parameter_names, 'mm')}) / 2",
             )
-            node.setExpression("Height", freecad_expression(feature["height"], parameter_names))
             node.setExpression(
-                "Placement.Base.z", freecad_expression(feature.get("z", 0), parameter_names)
+                "Height", freecad_expression(feature["height"], parameter_names, "mm")
             )
-            if "rotation_y" in feature:
+            if "origin" in feature or "rotation" in feature:
+                origin, axis, angle = _placement_values(feature, values)
                 node.Placement = App.Placement(
-                    App.Vector(), App.Rotation(App.Vector(0, 1, 0), 1)
+                    App.Vector(*origin), App.Rotation(App.Vector(*axis), angle)
                 )
+                if "origin" in feature:
+                    for axis_name, item in zip("xyz", feature["origin"]):
+                        node.setExpression(
+                            f"Placement.Base.{axis_name}",
+                            freecad_expression(item, parameter_names, "mm"),
+                        )
+                if "rotation" in feature:
+                    node.setExpression(
+                        "Placement.Rotation.Angle",
+                        freecad_expression(
+                            feature["rotation"].get("angle_deg", 0), parameter_names, "deg"
+                        ),
+                    )
+            else:
                 node.setExpression(
-                    "Placement.Rotation.Angle",
-                    freecad_expression(feature["rotation_y"], parameter_names),
+                    "Placement.Base.z",
+                    freecad_expression(feature.get("z", 0), parameter_names, "mm"),
                 )
-        elif operation in ("fuse", "cut"):
+                if "rotation_y" in feature:
+                    node.Placement = App.Placement(
+                        App.Vector(), App.Rotation(App.Vector(0, 1, 0), 1)
+                    )
+                    node.setExpression(
+                        "Placement.Rotation.Angle",
+                        freecad_expression(feature["rotation_y"], parameter_names, "deg"),
+                    )
+        elif operation in ("fuse", "cut", "common"):
             node = document.addObject(
-                {"fuse": "Part::Fuse", "cut": "Part::Cut"}[operation], name
+                {"fuse": "Part::Fuse", "cut": "Part::Cut", "common": "Part::Common"}[operation],
+                name,
             )
             node.Base = nodes[feature["base"]]
             node.Tool = nodes[feature["tool"]]
             node.Refine = True
+        elif operation == "hex_socket":
+            base = nodes[feature["base"]].Shape
+            across_flats = evaluate_expression(feature["across_flats"], values)
+            depth = evaluate_expression(feature["depth"], values)
+            radius = across_flats / math.sqrt(3)
+            angles = [math.radians(30 + 60 * corner) for corner in range(6)]
+            vertices = [App.Vector(radius * math.cos(angle), radius * math.sin(angle), 0) for angle in angles]
+            wire = Part.makePolygon(vertices + [vertices[0]])
+            tool = Part.Face(wire).extrude(depth * Z)
+            tool.Placement = _feature_placement(feature, values)
+            shape = checked(base.cut(tool).removeSplitter(), f"Feature {name}")
+            if base.Volume - shape.Volume <= 1e-9:
+                raise CompileError(f"Feature {name}: the hex socket did not remove material from its base.")
+            node = document.addObject("Part::Feature", name)
+            node.Shape = shape
+            _add_read_only(node, "App::PropertyLength", "AcrossFlats", "Drawing", across_flats)
+            _add_read_only(node, "App::PropertyLength", "PocketDepth", "Drawing", depth)
+        elif operation == "extrude":
+            wire = _planar_wire(feature["profile"], values)
+            if not wire.isClosed():
+                raise CompileError(f"Feature {name}: the planar profile is not closed.")
+            face = _profile_face(wire, f"Feature {name}")
+            length = evaluate_expression(feature["length"], values)
+            if length <= 0:
+                raise CompileError(f"Feature {name}: the extrusion length must be positive.")
+            start = evaluate_expression(feature.get("start", 0), values)
+            shape = face.extrude(App.Vector(0, 0, length))
+            placement = _feature_placement(feature, values)
+            if start:
+                placement = placement.multiply(
+                    App.Placement(App.Vector(0, 0, start), App.Rotation())
+                )
+            shape.Placement = placement
+            node = document.addObject("Part::Feature", name)
+            node.Shape = checked(shape, f"Feature {name}")
+            _add_read_only(node, "App::PropertyLength", "ExtrudeLength", "Drawing", length)
+            _add_read_only(node, "App::PropertyLength", "ExtrudeStart", "Drawing", start)
+            _add_read_only(node, "App::PropertyString", "ProfileNote", "Drawing",
+                           feature.get("profile_note", ""))
         elif operation == "revolve":
             wire = _radial_wire(feature["profile"], values)
             if not wire.isClosed():
                 raise CompileError(f"Feature {name}: the radial profile is not closed.")
+            sweep = evaluate_expression(feature.get("sweep_angle_deg", 360), values)
+            start = evaluate_expression(feature.get("start_angle_deg", 0), values) % 360
+            face = _profile_face(wire, f"Feature {name}")
+            shape = face.revolve(App.Vector(), Z) if sweep == 360 else face.revolve(App.Vector(), Z, sweep)
+            placement = _feature_placement(feature, values)
+            if start:
+                placement = placement.multiply(
+                    App.Placement(App.Vector(), App.Rotation(Z, start))
+                )
+            shape.Placement = placement
             node = document.addObject("Part::Feature", name)
-            node.Shape = checked(
-                Part.Face(wire).revolve(App.Vector(), Z), f"Feature {name}",
-            )
+            node.Shape = checked(shape, f"Feature {name}")
+            _add_read_only(node, "App::PropertyAngle", "SweepAngle", "Drawing", sweep)
+            _add_read_only(node, "App::PropertyAngle", "StartAngle", "Drawing", start)
             _add_read_only(node, "App::PropertyString", "ProfileNote", "Drawing",
                            feature.get("profile_note", ""))
         elif operation == "serrate":
@@ -387,6 +495,11 @@ def add_features(document, design, parameter_names):
         nodes[name] = node
         document.recompute()
         checked(node.Shape, f"Feature {name}")
+        if operation == "cut":
+            if nodes[feature["base"]].Shape.Volume - node.Shape.Volume <= 1e-9:
+                raise CompileError(f"Feature {name}: the cut removed no material from its base.")
+        elif operation == "common" and node.Shape.Volume <= 1e-9:
+            raise CompileError(f"Feature {name}: the common intersection is empty.")
     result = nodes[design["result"]]
     result.Visibility = True
     return result, details

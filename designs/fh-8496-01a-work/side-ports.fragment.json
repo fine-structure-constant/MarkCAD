@@ -1,0 +1,215 @@
+{
+  "format": "markcad-work-fragment",
+  "version": 1,
+  "stage": "side-ports",
+  "dimensions": {
+    "PortEntryD": {
+      "nominal": 27.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:2270F"
+    },
+    "PortBoreD": {
+      "nominal": 24.5,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:226EB"
+    },
+    "PortDepth": {
+      "nominal": 24.8,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:2271F"
+    },
+    "PortEntryDepth": {
+      "nominal": 2.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:2270A"
+    }
+  },
+  "features": [
+    {
+      "name": "SidePortTool1",
+      "label": "第 1 个分级接口刀体",
+      "operation": "revolve",
+      "evidence": [
+        "2270F",
+        "226EB",
+        "2271F",
+        "2270A"
+      ],
+      "profile": [
+        [
+          0,
+          -0.2
+        ],
+        [
+          "PortEntryD / 2",
+          -0.2
+        ],
+        [
+          "PortEntryD / 2",
+          "PortEntryDepth"
+        ],
+        [
+          "PortBoreD / 2",
+          "PortEntryDepth + (PortEntryD - PortBoreD) / 2"
+        ],
+        [
+          "PortBoreD / 2",
+          "PortDepth"
+        ],
+        [
+          0,
+          "PortDepth"
+        ]
+      ],
+      "origin": [
+        "LeftPortX",
+        "FPlaneY",
+        "PortAxisZ"
+      ],
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "SidePortCut1",
+      "label": "切除第 1 个分级接口",
+      "operation": "cut",
+      "base": "MainBoreStage",
+      "tool": "SidePortTool1"
+    },
+    {
+      "name": "SidePortTool2",
+      "label": "第 2 个分级接口刀体",
+      "operation": "revolve",
+      "evidence": [
+        "2270F",
+        "226EB",
+        "2271F",
+        "2270A"
+      ],
+      "profile": [
+        [
+          0,
+          -0.2
+        ],
+        [
+          "PortEntryD / 2",
+          -0.2
+        ],
+        [
+          "PortEntryD / 2",
+          "PortEntryDepth"
+        ],
+        [
+          "PortBoreD / 2",
+          "PortEntryDepth + (PortEntryD - PortBoreD) / 2"
+        ],
+        [
+          "PortBoreD / 2",
+          "PortDepth"
+        ],
+        [
+          0,
+          "PortDepth"
+        ]
+      ],
+      "origin": [
+        "MidPortX",
+        "FPlaneY",
+        "PortAxisZ"
+      ],
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "SidePortCut2",
+      "label": "切除第 2 个分级接口",
+      "operation": "cut",
+      "base": "SidePortCut1",
+      "tool": "SidePortTool2"
+    },
+    {
+      "name": "SidePortTool3",
+      "label": "第 3 个分级接口刀体",
+      "operation": "revolve",
+      "evidence": [
+        "2270F",
+        "226EB",
+        "2271F",
+        "2270A"
+      ],
+      "profile": [
+        [
+          0,
+          -0.2
+        ],
+        [
+          "PortEntryD / 2",
+          -0.2
+        ],
+        [
+          "PortEntryD / 2",
+          "PortEntryDepth"
+        ],
+        [
+          "PortBoreD / 2",
+          "PortEntryDepth + (PortEntryD - PortBoreD) / 2"
+        ],
+        [
+          "PortBoreD / 2",
+          "PortDepth"
+        ],
+        [
+          0,
+          "PortDepth"
+        ]
+      ],
+      "origin": [
+        "RightPortX",
+        "FPlaneY",
+        "PortAxisZ"
+      ],
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "SidePortStage",
+      "label": "切除第 3 个分级接口",
+      "operation": "cut",
+      "base": "SidePortCut2",
+      "tool": "SidePortTool3"
+    }
+  ],
+  "result": "SidePortStage",
+  "implements": {
+    "side-port-set": [
+      "SidePortCut1",
+      "SidePortCut2",
+      "SidePortStage"
+    ]
+  },
+  "omissions": [
+    "小径段在试件内终止于 Y20。Ø12 隔壁孔由 port-throats 阶段建立，实际腔体和配合仍需确认。"
+  ]
+}

@@ -16,13 +16,14 @@ DWG → 原始证据 → 二维标记 → 三维设计标记 → FreeCAD → FCS
 2. 读 [实施计划](docs/plan.md) 确认当前阶段、已完成基线和下一步。
 3. 涉及读图、标注解释或验收时，先读 [读图规程](docs/reading-rules.md)；遇到相似失败查 [FH 8277-01 复盘](docs/lessons-fh8277-01.md) 和 [实测记录](docs/field-tests.md)。
 4. 改动代码、提交或归档前，读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+5. 多视图、多孔系零件可以用[阶段建模工作单](docs/work-orders.md)。用 `work next` 取得当前任务、必要图纸证据和已发布的基准。通过验收后再继续依赖它的阶段。
 
 ## 证据的权威顺序
 
 同一标注可能同时存在三种值，不能混用：
 
 1. **图面文字**说明设计意图和制造要求，例如 `(28.5)`、`M38×1`、`2×Ø26.5 +0.10/0`。
-2. **DWG 内部测量值**（尺寸组码 42）用于计算几何。图面显示可能取整：FH 7128-05 显示 `(48°)`，组码 42 是 `47.882175°`；实际驱动值是 14 mm 弦长。
+2. **DWG 内部测量值**（尺寸组码 42）用于计算和互证。FH 7128-05 显示 `(48°)`，组码 42 换算为约 `47.882198°`，按 14 mm 弦长和 Ø34.5 得到建模值 `47.882175°`。
 3. **标准或工具默认值**只能作为假设，必须写进 `assumption` 的 `note`，并说明依据。
 
 缺失或冲突必须落到具体句柄、尺寸或特征上。不要为了解释轮廓缺口而发明特征；缺口可能只是引线断开或中心线截断。没有句柄的对象不能被静默当作已覆盖。
@@ -57,16 +58,18 @@ markcad extract "part.dwg" --config config.json --auto-views --output-dir build/
 markcad markup <evidence> --views <views> --output <drawing>
 markcad check <design> --markup <drawing> --report build/check.json
 markcad build <design> --markup <drawing> --config config.json --output build/part
-markcad trial <manifest> --output-dir build/trial [--config config.json] [--build]
+markcad trial <manifest> --output-dir build/trial [--config config.json] [--extract] [--build] [--gui]
+markcad work next <plan> --markup <drawing> --state-dir build/work
 ```
 
 `config.json` 只保存本机路径，不提交。`build/`、`replay-*` 和 `复验输出-*` 不提交。
 
 ## 当前限制（2026-11-28）
 
-- 后端支持的 `revolve` 是绕 Z 轴整周回转；部分回转（如开口隔圈）尚未实现，带 `sweep_angle_deg` 等字段的设计应在 `check` 阶段被拒绝。
-- 自动视图的轮廓只覆盖 XY 平面上的 LINE、ARC、CIRCLE；样条、椭圆、多段线和块内几何仍需人工查看原始证据。
-- 回转轮廓、齿形和螺纹刀体是静态特征，改参需重新编译标记；只有圆柱、布尔和侧孔刀体是原生可改参特征。
+- `revolve` 支持绕 +Z 轴整周和部分回转，起始角从 +X 量起。`sweep_angle_deg` 必须大于 0 且不超过 360。圆柱与回转都可用 `origin`/`rotation` 指定空间位置和方向，`cylinder` 不能把 `origin` 与 `z`、`rotation` 与 `rotation_y` 混用。以开口和台阶的局部探针检验新设计。
+- `extrude` 拉伸局部 XY 上的封闭折线或圆弧轮廓，支持 `start`、`length`、`origin` 和 `rotation`；`common` 对两个已有特征求交。求交为空、切除不减料或轮廓无法成面时构建失败。
+- 自动视图的轮廓覆盖 XY 平面上的 LINE、ARC、CIRCLE 和无弧段及线宽的闭合 LWPOLYLINE。其他多段线、样条、椭圆和块内几何仍需查看原始证据。
+- 回转轮廓、拉伸轮廓、齿形、螺纹刀体和内六角宏在编译时生成，改参需重新编译标记。圆柱、布尔和侧孔刀体是原生可改参特征。建模宏的调用证据见 [建模宏](docs/modeling-macros.md)。
 - STEP 保留几何，不保留原生特征和表达式；必须回读验证。
 - 单样本 trial 清单已支持预登记验收和阶段归因；完整盲测仍需要独立会话只凭 DWG 和二维标记生成三维标记。
 
@@ -75,4 +78,5 @@ markcad trial <manifest> --output-dir build/trial [--config config.json] [--buil
 - 一次提交只表达一个可验证变化，使用 Conventional Commits；功能、测试和必要文档在同一提交。
 - 契约字段或语义变更必须同步更新 schema、校验器、`docs/architecture.md` 或 `docs/contracts.md`、样例和 CHANGELOG。
 - 新案例的发现先写入 `docs/field-tests.md`，再决定改契约、改规程还是只记录边界；不要只留在对话里。
+- 实测记录填写执行 Agent、MarkCAD 版本、Git 基线与本地修改状态。感想记录实际卡点、检验依据和可复用改进。身份或基线缺少出处时写明核实状态。
 - 阶段状态更新在 `docs/plan.md`，发布记录更新在 `CHANGELOG.md`。

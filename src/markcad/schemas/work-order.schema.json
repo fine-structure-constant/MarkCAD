@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["format", "version", "part", "drawing_sha256", "coordinates", "stages", "final_stage"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "markcad-work-order"},
+    "version": {"const": 1},
+    "part": {"$ref": "#/$defs/text"},
+    "drawing_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "coordinates": {"type": "object"},
+    "final_stage": {"$ref": "#/$defs/id"},
+    "stages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/stage"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"},
+    "text": {"type": "string", "pattern": "\\S"},
+    "texts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "stage": {
+      "type": "object",
+      "required": ["id", "intent", "requirements", "checks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "intent": {"$ref": "#/$defs/text"},
+        "depends_on": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "views": {"$ref": "#/$defs/texts"},
+        "datum_notes": {"$ref": "#/$defs/texts"},
+        "publishes": {"$ref": "#/$defs/texts"},
+        "blocked_by": {"$ref": "#/$defs/texts"},
+        "retain_expected": {"type": "boolean"},
+        "retain_probes": {"type": "boolean"},
+        "requirements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/requirement"}},
+        "checks": {"$ref": "#/$defs/checks"}
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "intent", "evidence"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "intent": {"$ref": "#/$defs/text"},
+        "evidence": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^dwg:[^:]+:[^:]+$"}
+        }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "required": ["name", "point", "expect"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/text"},
+        "point": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+        "expect": {"enum": ["material", "void"]}
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expected": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number"}},
+        "tolerances": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+        "probes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/probe"}},
+        "step_tolerance_mm3": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

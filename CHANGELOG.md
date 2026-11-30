@@ -6,8 +6,52 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Guided modeling
+
+- `markcad work next`, `lint`, `accept` and `finish` support dependency-aware
+  modeling stages, scoped evidence packets, predeclared CAD checks, and
+  recoverable checkpoints. The FH 8496-01A pilot includes the body, main bore,
+  side ports and the visible sections of three Ø12 bores across a wall.
+  The remaining stage records the evidence needed to validate fluid connectivity.
+
+### Drawing interpretation
+
+- Use dimension consensus to resolve a local scale label between views when
+  exactly one nearby alternative corroborates it. Recognize partial direction
+  titles such as `C向 局部`.
+- Preserve auxiliary double-chain geometry and associate multileader arrow
+  targets with it. Check for separate perpendicular edges when both points
+  of a linear dimension coincide with a single straight outline.
+- Expose explicit diameter-callout depths as `normalized.depth_mm`. Design
+  parameters can bind to `source_field: "depth"`, and the coverage ledger
+  reports unbound depth even when the diameter is already in use.
+
 ### Added
 
+- Arbitrary placement for `cylinder` and `revolve`: `origin` and `rotation`
+  use the same expression-backed Placement as other features, with
+  `placement.Base.x/y/z` and `Placement.Rotation.Angle` kept editable in the
+  native file. Mixing `origin` with `z` or `rotation` with `rotation_y` is
+  rejected as `conflicting_placement`, and a zero rotation axis as
+  `invalid_placement`.
+- `extrude` builds a solid from a closed local-XY profile of lines and arcs,
+  with `start`, positive `length`, `origin` and optional `rotation`.
+  `common` intersects two earlier features. The capability manifest, schema
+  and validator declare the executable fields, and unsupported fields are
+  rejected before FreeCAD starts.
+- Build-time geometry checks: closed profiles must produce a valid face, a
+  `cut` must reduce the base volume, and a `common` intersection must not be
+  empty. A synthetic FreeCAD regression covers an arbitrary-axis cylinder,
+  clamping extrusion, trimmed intersection, cross hole, probes, native reopen
+  and STEP readback.
+- Partial Z-axis revolution with validated `start_angle_deg` and `sweep_angle_deg`.
+- `hex_socket` builds a placed, regular six-flat pocket. FH 7128-04 verifies
+  all three 7 mm flat pairs and the 5 mm cut depth in reopened FCStd and STEP.
+- Drawing markup recognizes standalone `S` across-flats dimensions in mm
+  and preserves calibrated vertices and dimension links for straight, closed
+  lightweight polylines.
+- Live DWG extraction and automatic views in `markcad trial`, with stage artifacts,
+  native reopen assertions and optional GUI builds.
 - FH 7128-06 sleeve case with a revolved profile and 15 local probes.
 - Optional view geometry with source handles, calibrated local coordinates
   and explicit annotation-to-contour links. Dimension definition points retain
@@ -51,9 +95,21 @@ and the project uses [Semantic Versioning](https://semver.org/).
   `reading`, `design` or `compilation`. Manifests can pre-register geometry
   tolerances and negative feature/probe assertions; offline mode needs no CAD
   installation.
+- FH 8496-02 shell case in `designs/fh-8496-02.design.json`: a 103-feature
+  boolean chain builds the cross-section shell (R1500 outer dish, R8/R5.5
+  end fillets, R24 back-bottom blend), the independent cavity, the pad with
+  three lobes and D lands, and the port, M4, M6, Ø38/Ø42, Ø17 and Ø13 hole
+  groups. 52 driving dimensions cite DWG handles, 7 reference checks replay
+  the drawing math, and 44 probes pass on the native shape, the reopened
+  FCStd and the STEP re-import; recomputing `M4DrillDepth` removes 32.17 mm³.
 
 ### Changed
 
+- Trial design failures preserve the underlying schema diagnostic and check report.
+- A waiver with a reason now resolves `residue` on a dimension the design also
+  cites, so process-state callouts such as `2.7(机加工)抛光后` can drive the
+  final geometry and still close the coverage ledger; `waiver_not_needed` is
+  reported only for used sources without residue.
 - Side-hole measurements run only when the design configures the required
   pair of tools and its diameter parameter.
 - Documentation no longer has two competing entry points: the nested
@@ -63,6 +119,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `markcad check` validates feature fields against the backend capability
   manifest; the previous silent treatment of unused cylinder fields is
   replaced by explicit `unused_feature_field` warnings.
+- FreeCAD expression binding is unit-aware: literals in additive position
+  carry the property unit (`PadTopZ - 0.5` binds as `PadTopZ - 0.5 mm`),
+  while multiplication factors and divisors stay dimensionless. Cylinder
+  fields can mix length parameters with plain numbers without FreeCAD
+  raising `Unit mismatch in minus operation`.
 
 ### Verified
 

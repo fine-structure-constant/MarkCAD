@@ -1,0 +1,133 @@
+{
+  "format": "markcad-work-fragment",
+  "version": 1,
+  "stage": "main-bore",
+  "dimensions": {
+    "MainD1": {
+      "nominal": 29.6,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:225B0"
+    },
+    "MainD2": {
+      "nominal": 31.6,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:225AB"
+    },
+    "MainD3": {
+      "nominal": 32.6,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:22572"
+    },
+    "MainD4": {
+      "nominal": 34.2,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:2256D"
+    },
+    "Shoulder1FromEnd": {
+      "nominal": 53.5,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:225A1"
+    },
+    "Shoulder2FromEnd": {
+      "nominal": 32.5,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:22597"
+    },
+    "Shoulder3FromEnd": {
+      "nominal": 13.3,
+      "unit": "mm",
+      "role": "assumption",
+      "note": "view-1 Ø32.6 圆柱长直段靠右台阶附近的试点近似，局部退刀槽与圆角另待复核。"
+    }
+  },
+  "features": [
+    {
+      "name": "MainBoreTool",
+      "label": "四级主孔刀体",
+      "operation": "revolve",
+      "evidence": [
+        "225B0",
+        "225AB",
+        "22572",
+        "2256D"
+      ],
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          "MainD1 / 2",
+          0
+        ],
+        [
+          "MainD1 / 2",
+          "MainLength - Shoulder1FromEnd"
+        ],
+        [
+          "MainD2 / 2",
+          "MainLength - Shoulder1FromEnd"
+        ],
+        [
+          "MainD2 / 2",
+          "MainLength - Shoulder2FromEnd"
+        ],
+        [
+          "MainD3 / 2",
+          "MainLength - Shoulder2FromEnd"
+        ],
+        [
+          "MainD3 / 2",
+          "MainLength - Shoulder3FromEnd"
+        ],
+        [
+          "MainD4 / 2",
+          "MainLength - Shoulder3FromEnd"
+        ],
+        [
+          "MainD4 / 2",
+          "MainLength + 0.2"
+        ],
+        [
+          0,
+          "MainLength + 0.2"
+        ]
+      ],
+      "origin": [
+        "BoreStartX",
+        "MainY",
+        "MainZ"
+      ],
+      "rotation": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "MainBoreStage",
+      "label": "切除四级主孔",
+      "operation": "cut",
+      "base": "BodyStage",
+      "tool": "MainBoreTool"
+    }
+  ],
+  "result": "MainBoreStage",
+  "implements": {
+    "four-main-bore-steps": [
+      "MainBoreStage"
+    ]
+  },
+  "omissions": [
+    "仅构造四级名义主孔。第三肩轴向位置取图面近似。局部槽、Ø10 管根、牙型与圆角待核对。"
+  ]
+}

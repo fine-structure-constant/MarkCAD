@@ -1,0 +1,79 @@
+{
+  "format": "markcad-work-fragment",
+  "version": 1,
+  "stage": "port-throats",
+  "dimensions": {
+    "PortThroatD": {
+      "nominal": 12.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:226F3"
+    },
+    "PortThroatVisibleLength": {
+      "nominal": 2.5,
+      "unit": "mm",
+      "role": "derived",
+      "derived_from": "FPlaneY - PortDepth - SlabDepth"
+    }
+  },
+  "features": [
+    {
+      "name": "PortThroatTool1",
+      "label": "第 1 处隔壁孔刀体",
+      "operation": "cylinder",
+      "evidence": ["226F3", "22728", "22736", "222BF"],
+      "diameter": "PortThroatD",
+      "height": "PortThroatVisibleLength",
+      "origin": ["LeftPortX", "SlabDepth", "PortAxisZ"],
+      "rotation": {"axis": [1, 0, 0], "angle_deg": -90}
+    },
+    {
+      "name": "PortThroatCut1",
+      "label": "第 1 处隔壁孔",
+      "operation": "cut",
+      "base": "SidePortStage",
+      "tool": "PortThroatTool1"
+    },
+    {
+      "name": "PortThroatTool2",
+      "label": "第 2 处隔壁孔刀体",
+      "operation": "cylinder",
+      "evidence": ["226F3", "22728", "22736", "222C3", "2230B"],
+      "diameter": "PortThroatD",
+      "height": "PortThroatVisibleLength",
+      "origin": ["MidPortX", "SlabDepth", "PortAxisZ"],
+      "rotation": {"axis": [1, 0, 0], "angle_deg": -90}
+    },
+    {
+      "name": "PortThroatCut2",
+      "label": "第 2 处隔壁孔",
+      "operation": "cut",
+      "base": "PortThroatCut1",
+      "tool": "PortThroatTool2"
+    },
+    {
+      "name": "PortThroatTool3",
+      "label": "第 3 处隔壁孔刀体",
+      "operation": "cylinder",
+      "evidence": ["226F3", "22728", "22736", "222C7", "2230F"],
+      "diameter": "PortThroatD",
+      "height": "PortThroatVisibleLength",
+      "origin": ["RightPortX", "SlabDepth", "PortAxisZ"],
+      "rotation": {"axis": [1, 0, 0], "angle_deg": -90}
+    },
+    {
+      "name": "PortThroatStage",
+      "label": "第 3 处隔壁孔",
+      "operation": "cut",
+      "base": "PortThroatCut2",
+      "tool": "PortThroatTool3"
+    }
+  ],
+  "result": "PortThroatStage",
+  "implements": {
+    "three-visible-port-throats": ["PortThroatCut1", "PortThroatCut2", "PortThroatStage"]
+  },
+  "omissions": [
+    "图注 226F3 给出 5 mm 名义深度。试件仅重建 A-A 的可见隔壁区段 Y17.5–20；加工起点、孔底和连通腔体仍待确认。"
+  ]
+}

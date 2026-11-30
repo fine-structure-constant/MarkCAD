@@ -56,10 +56,18 @@ def _waivers(design: dict) -> dict[str, str]:
     }
 
 
-def _entry(item: dict, kind: str, used: dict[str, list[str]], waivers: dict[str, str]) -> dict:
+def _entry(item: dict, kind: str, used: dict[str, list[str]], waivers: dict[str, str],
+           *, depth_bound: bool = False) -> dict:
     source_id = str(item.get("id"))
     residue = list(item.get("residue") or [])
-    if source_id in waivers and source_id not in used:
+    depth = (item.get("normalized") or {}).get("depth_mm")
+    if depth is not None and not depth_bound:
+        residue.append({
+            "code": "unbound_depth",
+            "token": f"{depth} mm depth",
+            "message": "Bind a parameter to source_field depth, or record why the depth is waived.",
+        })
+    if source_id in waivers and (residue or source_id not in used):
         status = "waived"
     elif residue:
         status = "unresolved"
@@ -86,8 +94,13 @@ def build_coverage(design: dict, markup: dict) -> dict:
     """Return a per-handle ledger of used, redundant, waived and unresolved evidence."""
     used = _usage(design, markup)
     waivers = _waivers(design)
+    bound_depths = {
+        spec["source_dimension"]
+        for spec in (design.get("dimensions") or {}).values()
+        if spec.get("source_field") == "depth" and spec.get("source_dimension")
+    }
     dimensions = [
-        _entry(item, "dimension", used, waivers)
+        _entry(item, "dimension", used, waivers, depth_bound=item.get("id") in bound_depths)
         for item in markup.get("dimensions") or []
     ]
     texts = []

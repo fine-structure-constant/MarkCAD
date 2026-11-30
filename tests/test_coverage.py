@@ -73,6 +73,19 @@ def test_used_dimension_with_residue_stays_unresolved():
     assert entry["used_by"] == ["dimension:Thread"]
 
 
+def test_waiver_resolves_residue_on_used_dimension():
+    markup = {"dimensions": [_dimension("A", "2.7(机加工)抛光后", _residue())], "texts": []}
+    design = {
+        "dimensions": {"Wall": {"source_dimension": "dwg:Model:A"}},
+        "waivers": [{"source": "dwg:Model:A", "reason": "Process state only; final wall modeled."}],
+    }
+    coverage = build_coverage(design, markup)
+    entry = coverage["dimensions"][0]
+    assert entry["status"] == "waived"
+    assert entry["used_by"] == ["dimension:Wall"]
+    assert entry["waiver"] == "Process state only; final wall modeled."
+
+
 def test_waiver_must_reference_markup(markup, design):
     waivered = design | {
         "waivers": [{"source": "dwg:Model:NOPE", "reason": "Not modeled."}]

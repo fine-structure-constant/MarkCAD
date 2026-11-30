@@ -38,10 +38,13 @@ def _first(pairs: list[list], code: int, default: Any = None) -> Any:
     return default
 
 
-def _text_content(pairs: list[list]) -> str:
+def _text_content(pairs: list[list], kind: str) -> str:
+    if kind == "MULTILEADER":
+        return next((value for code, value in pairs
+                     if code == 304 and isinstance(value, str) and value != "LEADER_LINE{"), "")
     return "".join(
         value for code, value in pairs
-        if code in (1, 3, 304) and isinstance(value, str)
+        if code in (1, 3) and isinstance(value, str)
     )
 
 
@@ -62,7 +65,7 @@ def _diagnostic(code: str, severity: str, message: str, handles: list[str] | Non
     return result
 
 
-def _dimension(record: dict) -> tuple[dict | None, list[dict]]:
+def _dimension(record: dict, length_unit: str) -> tuple[dict | None, list[dict]]:
     pairs = record["dxf"]
     handle = str(record["handle"])
     layout = record.get("layout") or _first(pairs, 410) or "Model"
@@ -83,6 +86,7 @@ def _dimension(record: dict) -> tuple[dict | None, list[dict]]:
         measured,
         unit,
         dimension_kind=kind_from_subtypes(subtypes),
+        metric_sheet=length_unit == "mm",
     )
     diagnostics = [
         _diagnostic(code, "warning", _ISSUE_MESSAGES.get(code, code), [handle])
@@ -119,6 +123,8 @@ def _dimension(record: dict) -> tuple[dict | None, list[dict]]:
         "views": [],
         "status": "needs_review" if diagnostics else "interpreted",
     }
+    if callout["depth_mm"] is not None:
+        dimension["normalized"]["depth_mm"] = callout["depth_mm"]
     definition_points = {
         str(code): value for code, value in pairs
         if 10 <= code <= 16 and isinstance(value, list) and len(value) == 3
@@ -184,12 +190,12 @@ def build_markup(evidence: dict, views_profile: dict | None = None) -> dict:
             garbled_handles.append(handle)
         kind = record.get("type")
         if kind == "DIMENSION":
-            dimension, dimension_diagnostics = _dimension(record)
+            dimension, dimension_diagnostics = _dimension(record, length_unit)
             if dimension:
                 dimensions.append(dimension)
             diagnostics.extend(dimension_diagnostics)
         elif kind in ("ATTRIB", "TEXT", "MTEXT", "MULTILEADER"):
-            content = _text_content(pairs)
+            content = _text_content(pairs, kind)
             if not content:
                 continue
             text_id = f"dwg:{record.get('layout') or 'Model'}:{handle}"

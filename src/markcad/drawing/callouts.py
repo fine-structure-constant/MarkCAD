@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 
 PLACEHOLDER = "<>"
@@ -16,8 +17,15 @@ _DIMENSION_SUBTYPE_KINDS = {
 _THREAD_PATTERN = re.compile(
     r"^\s*M\s*(\d+(?:\.\d+)?)(?:\s*[×xX]\s*(\d+(?:\.\d+)?))?\s*$"
 )
+_ACROSS_FLATS = re.compile(r"^S\s*\d+(?:\.\d+)?$")
 _PIPE_THREAD = re.compile(r"^(?:G|Rc|Rp|NPT|BSP)\s*\d+(?:/\d+)?$", re.IGNORECASE)
-_DEPTH = re.compile(r"(?:深|DEPTH)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
+_UNSIGNED_DECIMAL = r"(?:\d+(?:\.\d+)?|\.\d+)"
+_DEPTH = re.compile(rf"(?:深|DEPTH)\s*({_UNSIGNED_DECIMAL})", re.IGNORECASE)
+_DIAMETER_AND_DEPTH = re.compile(
+    rf"(?:[1-9]\d*\s*[×xX*]\s*)?[ØøΦφ]\s*({_UNSIGNED_DECIMAL}|<>)\s*"
+    rf"(?:深|DEPTH)\s*({_UNSIGNED_DECIMAL})(?:\s*mm)?",
+    re.IGNORECASE,
+)
 _DASH_QUANTITY = re.compile(r"^\s*(\d+)\s*[-–—]\s*(?=[ØøΦφ])")
 _LEADING_MULTIPLIER = re.compile(rf"^\s*({NUMBER})\s*[×xX*]\s*")
 _CALLOUT_ANCHOR = re.compile(
@@ -186,6 +194,8 @@ def normalize_callout(
     measured: float,
     unit: str,
     dimension_kind: str | None = None,
+    *,
+    metric_sheet: bool = True,
 ) -> dict:
     """Return display text and normalized meaning for one dimension.
 
@@ -215,6 +225,8 @@ def normalize_callout(
         kind = dimension_kind
     elif unit == "deg":
         kind = "angle"
+    elif unit == "mm" and _ACROSS_FLATS.fullmatch(core):
+        kind = "across_flats"
     elif re.search(r"[ØøΦφ]", core):
         kind = "diameter"
     elif re.search(rf"(?:^|[^A-Za-z])R\s*{NUMBER}", core):
@@ -245,6 +257,15 @@ def normalize_callout(
     display = _spaced_display(display, value_text)
 
     role_hint = "reference" if reference else ("thread" if kind == "thread" else None)
+    depth_mm = None
+    raw_core = cleaned[1:-1].strip() if reference else cleaned
+    if metric_sheet and unit == "mm" and kind == "diameter" and (
+        match := _DIAMETER_AND_DEPTH.fullmatch(raw_core)
+    ):
+        diameter = measured if match[1] == PLACEHOLDER else float(match[1])
+        depth = float(match[2])
+        if all(math.isfinite(value) and value > 0 for value in (diameter, depth)):
+            depth_mm = depth
     return {
         "display": display,
         "quantity": quantity,
@@ -252,7 +273,10 @@ def normalize_callout(
         "reference": reference,
         "tolerance": tolerance,
         "thread": thread,
+        "depth_mm": depth_mm,
         "role_hint": role_hint,
         "issues": issues,
-        "residue": _residue(core, thread=thread_match is not None),
+        "residue": [] if kind == "across_flats" or depth_mm is not None else _residue(
+            core, thread=thread_match is not None,
+        ),
     }

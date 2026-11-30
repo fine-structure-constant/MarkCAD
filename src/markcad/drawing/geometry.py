@@ -42,16 +42,31 @@ def drawing_geometry(record: dict) -> dict:
             if not all(is_finite_number(angle) for angle in angles):
                 raise ValueError("Expected both arc angles in radians.")
             drawing["start_angle_rad"], drawing["end_angle_rad"] = angles
+    elif kind == "LWPOLYLINE":
+        flags = dxf.get(70, 0)
+        if type(flags) is not int or not flags & 1:
+            raise ValueError("Expected a closed lightweight polyline.")
+        if any(code in (38, 40, 41, 42, 43) and value != 0 for code, value in record["dxf"]):
+            raise ValueError("Expected straight polyline edges with zero width and elevation.")
+        vertices = [planar_xy(value) for code, value in record["dxf"] if code == 10]
+        if len(vertices) < 3 or len({tuple(vertex) for vertex in vertices}) != len(vertices):
+            raise ValueError("Expected at least three distinct ordered polyline vertices.")
+        drawing = {"vertices": vertices, "closed": True}
     else:
         raise ValueError(f"Unsupported contour entity type {kind!r}.")
     return drawing
 
 
 def _scale_geometry(drawing: dict, origin: list, factor: float) -> dict:
+    def scale_point(point):
+        return planar_xy([(axis - datum) * factor for axis, datum in zip(point, origin)])
+
     actual = {}
     for name, value in drawing.items():
-        if isinstance(value, list):
-            actual[name] = planar_xy([(axis - datum) * factor for axis, datum in zip(value, origin)])
+        if name == "vertices":
+            actual[name] = [scale_point(vertex) for vertex in value]
+        elif isinstance(value, list):
+            actual[name] = scale_point(value)
         elif name == "radius":
             actual[name] = value * factor
             if not is_finite_number(actual[name]) or actual[name] <= 0:

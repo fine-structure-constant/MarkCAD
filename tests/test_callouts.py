@@ -77,6 +77,16 @@ def test_thread_callout():
     assert result["role_hint"] == "thread"
 
 
+def test_across_flats_dimension_preserves_unrecognized_suffixes():
+    result = normalize_callout("S<>", 7.0, "mm")
+    assert result["display"] == "S7"
+    assert result["kind"] == "across_flats"
+    assert result["residue"] == []
+    unresolved = normalize_callout("S<> 深5", 7.0, "mm")
+    assert unresolved["kind"] == "linear"
+    assert [item["code"] for item in unresolved["residue"]] == ["depth_annotation", "unparsed_callout"]
+
+
 def test_reference_dimension():
     result = normalize_callout("(<>)", 28.5, "mm")
     assert result["display"] == "(28.5)"
@@ -99,7 +109,7 @@ def test_unexpanded_percent_code_is_reported():
     [
         ("1.5×Ø14.8", "non_integer_multiplier", "1.5×"),
         ("4-Ø6.6", "dash_quantity", "4-"),
-        ("4×Ø6.6 深10", "depth_annotation", "深10"),
+        ("4×Ø6.6 深0", "depth_annotation", "深0"),
         ("G1/2", "pipe_thread_designation", "G1/2"),
         ("2×M18×1.5左", "unparsed_callout", "M×左"),
     ],
@@ -107,6 +117,29 @@ def test_unexpanded_percent_code_is_reported():
 def test_residue_reports_unstructured_callout_content(raw, code, token):
     result = normalize_callout(raw, 14.8, "mm")
     assert [(item["code"], item["token"]) for item in result["residue"]] == [(code, token)]
+
+
+@pytest.mark.parametrize(
+    ("raw", "quantity", "depth"),
+    [
+        (r"3×%%C<>{\fFangSong|b0;深}5", 3, 5.0),
+        ("4×Ø6.6 深10", 4, 10.0),
+        ("Ø12 DEPTH .5 mm", 1, 0.5),
+    ],
+)
+def test_diameter_and_depth_are_separate_fields(raw, quantity, depth):
+    result = normalize_callout(raw, 12.0, "mm")
+    assert result["kind"] == "diameter"
+    assert result["quantity"] == quantity
+    assert result["depth_mm"] == depth
+    assert result["residue"] == []
+
+
+@pytest.mark.parametrize("raw", ["Ø12深<>", "Ø12深5或贯通", "3×G3/4(螺纹深9)", "Ø12深5/8"])
+def test_ambiguous_depth_is_not_structured(raw):
+    result = normalize_callout(raw, 12.0, "mm")
+    assert result["depth_mm"] is None
+    assert any(item["code"] == "depth_annotation" for item in result["residue"])
 
 
 def test_residue_is_empty_for_fully_structured_callouts():

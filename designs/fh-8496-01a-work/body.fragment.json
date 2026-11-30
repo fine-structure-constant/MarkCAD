@@ -1,0 +1,468 @@
+{
+  "format": "markcad-work-fragment",
+  "version": 1,
+  "stage": "body",
+  "dimensions": {
+    "BodyLength": {
+      "nominal": 215.2,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:225BB"
+    },
+    "BodyHeight": {
+      "nominal": 57.8,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:22462"
+    },
+    "EarDiameter": {
+      "nominal": 56.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:2243A"
+    },
+    "EarZ": {
+      "nominal": 30.4,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:22458"
+    },
+    "SlabDepth": {
+      "nominal": 17.5,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:22453"
+    },
+    "FPlaneY": {
+      "nominal": 44.8,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:224BE"
+    },
+    "PortR": {
+      "nominal": 16.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:24C3F"
+    },
+    "PortPitchLeft": {
+      "nominal": 35.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:22434"
+    },
+    "PortPitchRight": {
+      "nominal": 35.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:2242F"
+    },
+    "MidPortFromRight": {
+      "nominal": 120.6,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:227C8"
+    },
+    "PortAxisZ": {
+      "nominal": 40.4,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:2283F"
+    },
+    "MainY": {
+      "nominal": 46.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:22833"
+    },
+    "MainZ": {
+      "nominal": 22.4,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:22839"
+    },
+    "MainLength": {
+      "nominal": 69.5,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:24EC6"
+    },
+    "OutletDiameter": {
+      "nominal": 40.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:25A3B"
+    },
+    "EarLeftX": {
+      "nominal": 27.6,
+      "unit": "mm",
+      "role": "assumption",
+      "note": "view-1 ARC 2221A 中心的局部 X。"
+    },
+    "EarPitch": {
+      "nominal": 150.0,
+      "unit": "mm",
+      "role": "driving",
+      "source_dimension": "dwg:Model:225B5"
+    },
+    "EarRightX": {
+      "nominal": 177.6,
+      "unit": "mm",
+      "role": "derived",
+      "derived_from": "EarLeftX + EarPitch"
+    },
+    "EarR": {
+      "nominal": 28,
+      "unit": "mm",
+      "role": "derived",
+      "derived_from": "EarDiameter / 2"
+    },
+    "SlabBottom": {
+      "nominal": 3.4,
+      "unit": "mm",
+      "role": "assumption",
+      "note": "view-1 LINE 22249 下缘 Z。"
+    },
+    "PortJoinY": {
+      "nominal": 15.5,
+      "unit": "mm",
+      "role": "assumption",
+      "note": "试件口座与底板的连接面放在底板内 2 mm，完整铸造过渡待建。"
+    },
+    "MidPortX": {
+      "nominal": 94.6,
+      "unit": "mm",
+      "role": "derived",
+      "derived_from": "BodyLength - MidPortFromRight"
+    },
+    "LeftPortX": {
+      "nominal": 59.6,
+      "unit": "mm",
+      "role": "derived",
+      "derived_from": "MidPortX - PortPitchLeft"
+    },
+    "RightPortX": {
+      "nominal": 129.6,
+      "unit": "mm",
+      "role": "derived",
+      "derived_from": "MidPortX + PortPitchRight"
+    },
+    "BoreStartX": {
+      "nominal": 145.7,
+      "unit": "mm",
+      "role": "derived",
+      "derived_from": "BodyLength - MainLength"
+    }
+  },
+  "features": [
+    {
+      "name": "BaseSlab",
+      "label": "按 XZ 控制轮廓构造底板",
+      "operation": "extrude",
+      "evidence": [
+        "221EE",
+        "2221A",
+        "22249",
+        "22330"
+      ],
+      "profile": [
+        [
+          0,
+          25.684069550979373
+        ],
+        [
+          "EarLeftX",
+          "EarZ",
+          "EarR",
+          189.69632105352068,
+          254.64111441917728
+        ],
+        [
+          "EarRightX",
+          "EarZ",
+          "EarR",
+          -74.64111441917728,
+          78.11736299207432
+        ],
+        [
+          "EarLeftX",
+          "EarZ",
+          "EarR",
+          101.88263700792568,
+          170.30367894647932
+        ]
+      ],
+      "origin": [
+        0,
+        "SlabDepth",
+        0
+      ],
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      },
+      "length": "SlabDepth"
+    },
+    {
+      "name": "LeftFoot",
+      "label": "左下底脚",
+      "operation": "extrude",
+      "evidence": [
+        "222CD"
+      ],
+      "profile": [
+        [
+          16.1,
+          0
+        ],
+        [
+          38.9,
+          0
+        ],
+        [
+          38.9,
+          "SlabDepth"
+        ],
+        [
+          16.1,
+          "SlabDepth"
+        ]
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "length": 3.65
+    },
+    {
+      "name": "RightFoot",
+      "label": "右下底脚",
+      "operation": "extrude",
+      "evidence": [
+        "222DD"
+      ],
+      "profile": [
+        [
+          166.1,
+          0
+        ],
+        [
+          188.9,
+          0
+        ],
+        [
+          188.9,
+          "SlabDepth"
+        ],
+        [
+          166.1,
+          "SlabDepth"
+        ]
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "length": 3.65
+    },
+    {
+      "name": "BaseFootOne",
+      "label": "合并左底脚",
+      "operation": "fuse",
+      "base": "BaseSlab",
+      "tool": "LeftFoot"
+    },
+    {
+      "name": "BaseFootBoth",
+      "label": "合并两处底脚",
+      "operation": "fuse",
+      "base": "BaseFootOne",
+      "tool": "RightFoot"
+    },
+    {
+      "name": "OutletWeb",
+      "label": "试点右端承料连接",
+      "operation": "extrude",
+      "profile": [
+        [
+          142,
+          15.5
+        ],
+        [
+          196,
+          15.5
+        ],
+        [
+          196,
+          37
+        ],
+        [
+          142,
+          37
+        ]
+      ],
+      "origin": [
+        0,
+        0,
+        "SlabBottom"
+      ],
+      "length": 23
+    },
+    {
+      "name": "SupportedSlab",
+      "label": "加入右端承料",
+      "operation": "fuse",
+      "base": "BaseFootBoth",
+      "tool": "OutletWeb"
+    },
+    {
+      "name": "OutletStock",
+      "label": "主孔毛坯",
+      "operation": "cylinder",
+      "evidence": [
+        "25A3B",
+        "22839",
+        "22833",
+        "24EC6"
+      ],
+      "diameter": "OutletDiameter",
+      "height": "MainLength + 2.5",
+      "origin": [
+        "BoreStartX - 2.5",
+        "MainY",
+        "MainZ"
+      ],
+      "rotation": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "OutletBody",
+      "label": "接合右端毛坯",
+      "operation": "fuse",
+      "base": "SupportedSlab",
+      "tool": "OutletStock"
+    },
+    {
+      "name": "PortBoss1",
+      "label": "F 面第 1 个口座",
+      "operation": "cylinder",
+      "evidence": [
+        "24C3F",
+        "22334"
+      ],
+      "diameter": "PortR * 2",
+      "height": "FPlaneY - PortJoinY",
+      "origin": [
+        "LeftPortX",
+        "PortJoinY",
+        "PortAxisZ"
+      ],
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": -90
+      }
+    },
+    {
+      "name": "BodyPort1",
+      "label": "接合第 1 个口座",
+      "operation": "fuse",
+      "base": "OutletBody",
+      "tool": "PortBoss1"
+    },
+    {
+      "name": "PortBoss2",
+      "label": "F 面第 2 个口座",
+      "operation": "cylinder",
+      "evidence": [
+        "24C3F",
+        "22334"
+      ],
+      "diameter": "PortR * 2",
+      "height": "FPlaneY - PortJoinY",
+      "origin": [
+        "MidPortX",
+        "PortJoinY",
+        "PortAxisZ"
+      ],
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": -90
+      }
+    },
+    {
+      "name": "BodyPort2",
+      "label": "接合第 2 个口座",
+      "operation": "fuse",
+      "base": "BodyPort1",
+      "tool": "PortBoss2"
+    },
+    {
+      "name": "PortBoss3",
+      "label": "F 面第 3 个口座",
+      "operation": "cylinder",
+      "evidence": [
+        "24C3F",
+        "22334"
+      ],
+      "diameter": "PortR * 2",
+      "height": "FPlaneY - PortJoinY",
+      "origin": [
+        "RightPortX",
+        "PortJoinY",
+        "PortAxisZ"
+      ],
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": -90
+      }
+    },
+    {
+      "name": "BodyStage",
+      "label": "接合第 3 个口座",
+      "operation": "fuse",
+      "base": "BodyPort2",
+      "tool": "PortBoss3"
+    }
+  ],
+  "result": "BodyStage",
+  "implements": {
+    "body-outline": [
+      "BaseFootBoth"
+    ],
+    "f-port-support": [
+      "PortBoss1",
+      "PortBoss2",
+      "PortBoss3"
+    ],
+    "bore-support": [
+      "OutletStock"
+    ]
+  },
+  "omissions": [
+    "底板按所选投影边构造，右端连接桥和三处口座的连接为试件毛坯。完整四面配合轮廓、外部连接曲面和耳孔仍需复核。"
+  ]
+}

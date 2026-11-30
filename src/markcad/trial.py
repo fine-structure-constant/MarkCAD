@@ -6,18 +6,20 @@ import math
 from pathlib import Path
 from typing import Any, Callable
 
+from . import __version__
 from .coverage import build_coverage
 from .design import check_design
 from .drawing.markup import build_markup, load_views_profile
+from .drawing.views import infer_views
 from .errors import MarkcadError, TrialError
 from .jsonio import read_json, sha256_file, validate_json, write_json
 
 STAGES = ("extraction", "reading", "design", "compilation")
 _KINDS = {
     "evidence", "markup", "coverage", "design", "feature",
-    "measurement", "probe", "step",
+    "measurement", "probe", "native", "step",
 }
-_COMPILATION_KINDS = {"measurement", "probe", "step"}
+_COMPILATION_KINDS = {"measurement", "probe", "native", "step"}
 
 
 def _resolve(base: Path, value: str) -> Path:
@@ -30,6 +32,8 @@ def _lookup(data: Any, path: str) -> Any:
     for part in path.split("."):
         if isinstance(current, dict) and part in current:
             current = current[part]
+        elif isinstance(current, list) and part.isascii() and part.isdecimal() and int(part) < len(current):
+            current = current[int(part)]
         else:
             raise KeyError(path)
     return current
@@ -61,6 +65,7 @@ def _markup_actual(item: dict, field: str) -> Any:
         "value": measured.get("value"),
         "unit": measured.get("unit"),
         "quantity": normalized.get("quantity"),
+        "depth": normalized.get("depth_mm"),
         "kind": normalized.get("kind"),
         "callout": item.get("drawing_callout"),
         "reference": normalized.get("reference"),
@@ -90,10 +95,16 @@ def _evaluate(item: dict, context: dict) -> dict:
                 raise TrialError("Evidence assertions require a dotted field path.")
             actual = _lookup(evidence, field)
         elif kind == "markup":
-            source = (context.get("markup") or {}).get("by_id", {}).get(item.get("source"))
-            if source is None:
-                raise TrialError(f"Markup source {item.get('source')!r} was not found.")
-            actual = _markup_actual(source, field or "value")
+            markup = context.get("markup") or {}
+            if "source" in item:
+                source = markup.get("by_id", {}).get(item["source"])
+                if source is None:
+                    raise TrialError(f"Markup source {item['source']!r} was not found.")
+                actual = _markup_actual(source, field or "value")
+            elif field:
+                actual = _lookup(markup.get("document"), field)
+            else:
+                raise TrialError("Markup assertions require a source or a dotted field path.")
         elif kind == "coverage":
             coverage = context.get("coverage")
             if coverage is None:
@@ -130,11 +141,11 @@ def _evaluate(item: dict, context: dict) -> dict:
             if report is None:
                 raise TrialError("Validation report is unavailable.")
             actual = (report.get("detail_probes") or {}).get(item.get("probe"))
-        elif kind == "step":
+        elif kind in ("native", "step"):
             report = context.get("validation")
             if report is None:
                 raise TrialError("Validation report is unavailable.")
-            actual = (report.get("step_reopen") or {}).get(item.get("measurement"))
+            actual = (report.get(f"{kind}_reopen") or {}).get(item.get("measurement"))
         else:
             raise TrialError(f"Unsupported acceptance kind {kind!r}.")
     except TrialError as exc:
@@ -177,6 +188,7 @@ def run_trial(
     *,
     output_dir: Path | str | None = None,
     build: bool = False,
+    extract_runner: Callable[[Path], dict] | None = None,
     build_runner: Callable[[Path, Path, Path], dict] | None = None,
 ) -> dict:
     """Execute a trial manifest and return a stage-attributed report."""
@@ -192,12 +204,12 @@ def run_trial(
             raise TrialError(f"Unsupported acceptance kind {item['kind']!r}.")
         if item["stage"] == "compilation" and item["kind"] not in _COMPILATION_KINDS:
             raise TrialError(
-                f"Compilation assertion {item['name']!r} must use measurement, probe or step."
+                f"Compilation assertion {item['name']!r} must use measurement, probe, native or step."
             )
 
     paths = {
         name: _resolve(base, manifest[name])
-        for name in ("evidence", "views", "design")
+        for name in ("evidence", "views", "design") if name in manifest
     }
     drawing = _resolve(base, manifest["drawing"]) if manifest.get("drawing") else None
     stages = {stage: _stage("pending") for stage in STAGES}
@@ -214,10 +226,17 @@ def run_trial(
 
     def extraction() -> None:
         stage = stages["extraction"]
-        if not paths["evidence"].is_file():
-            _fail(stage, f"Evidence not found: {paths['evidence']}")
-            return
-        context["evidence"] = read_json(paths["evidence"])
+        if extract_runner is not None:
+            if drawing is None:
+                raise TrialError("Live extraction requires a drawing in the manifest.")
+            context["evidence"] = extract_runner(drawing)
+        else:
+            evidence_path = paths.get("evidence")
+            if evidence_path is None:
+                raise TrialError("Offline trial requires evidence in the manifest. Use --extract for live DWG extraction.")
+            if not evidence_path.is_file():
+                raise TrialError(f"Evidence not found: {evidence_path}")
+            context["evidence"] = read_json(evidence_path)
         expected_hash = (context["evidence"].get("source") or {}).get("sha256")
         if drawing is not None:
             if not drawing.is_file():
@@ -226,16 +245,19 @@ def run_trial(
             if expected_hash != sha256_file(drawing):
                 _fail(stage, f"Drawing SHA-256 does not match the evidence: {drawing}")
                 return
+        if extract_runner is not None:
+            write_json(output / "evidence.json", context["evidence"])
         stage["checks"] = [
             _evaluate(item, context) for item in acceptance if item["stage"] == "extraction"
         ]
 
     def reading() -> None:
         stage = stages["reading"]
-        if not paths["views"].is_file():
-            _fail(stage, f"Views profile not found: {paths['views']}")
-            return
-        markup = build_markup(context["evidence"], load_views_profile(paths["views"]))
+        profile = (load_views_profile(paths["views"]) if "views" in paths
+                   else infer_views(context["evidence"]))
+        markup = build_markup(context["evidence"], profile)
+        write_json(output / "views.json", profile)
+        write_json(output / "markup.json", markup)
         context["markup"] = {
             "document": markup,
             "by_id": {item["id"]: item for item in markup["dimensions"]}
@@ -264,11 +286,12 @@ def run_trial(
             _fail(stage, "Markup or design is unavailable.")
             return
         report = check_design(context["design"], context["markup"]["document"])
-        context["check"] = report
-        context["coverage"] = report["coverage"]
+        write_json(output / "check.json", report)
+        if "coverage" in report:
+            context["coverage"] = report["coverage"]
         if not report["ok"]:
             for error in report["errors"]:
-                stage["errors"].append(f"{error['path']}: {error['message']}")
+                stage["errors"].append(f"{error['path'] or '<root>'}: {error['message']}")
         stage["checks"] = [
             _evaluate(item, context) for item in acceptance if item["stage"] == "design"
         ]
@@ -281,10 +304,7 @@ def run_trial(
         if build_runner is None:
             _fail(stage, "Build requested but no build runner is configured.")
             return
-        output.mkdir(parents=True, exist_ok=True)
-        markup_path = output / "markup.json"
-        write_json(markup_path, context["markup"]["document"])
-        report = build_runner(paths["design"], markup_path, output)
+        report = build_runner(paths["design"], output / "markup.json", output)
         context["validation"] = report
         if not report.get("ok", False):
             _fail(stage, "Validation report is not ok.")
@@ -313,6 +333,9 @@ def run_trial(
         "format": "markcad-trial-report",
         "version": 1,
         "sample": manifest["sample"],
+        **({"agent": manifest["agent"]} if "agent" in manifest else {}),
+        "markcad_version": __version__,
+        "extraction_mode": "live" if extract_runner is not None else "offline",
         "manifest": str(manifest_path),
         "ok": first_failure is None,
         "first_failure_stage": first_failure,

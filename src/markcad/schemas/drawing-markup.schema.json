@@ -103,8 +103,9 @@
           "required": ["quantity", "kind", "reference"],
           "properties": {
             "quantity": {"type": "integer", "minimum": 1},
-            "kind": {"enum": ["linear", "diameter", "radius", "angle", "thread"]},
+            "kind": {"enum": ["linear", "diameter", "radius", "angle", "thread", "across_flats"]},
             "reference": {"type": "boolean"},
+            "depth_mm": {"type": "number", "exclusiveMinimum": 0},
             "tolerance": {
               "oneOf": [
                 {"type": "null"},
@@ -240,12 +241,16 @@
       "properties": {
         "id": {"type": "string", "pattern": "^dwg:"},
         "handle": {"type": "string", "minLength": 1},
-        "type": {"enum": ["LINE", "ARC", "CIRCLE"]},
+        "type": {"enum": ["LINE", "ARC", "CIRCLE", "LWPOLYLINE"]},
         "layer": {"type": ["string", "null"]},
         "drawing": {"$ref": "#/$defs/contour_coordinates"},
         "actual": {"anyOf": [{"$ref": "#/$defs/contour_coordinates"}, {"type": "null"}]}
       },
       "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "LWPOLYLINE"}}},
+          "then": {"properties": {"drawing": {"required": ["vertices", "closed"]}, "actual": {"required": ["vertices", "closed"]}}}
+        },
         {
           "if": {"properties": {"type": {"const": "LINE"}}},
           "then": {"properties": {"drawing": {"required": ["start", "end"]}, "actual": {"required": ["start", "end"]}}}
@@ -265,6 +270,8 @@
       "properties": {
         "start": {"$ref": "#/$defs/xy"},
         "end": {"$ref": "#/$defs/xy"},
+        "vertices": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"$ref": "#/$defs/xy"}},
+        "closed": {"const": true},
         "center": {"$ref": "#/$defs/xy"},
         "radius": {"type": "number", "exclusiveMinimum": 0},
         "start_angle_rad": {"type": "number"},

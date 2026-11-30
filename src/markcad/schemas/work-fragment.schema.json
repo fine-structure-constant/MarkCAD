@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["format", "version", "stage", "task_revision", "features", "result", "implements"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "markcad-work-fragment"},
+    "version": {"const": 1},
+    "stage": {"type": "string"},
+    "task_revision": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "dimensions": {"type": "object", "additionalProperties": {"type": "object"}},
+    "features": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}}},
+    "result": {"type": "string", "minLength": 1},
+    "implements": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+    },
+    "waivers": {"type": "array", "items": {"type": "object"}},
+    "omissions": {"type": "array", "items": {"type": "string"}}
+  }
+}

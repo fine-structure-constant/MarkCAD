@@ -40,7 +40,7 @@ _KNOWN_EXPECTED = _SIDE_HOLE_EXPECTED | {
 }
 _KNOWN_ASSERTS = {"volume_decreases", "included_angle_changes"}
 _SOURCE_FIELDS = {
-    "value", "quantity", "thread_pitch", "tolerance_upper", "tolerance_lower",
+    "value", "quantity", "depth", "thread_pitch", "tolerance_upper", "tolerance_lower",
 }
 _ROLES = ("driving", "reference", "assumption", "derived")
 
@@ -86,19 +86,51 @@ def evaluate_expression(value: str | int | float, parameters: dict[str, float]) 
     return float(result)
 
 
-def freecad_expression(value: str | int | float, parameter_names: set[str]) -> str:
-    """Qualify parameter names for FreeCAD expressions: Name -> Parameters.Name."""
+def _expression_has_name(node: ast.AST) -> bool:
+    return any(isinstance(item, ast.Name) for item in ast.walk(node))
+
+
+def freecad_expression(
+    value: str | int | float, parameter_names: set[str], unit: str | None = None
+) -> str:
+    """Qualify parameter names for FreeCAD expressions: Name -> Parameters.Name.
+
+    FreeCAD rejects bare numbers mixed with unit-bearing parameters in additive
+    expressions ("Quantity - Number" is a unit mismatch), so when ``unit`` is
+    given, literals in additive position carry that unit while pure factors and
+    divisors stay dimensionless.
+    """
     tree = ast.parse(str(value), mode="eval")
     _validate_expression_tree(tree, set(parameter_names), value)
 
-    class Qualifier(ast.NodeTransformer):
-        def visit_Name(self, node: ast.Name) -> ast.AST:
+    def qualify(node: ast.AST, unit: str | None) -> ast.AST:
+        if isinstance(node, ast.Name):
             return ast.copy_location(
-                ast.Name(id=f"Parameters.{node.id}", ctx=node.ctx),
-                node,
+                ast.Name(id=f"Parameters.{node.id}", ctx=node.ctx), node
             )
+        if isinstance(node, ast.Constant):
+            text = str(node.value) if unit is None else f"{node.value} {unit}"
+            return ast.copy_location(ast.Name(id=text, ctx=ast.Load()), node)
+        if isinstance(node, ast.UnaryOp):
+            assert isinstance(node.op, (ast.UAdd, ast.USub))
+            node.operand = qualify(node.operand, unit)
+            return node
+        assert isinstance(node, ast.BinOp)
+        if isinstance(node.op, (ast.Add, ast.Sub)):
+            node.left = qualify(node.left, unit)
+            node.right = qualify(node.right, unit)
+        elif isinstance(node.op, ast.Mult):
+            left_named = _expression_has_name(node.left)
+            right_named = _expression_has_name(node.right)
+            node.left = qualify(node.left, unit if left_named and not right_named else None)
+            node.right = qualify(node.right, unit if right_named and not left_named else None)
+        else:
+            assert isinstance(node.op, ast.Div)
+            node.left = qualify(node.left, unit)
+            node.right = qualify(node.right, None)
+        return node
 
-    return ast.unparse(Qualifier().visit(tree))
+    return ast.unparse(qualify(tree.body, unit))
 
 
 def load_design(path: Path | str) -> dict:
@@ -151,18 +183,24 @@ def _dimension_source(
             "views": list(source.get("views") or []),
         }
         return float(quantity), "count", record
-    if field == "thread_pitch":
-        thread = normalized.get("thread") or {}
-        pitch = thread.get("pitch_mm")
-        if isinstance(pitch, bool) or not isinstance(pitch, (int, float)):
-            errors.append(_error("invalid_source_pitch", path, "Thread dimension has no numeric pitch."))
+    if field in ("depth", "thread_pitch"):
+        if field == "depth":
+            value = normalized.get("depth_mm")
+            error_code, message = "invalid_source_depth", "Dimension has no positive depth in mm."
+        else:
+            value = (normalized.get("thread") or {}).get("pitch_mm")
+            error_code, message = "invalid_source_pitch", "Thread dimension has no numeric pitch."
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or (
+            field == "depth" and (not math.isfinite(value) or value <= 0)
+        ):
+            errors.append(_error(error_code, path, message))
             return None
         record = {
             "kind": "dimension", "handle": handle, "field": field,
-            "measured": float(pitch), "callout": source.get("drawing_callout", ""),
+            "measured": float(value), "callout": source.get("drawing_callout", ""),
             "views": list(source.get("views") or []),
         }
-        return float(pitch), "mm", record
+        return float(value), "mm", record
     if field in ("tolerance_upper", "tolerance_lower"):
         tolerance = normalized.get("tolerance") or {}
         key = "upper" if field == "tolerance_upper" else "lower"
@@ -547,6 +585,88 @@ def _validate_feature(
             errors.append(_error("expression_error", f"{path}/{key}", str(exc)))
             return None
 
+    def validate_placement(
+        origin_message: str, geometry_code: str, *, required: bool = True,
+    ) -> None:
+        origin = feature.get("origin")
+        if origin is None:
+            if required:
+                errors.append(_error(
+                    "missing_feature_field", f"{path}/origin", origin_message,
+                ))
+        elif not isinstance(origin, list) or len(origin) != 3:
+            errors.append(_error(
+                geometry_code, f"{path}/origin",
+                "Placement origin requires three coordinates.",
+            ))
+        else:
+            for component, coordinate in enumerate(origin):
+                try:
+                    evaluate_expression(coordinate, parameters)
+                except ValidationError as exc:
+                    errors.append(_error("expression_error", f"{path}/origin/{component}", str(exc)))
+        rotation = feature.get("rotation") or {"axis": [0, 0, 1]}
+        axis = rotation.get("axis")
+        if not isinstance(axis, list) or len(axis) != 3:
+            errors.append(_error(
+                geometry_code, f"{path}/rotation/axis",
+                "Rotation axis requires three coordinates.",
+            ))
+        else:
+            entries = []
+            for component, coordinate in enumerate(axis):
+                try:
+                    entries.append(evaluate_expression(coordinate, parameters))
+                except ValidationError as exc:
+                    errors.append(_error("expression_error", f"{path}/rotation/axis/{component}", str(exc)))
+            if len(entries) == 3 and not any(entries):
+                errors.append(_error(
+                    geometry_code, f"{path}/rotation/axis", "Rotation axis cannot be the zero vector.",
+                ))
+        try:
+            evaluate_expression(rotation.get("angle_deg", 0), parameters)
+        except ValidationError as exc:
+            errors.append(_error("expression_error", f"{path}/rotation/angle_deg", str(exc)))
+
+    def validate_profile(label: str) -> None:
+        profile = feature.get("profile")
+        if not isinstance(profile, list) or len(profile) < 3:
+            errors.append(_error(
+                "missing_feature_field", path,
+                f"{label} requires a profile of at least 3 entries.",
+            ))
+            return
+        for entry_index, entry in enumerate(profile):
+            entry_path = f"{path}/profile/{entry_index}"
+            if not isinstance(entry, list) or len(entry) not in (2, 5):
+                errors.append(_error(
+                    "invalid_profile_entry", entry_path,
+                    "Profile entries must have 2 coordinates or 5 arc fields.",
+                ))
+                continue
+            if entry_index == 0 and len(entry) != 2:
+                errors.append(_error(
+                    "invalid_profile_entry", entry_path,
+                    "The first profile entry must be a two-coordinate point.",
+                ))
+            for field_index, item in enumerate(entry):
+                try:
+                    evaluate_expression(item, parameters)
+                except ValidationError as exc:
+                    errors.append(_error(
+                        "expression_error", f"{entry_path}/{field_index}", str(exc),
+                    ))
+            if len(entry) == 5:
+                try:
+                    fillet = evaluate_expression(entry[2], parameters)
+                except ValidationError:
+                    continue
+                if fillet <= 0:
+                    errors.append(_error(
+                        "non_positive_dimension", f"{entry_path}/2",
+                        f"Arc fillet radius must be positive, got {fillet}.",
+                    ))
+
     if operation == "cylinder":
         for key in ("diameter", "height"):
             result = value(key)
@@ -558,8 +678,22 @@ def _validate_feature(
         for key in ("z", "rotation_y"):
             if key in feature:
                 value(key, required=False)
-    elif operation in ("fuse", "cut"):
-        for key in ("base", "tool"):
+        if "origin" in feature and "z" in feature:
+            errors.append(_error(
+                "conflicting_placement", path,
+                "Cylinder placement must use either 'origin' or 'z', not both.",
+            ))
+        if "rotation" in feature and "rotation_y" in feature:
+            errors.append(_error(
+                "conflicting_placement", path,
+                "Cylinder rotation must use either 'rotation' or 'rotation_y', not both.",
+            ))
+        validate_placement(
+            "Cylinder placement requires a three-coordinate origin.",
+            "invalid_placement", required=False,
+        )
+    elif operation in ("fuse", "cut", "common", "hex_socket"):
+        for key in (("base",) if operation == "hex_socket" else ("base", "tool")):
             if key not in feature:
                 errors.append(_error(
                     "missing_feature_field", path, f"{operation} feature requires {key!r}.",
@@ -572,40 +706,43 @@ def _validate_feature(
                     "unknown_feature_reference", f"{path}/{key}",
                     f"Feature {name!r} references {dependency!r}, which is not an earlier feature.",
                 ))
+        if operation == "hex_socket":
+            for key in ("across_flats", "depth"):
+                result = value(key)
+                if result is not None and result <= 0:
+                    errors.append(_error(
+                        "non_positive_dimension", f"{path}/{key}",
+                        f"{key} must be positive, got {result}.",
+                    ))
+            validate_placement("Hex socket requires a three-coordinate origin.", "invalid_socket_geometry")
+    elif operation == "extrude":
+        validate_profile("Extrusion")
+        length = value("length")
+        if length is not None and length <= 0:
+            errors.append(_error(
+                "non_positive_dimension", f"{path}/length",
+                f"Extrusion length must be positive, got {length}.",
+            ))
+        value("start", required=False)
+        validate_placement(
+            "Extrusion requires a three-coordinate origin.",
+            "invalid_placement",
+        )
     elif operation == "revolve":
         if feature.get("axis", "Z") != "Z":
             errors.append(_error("unsupported_axis", path, "Only the Z revolution axis is supported."))
-        profile = feature.get("profile")
-        if not isinstance(profile, list) or len(profile) < 3:
+        value("start_angle_deg", required=False)
+        sweep = value("sweep_angle_deg", required=False)
+        if sweep is not None and not 0 < sweep <= 360:
             errors.append(_error(
-                "missing_feature_field", path, "Revolve feature requires a profile of at least 3 entries.",
+                "invalid_revolve_sweep", f"{path}/sweep_angle_deg",
+                "Revolution sweep must be greater than 0 and at most 360 degrees.",
             ))
-        else:
-            for entry_index, entry in enumerate(profile):
-                entry_path = f"{path}/profile/{entry_index}"
-                if not isinstance(entry, list) or len(entry) not in (2, 5):
-                    errors.append(_error(
-                        "invalid_profile_entry", entry_path,
-                        "Profile entries must have 2 coordinates or 5 arc fields.",
-                    ))
-                    continue
-                for field_index, item in enumerate(entry):
-                    try:
-                        evaluate_expression(item, parameters)
-                    except ValidationError as exc:
-                        errors.append(_error(
-                            "expression_error", f"{entry_path}/{field_index}", str(exc),
-                        ))
-                if len(entry) == 5:
-                    try:
-                        fillet = evaluate_expression(entry[2], parameters)
-                    except ValidationError:
-                        continue
-                    if fillet <= 0:
-                        errors.append(_error(
-                            "non_positive_dimension", f"{entry_path}/2",
-                            f"Arc fillet radius must be positive, got {fillet}.",
-                        ))
+        validate_profile("Revolve")
+        validate_placement(
+            "Revolve placement requires a three-coordinate origin.",
+            "invalid_placement", required=False,
+        )
     elif operation == "serrate":
         if "base" not in feature:
             errors.append(_error("missing_feature_field", path, "Serrate feature requires 'base'."))
@@ -698,45 +835,7 @@ def _validate_feature(
                 errors.append(_error(
                     "non_positive_dimension", f"{path}/length", f"Cutter length must be positive, got {length}.",
                 ))
-        origin = feature.get("origin")
-        if not isinstance(origin, list) or len(origin) != 3:
-            errors.append(_error(
-                "missing_feature_field", path, "Thread cutter requires a three-coordinate origin.",
-            ))
-        else:
-            for axis, coordinate in enumerate(origin):
-                try:
-                    evaluate_expression(coordinate, parameters)
-                except ValidationError as exc:
-                    errors.append(_error("expression_error", f"{path}/origin/{axis}", str(exc)))
-        rotation = feature.get("rotation") or {"axis": [0, 0, 1], "angle_deg": 0}
-        axis = rotation.get("axis")
-        if not isinstance(axis, list) or len(axis) != 3:
-            errors.append(_error(
-                "invalid_thread_geometry", f"{path}/rotation/axis",
-                "Rotation axis requires three coordinates.",
-            ))
-        else:
-            axis_values = []
-            for index, coordinate in enumerate(axis):
-                try:
-                    axis_values.append(evaluate_expression(coordinate, parameters))
-                except ValidationError as exc:
-                    errors.append(_error(
-                        "expression_error", f"{path}/rotation/axis/{index}", str(exc),
-                    ))
-            if len(axis_values) == 3 and not any(axis_values):
-                errors.append(_error(
-                    "invalid_thread_geometry", f"{path}/rotation/axis",
-                    "Rotation axis cannot be the zero vector.",
-                ))
-        if "angle_deg" in rotation:
-            try:
-                evaluate_expression(rotation["angle_deg"], parameters)
-            except ValidationError as exc:
-                errors.append(_error(
-                    "expression_error", f"{path}/rotation/angle_deg", str(exc),
-                ))
+        validate_placement("Thread cutter requires a three-coordinate origin.", "invalid_thread_geometry")
         for key in ("pilot_start", "pilot_length", "entry_chamfer"):
             if key not in feature:
                 continue

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -17,6 +18,7 @@ from .drawing.views import infer_views
 from .errors import ArchiveError, CompileError, ConfigError, MarkcadError
 from .jsonio import read_json, sha256_file, validate_json, write_json
 from .trial import run_trial
+from .work import WorkOrder
 
 CASE_RELATIVE = Path("archive") / "fh8277-01"
 
@@ -355,10 +357,16 @@ def command_build(args) -> int:
 
 def command_trial(args) -> int:
     output_dir = args.output_dir.resolve()
+    extract_runner = None
     build_runner = None
-    if args.build:
-        config = _load_config(args.config)
+    config = _load_config(args.config) if args.extract or args.build else {}
+    if args.extract:
+        def extract_runner(drawing: Path) -> dict:
+            console = _path_from_config(config, "autocad_console", None, "AutoCAD console")
+            language = config.get("autocad_language", "zh-CN")
+            return extract_drawing(drawing, console, language)
 
+    if args.build:
         def build_runner(design_path: Path, markup_path: Path, output: Path) -> dict:
             report, _moved = build_design(
                 design_path,
@@ -366,7 +374,7 @@ def command_trial(args) -> int:
                 config=config,
                 freecad_python=args.freecad_python,
                 output=output,
-                headless=True,
+                headless=not args.gui,
                 timeout=args.timeout,
             )
             return report
@@ -375,6 +383,7 @@ def command_trial(args) -> int:
         args.manifest,
         output_dir=output_dir,
         build=args.build,
+        extract_runner=extract_runner,
         build_runner=build_runner,
     )
     report_path = (args.report or (output_dir / "trial.json")).resolve()
@@ -397,6 +406,42 @@ def command_trial(args) -> int:
                 )
     print(f"wrote {report_path}")
     return 0 if result["ok"] else 1
+
+
+def command_work(args) -> int:
+    work = WorkOrder(args.plan, args.markup, args.state_dir)
+    if args.work_action in ("lint", "accept"):
+        try:
+            fragment = read_json(args.fragment)
+        except (OSError, ValueError) as exc:
+            raise ConfigError(f"Cannot read stage fragment {args.fragment}: {exc}") from exc
+    if args.work_action == "next":
+        report = work.next(args.stage)
+    elif args.work_action == "lint":
+        report = work.lint(fragment)
+    else:
+        def compiler(design, markup, output):
+            return build_design(
+                design, markup, config=_load_config(args.config),
+                freecad_python=args.freecad_python, output=output,
+                headless=not args.gui, timeout=args.timeout,
+            )
+
+        if args.work_action == "accept":
+            report = work.accept(fragment, compiler)
+        else:
+            report = work.finish(compiler)
+    if args.report:
+        write_json(args.report, report)
+    visible = report
+    if args.work_action == "lint":
+        visible = {key: report[key] for key in ("stage", "ok", "errors", "summary")}
+        visible["warnings"] = [warning for warning in report["warnings"]
+                               if warning["code"] != "unresolved_markup_content"]
+        if args.report:
+            visible["report"] = str(args.report)
+    print(json.dumps(visible, ensure_ascii=False, indent=2))
+    return 0 if report.get("ok", True) else 1
 
 
 def command_archive_check(args) -> int:
@@ -506,10 +551,38 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Trial report path, default <output-dir>/trial.json.")
     trial.add_argument("--config", type=Path)
     trial.add_argument("--freecad-python", help="Override the FreeCAD Python executable.")
+    trial.add_argument("--extract", action="store_true",
+                       help="Read the manifest DWG through AutoCAD instead of using saved evidence.")
     trial.add_argument("--build", action="store_true",
                        help="Compile with FreeCAD and evaluate compilation assertions.")
+    trial.add_argument("--gui", action="store_true",
+                       help="Use the FreeCAD GUI for build and native visibility verification.")
     trial.add_argument("--timeout", type=int, default=1800)
     trial.set_defaults(handler=command_trial)
+
+    work = subparsers.add_parser("work", help="Guide and checkpoint staged CAD modeling.")
+    actions = work.add_subparsers(dest="work_action", required=True)
+    for action, description in (
+        ("next", "Show the next task with local evidence and accepted inputs."),
+        ("lint", "Check one stage fragment without starting FreeCAD."),
+        ("accept", "Build and accept a stage only if its checks pass."),
+        ("finish", "Rebuild the complete work order and run its final checks."),
+    ):
+        step = actions.add_parser(action, help=description)
+        step.add_argument("plan", type=Path)
+        step.add_argument("--markup", type=Path, required=True)
+        step.add_argument("--state-dir", type=Path, required=True)
+        step.add_argument("--report", type=Path)
+        if action == "next":
+            step.add_argument("--stage", help="Request a specific stage, including an accepted stage for revision.")
+        if action in ("lint", "accept"):
+            step.add_argument("--fragment", type=Path, required=True)
+        if action in ("accept", "finish"):
+            step.add_argument("--config", type=Path)
+            step.add_argument("--freecad-python")
+            step.add_argument("--gui", action="store_true")
+            step.add_argument("--timeout", type=int, default=1800)
+        step.set_defaults(handler=command_work)
 
     archive = subparsers.add_parser("archive-check", help="Verify archived files against the manifest.")
     archive.add_argument("manifest", nargs="?", type=Path)

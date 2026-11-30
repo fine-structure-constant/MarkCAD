@@ -58,6 +58,36 @@ def test_offline_trial_passes_and_skips_compilation(tmp_path):
     assert result["summary"]["failed_checks"] == 0
 
 
+def test_live_trial_runs_extraction_and_infers_views(tmp_path):
+    content = read_json(MANIFEST)
+    evidence = read_json(MANIFEST.parent / content["evidence"])
+
+    def configure(manifest):
+        manifest.pop("evidence")
+        manifest.pop("views")
+        manifest["agent"] = "test agent"
+        manifest["acceptance"].append({"name": "first view has 1:1 scale", "stage": "reading",
+                                       "kind": "markup", "field": "views.0.scale.0", "expect": 1})
+
+    manifest = _manifest(tmp_path, configure)
+    seen = []
+
+    def extract(path):
+        seen.append(path.name)
+        return evidence
+
+    output = tmp_path / "out"
+    result = run_trial(manifest, output_dir=output, extract_runner=extract)
+    assert result["ok"], result["stages"]
+    assert result["extraction_mode"] == "live"
+    assert result["agent"] == "test agent"
+    assert seen == ["FH 8277-01.dwg"]
+    assert len(read_json(output / "views.json")["views"]) == 4
+    assert read_json(output / "check.json")["ok"]
+    assert (output / "evidence.json").is_file()
+    assert (output / "markup.json").is_file()
+
+
 def test_failed_reading_check_stops_before_design(tmp_path):
     def change(content):
         for item in content["acceptance"]:
@@ -94,6 +124,16 @@ def test_negative_feature_assertion_fails_design_stage(tmp_path):
     assert result["first_failure_stage"] == "design"
     failed = [check for check in result["stages"]["design"]["checks"] if not check["ok"]]
     assert failed[0]["name"] == "no separate M4 drill point"
+
+
+def test_invalid_design_reports_the_schema_error(tmp_path):
+    content = read_json(MANIFEST)
+    design = read_json(MANIFEST.parent / content["design"])
+    del design["omissions"]
+    path = write_json(tmp_path / "invalid-design.json", design)
+    result = run_trial(_manifest(tmp_path, design=str(path)), output_dir=tmp_path / "out")
+    assert result["first_failure_stage"] == "design"
+    assert any("'omissions' is a required property" in error for error in result["stages"]["design"]["errors"])
 
 
 def test_unresolved_markup_content_fails_reading(tmp_path, monkeypatch):

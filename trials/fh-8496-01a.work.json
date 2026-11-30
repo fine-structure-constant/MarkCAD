@@ -1,0 +1,551 @@
+{
+  "format": "markcad-work-order",
+  "version": 1,
+  "part": "FH 8496-01A pilot",
+  "drawing_sha256": "57a343b1235dea0b37b5ba8cd0ea3ea2f9135894e9b4839163e5553bb497b21b",
+  "coordinates": {
+    "origin": "左端、底板背面和底脚的基准交点。X 向右，+Y 朝 F 面，+Z 向上。",
+    "axial_direction": "+Z",
+    "length_unit": "mm"
+  },
+  "final_stage": "remaining",
+  "stages": [
+    {
+      "id": "body",
+      "intent": "构造底板、F 面三处口座和主孔的支承毛坯，发布位姿和基准。该阶段按所选轮廓做结构试件。",
+      "views": [
+        "view-1",
+        "view-2",
+        "view-5",
+        "view-8"
+      ],
+      "datum_notes": [
+        "view-1 局部 u/v 对应 +X/+Z。view-2 的 F 面边 22334 在 Y44.8，跨度 Z24.4 至 56.4。",
+        "view-5 局部 u−2.8 对应 X，71.4146−v 对应 Y。view-8 高度需翻转。右端主孔毛坯接合桥为试件保留项。"
+      ],
+      "publishes": [
+        "BodyLength",
+        "BodyHeight",
+        "SlabDepth",
+        "FPlaneY",
+        "MidPortX",
+        "LeftPortX",
+        "RightPortX",
+        "PortAxisZ",
+        "MainY",
+        "MainZ",
+        "BoreStartX"
+      ],
+      "requirements": [
+        {
+          "id": "body-outline",
+          "intent": "保留 215.2 × 57.8 外包络、两耳弧、底板下缘和底脚。",
+          "evidence": [
+            "dwg:Model:225BB",
+            "dwg:Model:22462",
+            "dwg:Model:2243A",
+            "dwg:Model:22458",
+            "dwg:Model:22453",
+            "dwg:Model:221EE",
+            "dwg:Model:2221A",
+            "dwg:Model:22249",
+            "dwg:Model:222CD",
+            "dwg:Model:222DD"
+          ]
+        },
+        {
+          "id": "f-port-support",
+          "intent": "三处口座在同一 F 面，轴线源与口距留给下游。",
+          "evidence": [
+            "dwg:Model:224BE",
+            "dwg:Model:28E1C",
+            "dwg:Model:24C3F",
+            "dwg:Model:22434",
+            "dwg:Model:2242F",
+            "dwg:Model:227C8",
+            "dwg:Model:2283F",
+            "dwg:Model:22334"
+          ]
+        },
+        {
+          "id": "bore-support",
+          "intent": "在右端构造主孔试件承料，保持可追踪的主孔端面和轴线。",
+          "evidence": [
+            "dwg:Model:25A3B",
+            "dwg:Model:22839",
+            "dwg:Model:22833",
+            "dwg:Model:24EC6"
+          ]
+        }
+      ],
+      "checks": {
+        "expected": {
+          "body_diameter_mm": 215.2,
+          "overall_height_mm": 57.8
+        },
+        "probes": [
+          {
+            "name": "left-flat-inside",
+            "point": [
+              0.05,
+              10,
+              30.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "outside-left-flat",
+            "point": [
+              -0.05,
+              10,
+              30.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "lower-right-retains-material",
+            "point": [
+              181,
+              10,
+              5
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "outside-left-arc",
+            "point": [
+              10,
+              10,
+              4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "f-face-1-inside",
+            "point": [
+              44.8,
+              44.77,
+              40.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "f-face-1-outside",
+            "point": [
+              44.8,
+              44.83,
+              40.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "f-face-2-inside",
+            "point": [
+              79.8,
+              44.77,
+              40.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "f-face-2-outside",
+            "point": [
+              79.8,
+              44.83,
+              40.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "f-face-3-inside",
+            "point": [
+              114.8,
+              44.77,
+              40.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "f-face-3-outside",
+            "point": [
+              114.8,
+              44.83,
+              40.4
+            ],
+            "expect": "void"
+          }
+        ]
+      },
+      "retain_expected": true
+    },
+    {
+      "id": "main-bore",
+      "depends_on": [
+        "body"
+      ],
+      "intent": "从 X215.2 端面沿主轴切出四级主孔名义几何。",
+      "views": [
+        "view-1",
+        "view-5"
+      ],
+      "datum_notes": [
+        "从 X215.2 逆量 69.5 至 X145.7。用视图的端面至台阶尺寸定位 Ø29.6、Ø31.6、Ø32.6、Ø34.2 的过渡。",
+        "局部退刀槽、末端螺纹和 Ø10 管根的连通归入待确认项。"
+      ],
+      "requirements": [
+        {
+          "id": "four-main-bore-steps",
+          "intent": "验证四级孔沿轴的位置和各段余料。",
+          "evidence": [
+            "dwg:Model:225B0",
+            "dwg:Model:225AB",
+            "dwg:Model:22572",
+            "dwg:Model:2256D",
+            "dwg:Model:24EC6",
+            "dwg:Model:225A1",
+            "dwg:Model:22597",
+            "dwg:Model:2220B",
+            "dwg:Model:2220D",
+            "dwg:Model:2220F",
+            "dwg:Model:22217"
+          ]
+        }
+      ],
+      "checks": {
+        "probes": [
+          {
+            "name": "deep-bore-shoulder-retains-material",
+            "point": [
+              145.5,
+              46,
+              35.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "section-material-between-bore-and-exterior",
+            "point": [
+              160,
+              46,
+              41.5
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "bore-1-inside",
+            "point": [
+              150,
+              46,
+              37.080000000000005
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "bore-1-wall",
+            "point": [
+              150,
+              46,
+              37.32
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "bore-2-inside",
+            "point": [
+              169,
+              46,
+              38.080000000000005
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "bore-2-wall",
+            "point": [
+              169,
+              46,
+              38.32
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "bore-3-inside",
+            "point": [
+              190,
+              46,
+              38.580000000000005
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "bore-3-wall",
+            "point": [
+              190,
+              46,
+              38.82
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "bore-4-inside",
+            "point": [
+              211,
+              46,
+              39.38
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "bore-4-wall",
+            "point": [
+              211,
+              46,
+              39.62
+            ],
+            "expect": "material"
+          }
+        ]
+      }
+    },
+    {
+      "id": "side-ports",
+      "depends_on": [
+        "main-bore"
+      ],
+      "intent": "从 F 面沿 −Y 生成三个同构的 Ø27→Ø24.5 接口，并复验上游主体和主孔。",
+      "views": [
+        "view-1",
+        "view-2"
+      ],
+      "datum_notes": [
+        "只从已验的 FPlaneY、三处 X 值和 PortAxisZ 派生刀体。24.8 对应 Y44.8 至 Y20 的试点肩深。",
+        "保留 G3/4 要求。更小的支孔、内腔实际连通和螺纹深度进入后续工作项。"
+      ],
+      "publishes": [
+        "PortDepth"
+      ],
+      "requirements": [
+        {
+          "id": "side-port-set",
+          "intent": "对三处口分别验证大径入口、肩部与小径终止附近材料。",
+          "evidence": [
+            "dwg:Model:2270F",
+            "dwg:Model:226EB",
+            "dwg:Model:2271F",
+            "dwg:Model:2270A",
+            "dwg:Model:22334",
+            "dwg:Model:22735",
+            "dwg:Model:22738",
+            "dwg:Model:28E1C"
+          ]
+        }
+      ],
+      "checks": {
+        "probes": [
+          {
+            "name": "port-1-counterbore",
+            "point": [
+              72.8,
+              43.6,
+              40.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "port-1-shoulder",
+            "point": [
+              72.8,
+              41.2,
+              40.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "port-1-before-step-bottom",
+            "point": [
+              68.6,
+              20.15,
+              40.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "port-1-past-step-bottom",
+            "point": [
+              68.6,
+              19.85,
+              40.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "port-2-counterbore",
+            "point": [
+              107.8,
+              43.6,
+              40.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "port-2-shoulder",
+            "point": [
+              107.8,
+              41.2,
+              40.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "port-2-before-step-bottom",
+            "point": [
+              103.6,
+              20.15,
+              40.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "port-2-past-step-bottom",
+            "point": [
+              103.6,
+              19.85,
+              40.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "port-3-counterbore",
+            "point": [
+              142.79999999999998,
+              43.6,
+              40.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "port-3-shoulder",
+            "point": [
+              142.79999999999998,
+              41.2,
+              40.4
+            ],
+            "expect": "material"
+          },
+          {
+            "name": "port-3-before-step-bottom",
+            "point": [
+              138.6,
+              20.15,
+              40.4
+            ],
+            "expect": "void"
+          },
+          {
+            "name": "port-3-past-step-bottom",
+            "point": [
+              138.6,
+              19.85,
+              40.4
+            ],
+            "expect": "material"
+          }
+        ]
+      }
+    },
+    {
+      "id": "port-throats",
+      "depends_on": [
+        "side-ports"
+      ],
+      "intent": "按 A-A 和正投影建立三处 Ø12 隔壁孔的可见区段，复验相邻台阶和余料。",
+      "views": [
+        "view-1",
+        "view-2",
+        "view-8"
+      ],
+      "datum_notes": [
+        "A-A 轮廓 22728 和 22736 在 Z46.4 与 Z34.4，均从 Y17.5 延伸到 Y20。两侧壁面分别由 22395 与 22392 支撑。",
+        "view-1 的 Ø12 轮廓确定三处 X，反向投影 view-8 的两圆互证其中两处。该试件区段长度为 2.5 mm。图注 226F3 的 5 mm 需在确认加工起点及相邻腔体后验收。"
+      ],
+      "requirements": [
+        {
+          "id": "three-visible-port-throats",
+          "intent": "在 Y17.5 至 Y20 内验证三处同轴 Ø12 的孔内和孔外材料。",
+          "evidence": [
+            "dwg:Model:226F3",
+            "dwg:Model:22728",
+            "dwg:Model:22736",
+            "dwg:Model:22392",
+            "dwg:Model:22395",
+            "dwg:Model:222BF",
+            "dwg:Model:222C3",
+            "dwg:Model:222C7",
+            "dwg:Model:2230B",
+            "dwg:Model:2230F"
+          ]
+        }
+      ],
+      "checks": {
+        "probes": [
+          {"name": "throat-1-entry", "point": [59.6, 19.9, 40.4], "expect": "void"},
+          {"name": "throat-1-inner-radius", "point": [65.5, 17.6, 40.4], "expect": "void"},
+          {"name": "throat-1-outer-radius", "point": [65.7, 17.6, 40.4], "expect": "material"},
+          {"name": "throat-2-entry", "point": [94.6, 19.9, 40.4], "expect": "void"},
+          {"name": "throat-2-inner-radius", "point": [100.5, 17.6, 40.4], "expect": "void"},
+          {"name": "throat-2-outer-radius", "point": [100.7, 17.6, 40.4], "expect": "material"},
+          {"name": "throat-3-entry", "point": [129.6, 19.9, 40.4], "expect": "void"},
+          {"name": "throat-3-inner-radius", "point": [135.5, 17.6, 40.4], "expect": "void"},
+          {"name": "throat-3-outer-radius", "point": [135.7, 17.6, 40.4], "expect": "material"}
+        ]
+      }
+    },
+    {
+      "id": "remaining",
+      "depends_on": [
+        "port-throats"
+      ],
+      "intent": "补齐流道、加工细节和独立结构验收。",
+      "views": [
+        "view-1",
+        "view-2",
+        "view-3",
+        "view-5",
+        "view-7",
+        "view-8"
+      ],
+      "blocked_by": [
+        "Ø10（24EA3）的标注定义点落在刀具轨迹的延长线段 24EA0、24EA1 上；确认成品轮廓、孔轴定位和实际连通。",
+        "3×Ø12 深5（226F3）已确认隔壁穿越区段；确认名义深度的起点及各孔通向的腔体。",
+        "核对 C 向局部与主体的安装基准，以及反向剖视塔块、耳座和局部切面的实际边界。"
+      ],
+      "requirements": [
+        {
+          "id": "fluid-connectivity",
+          "intent": "在确定各腔和隔壁之后复验主孔与支路连通关系。",
+          "evidence": [
+            "dwg:Model:24EA3",
+            "dwg:Model:24EA0",
+            "dwg:Model:24EA1",
+            "dwg:Model:24EA2",
+            "dwg:Model:24F8E",
+            "dwg:Model:226F3",
+            "dwg:Model:22705",
+            "dwg:Model:28E1C"
+          ]
+        },
+        {
+          "id": "interface-details",
+          "intent": "补齐Ø50.1 耳孔、槽、局部台阶和小孔。",
+          "evidence": [
+            "dwg:Model:22449",
+            "dwg:Model:27EA2",
+            "dwg:Model:22505",
+            "dwg:Model:22679",
+            "dwg:Model:225C6"
+          ]
+        }
+      ],
+      "checks": {}
+    }
+  ]
+}

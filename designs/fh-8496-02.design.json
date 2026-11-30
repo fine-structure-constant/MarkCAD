@@ -1,0 +1,2835 @@
+{
+  "format": "cad-part-design",
+  "version": 2,
+  "part": "FH 8496-02",
+  "coordinates": {
+    "origin": "前下角：X 向左壁外表面、Y 向前外表面、Z 向底面切线",
+    "axial_direction": "+Z",
+    "length_unit": "mm"
+  },
+  "source_provenance": {
+    "drawing": "FH 8496-02.dwg",
+    "drawing_sha256": "62ce3c98004a3bc22f30ea1f7b00bff03d0cdea9ac1ffd10d0b1b816b296eab7",
+    "markup_format": "cad-drawing-markup",
+    "markup_version": 1,
+    "case": "FH 8496-02 外壳"
+  },
+  "dimensions": {
+    "Height": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 82.0,
+      "source_dimension": "dwg:Model:2195B",
+      "note": "标注 82.2±0.10（抛光后）与测量值 82.0 冲突，按测量值建模。"
+    },
+    "CavityWallX": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 2.5,
+      "source_dimension": "dwg:Model:301C6",
+      "note": "标注 2.7 与测量值 2.5 冲突，按测量值建模。"
+    },
+    "CavityWallXRight": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 2.5,
+      "source_dimension": "dwg:Model:2A46E",
+      "note": "标注 2.7±0.10 与测量值 2.5 冲突，按测量值建模。"
+    },
+    "CavityWallY": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 2.7,
+      "source_dimension": "dwg:Model:23E1D",
+      "note": "标注 2.9 与测量值 2.7 冲突，按测量值建模。"
+    },
+    "CavityWallYBack": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 2.7,
+      "source_dimension": "dwg:Model:23E33",
+      "note": "标注 2.9 与测量值 2.7 冲突，按测量值建模。"
+    },
+    "MouthWidth": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 215.4,
+      "source_dimension": "dwg:Model:2273C"
+    },
+    "MouthDepth": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 58.0,
+      "source_dimension": "dwg:Model:2275F"
+    },
+    "MouthCornerR": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 10.0,
+      "source_dimension": "dwg:Model:30CDE"
+    },
+    "ReliefDepth": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 3.0,
+      "source_dimension": "dwg:Model:22350"
+    },
+    "PadRecessDepth": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 1.0,
+      "source_dimension": "dwg:Model:25EC7"
+    },
+    "RecessFloorFromTop": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 78.6,
+      "source_dimension": "dwg:Model:255BD"
+    },
+    "PadBossRise": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 4.0,
+      "source_dimension": "dwg:Model:28B18"
+    },
+    "PortDia": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 34.0,
+      "source_dimension": "dwg:Model:255AC"
+    },
+    "PortBoreDia": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 27.0,
+      "source_dimension": "dwg:Model:2559B"
+    },
+    "PortPitchLeft": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 35.0,
+      "source_dimension": "dwg:Model:228FE"
+    },
+    "PortPitchRight": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 35.0,
+      "source_dimension": "dwg:Model:2290F"
+    },
+    "M4ColumnPitch": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 35.0,
+      "source_dimension": "dwg:Model:228DC"
+    },
+    "M4FromMiddlePort": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 17.5,
+      "source_dimension": "dwg:Model:22A98"
+    },
+    "PortToPadRear": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 11.5,
+      "source_dimension": "dwg:Model:229D2"
+    },
+    "PortToBackMouth": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 40.5,
+      "source_dimension": "dwg:Model:2299E"
+    },
+    "MiddlePortToRightWall": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 120.7,
+      "source_dimension": "dwg:Model:229E3"
+    },
+    "M4RowSpacing": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 23.0,
+      "source_dimension": "dwg:Model:2654D"
+    },
+    "Hole7RightFromWall": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 31.7,
+      "source_dimension": "dwg:Model:37C97"
+    },
+    "Hole7PairSpacing": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 12.0,
+      "source_dimension": "dwg:Model:3813E"
+    },
+    "Hole7LeftFromWall": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 21.7,
+      "source_dimension": "dwg:Model:3814F"
+    },
+    "Hole7TopGap": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 6.5,
+      "source_dimension": "dwg:Model:381C4"
+    },
+    "Hole7Dia": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 7.0,
+      "source_dimension": "dwg:Model:37E6D",
+      "note": "“通孔”语义未进入归一化字段；按 Ø7 通孔建模。"
+    },
+    "Hole13Dia": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 13.0,
+      "source_dimension": "dwg:Model:2429E"
+    },
+    "Hole13Spacing": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 18.0,
+      "source_dimension": "dwg:Model:24EC3"
+    },
+    "Hole13TopGap": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 14.5,
+      "source_dimension": "dwg:Model:356E0"
+    },
+    "Hole17Dia": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 17.0,
+      "source_dimension": "dwg:Model:23397"
+    },
+    "Bore38Dia": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 38.0,
+      "source_dimension": "dwg:Model:21DF0"
+    },
+    "Bore42Dia": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 42.0,
+      "source_dimension": "dwg:Model:2184C",
+      "note": "“锪平”语义未进入归一化字段；深度另行假设。"
+    },
+    "BossAxisFromBackFace": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 25.2,
+      "source_dimension": "dwg:Model:366EA"
+    },
+    "BossAxisFromBackWall": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 22.5,
+      "source_dimension": "dwg:Model:21DBB"
+    },
+    "BossAxisFromTop": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 48.5,
+      "source_dimension": "dwg:Model:21830"
+    },
+    "BossFaceX": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 5.0,
+      "source_dimension": "dwg:Model:2451A"
+    },
+    "BossFlatFromAxis": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 6.5,
+      "source_dimension": "dwg:Model:36857"
+    },
+    "BossDDepth": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 13.0,
+      "source_dimension": "dwg:Model:235AF"
+    },
+    "BossDRadius": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 5.5,
+      "source_dimension": "dwg:Model:235C9"
+    },
+    "M4DrillDepth": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 5.0,
+      "source_dimension": "dwg:Model:24754"
+    },
+    "M4ThreadDepth": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 4.0,
+      "source_dimension": "dwg:Model:24743"
+    },
+    "OuterEndFilletR": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 8.0,
+      "source_dimension": "dwg:Model:2709E"
+    },
+    "BackBottomR": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 24.0,
+      "source_dimension": "dwg:Model:2F549"
+    },
+    "FrontBottomR": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 0.5,
+      "source_dimension": "dwg:Model:2F53B"
+    },
+    "TopRoundR": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 0.5,
+      "source_dimension": "dwg:Model:2A481"
+    },
+    "PlanBackCornerR": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 3.0,
+      "source_dimension": "dwg:Model:32BF6"
+    },
+    "PlanFrontCornerR": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 0.5,
+      "source_dimension": "dwg:Model:32BB8"
+    },
+    "LandR": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 3.5,
+      "source_dimension": "dwg:Model:22D74"
+    },
+    "PostDia": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 7.0,
+      "source_dimension": "dwg:Model:22CFE"
+    },
+    "Hole13FromRightWall": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 98.7,
+      "source_dimension": "dwg:Model:24EB2"
+    },
+    "M4Chamfer": {
+      "role": "driving",
+      "unit": "mm",
+      "nominal": 0.5,
+      "source_text": "dwg:Model:24824",
+      "note": "M4 孔口 C0.5，取自引线文字 24824。"
+    },
+    "OuterDishR": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 1500.0,
+      "note": "外盆底半径，图面文字 R1500（308E2）。",
+      "source_text": "dwg:Model:308E2"
+    },
+    "WallBottomZ": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 11.504397050498483,
+      "note": "外壁 R8 与 R1500 盆底相切处壁高：1500 − sqrt(1492² − 102.2²) = 11.5044。"
+    },
+    "OuterDishAngle": {
+      "role": "assumption",
+      "unit": "deg",
+      "nominal": -86.07224026253917,
+      "note": "相切角 β = atan2(WallBottomZ − 1500, 110.2 − 8) = −86.0722°；R8 与 R5.5 共用。"
+    },
+    "InnerDishR": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 1497.5,
+      "note": "内盆底 R1497.5 = 1500 − 2.5，与壁厚 2.5 一致；图面无单独标注。"
+    },
+    "InnerEndFilletR": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 5.5,
+      "note": "内腔端部 R5.5；2.5 + 5.5 = 8 使内外相切角相同。"
+    },
+    "FloorBlendR": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 21.5,
+      "note": "内腔前/后底部过渡 R21.5，取自 C-C/D-D 剖面。"
+    },
+    "M6BoreDia": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 5.0,
+      "note": "M6 螺纹底孔按 6 − 1.0 取 Ø5.0，由 M6 标注推算。",
+      "source_dimension": "dwg:Model:24507"
+    },
+    "M4TapDia": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 3.2,
+      "note": "M4 底孔 Ø3.2，取自 E-E 剖面 ±1.6 绘制值。"
+    },
+    "M4TipDepth": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 0.45,
+      "note": "M4 钻尖锥深 0.45：E-E 剖面锥底 Z2.4，钻肩 Z2.85。"
+    },
+    "M6InnerChamfer": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 0.8,
+      "note": "M6 内侧 C0.8，取自引线文字 245C2。",
+      "source_text": "dwg:Model:245C2"
+    },
+    "M6OuterChamfer": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 1.0,
+      "note": "M6 外侧倒角按 C1.0（Ø7）假设，配合“锪平至 F 面”引线。"
+    },
+    "Hole17Chamfer": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 0.5,
+      "note": "Ø17 外侧 C0.5，取自引线文字 233C3。",
+      "source_text": "dwg:Model:233C3"
+    },
+    "Bore42Depth": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 1.0,
+      "note": "Ø42 锪平深度按 1.0 假设；图面只注“锪平”。"
+    },
+    "PadLobeR": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 18.5,
+      "note": "压垫三瓣 R18.5：B-B 平台端 43.7/150.7 与孔距 35 推得。"
+    },
+    "FlareR": {
+      "role": "assumption",
+      "unit": "mm",
+      "nominal": 2.0,
+      "note": "压垫 D 形前端 R2 过渡，取自平面视图 2178D/2178C 轮廓。"
+    },
+    "Width": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "CavityWallX + MouthWidth + CavityWallXRight",
+      "nominal": 220.4
+    },
+    "Depth": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "CavityWallY + MouthDepth + CavityWallYBack",
+      "nominal": 63.4
+    },
+    "MouthTopZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Height - ReliefDepth",
+      "nominal": 79.0
+    },
+    "RecessFloorZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Height - RecessFloorFromTop",
+      "nominal": 3.4
+    },
+    "PadTopZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "RecessFloorZ + PadRecessDepth",
+      "nominal": 4.4
+    },
+    "BossTopZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "RecessFloorZ + PadBossRise",
+      "nominal": 7.4
+    },
+    "BossAxisY": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Depth - BossAxisFromBackFace",
+      "nominal": 38.2
+    },
+    "BossFlatY": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "BossAxisY - BossFlatFromAxis",
+      "nominal": 31.7
+    },
+    "BossApexY": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "BossFlatY + BossDDepth",
+      "nominal": 44.7
+    },
+    "BossArcCenterY": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "BossApexY - BossDRadius",
+      "nominal": 39.2
+    },
+    "BossAxisZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Height - BossAxisFromTop",
+      "nominal": 33.5
+    },
+    "PortX2": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Width - CavityWallXRight - MiddlePortToRightWall",
+      "nominal": 97.2
+    },
+    "PortX1": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "PortX2 - PortPitchLeft",
+      "nominal": 62.2
+    },
+    "PortX3": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "PortX2 + PortPitchRight",
+      "nominal": 132.2
+    },
+    "PortY": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Depth - CavityWallYBack - PortToBackMouth",
+      "nominal": 20.2
+    },
+    "PadRearY": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "PortY + PortToPadRear",
+      "nominal": 31.7
+    },
+    "LandFrontY": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "PortY - PortToPadRear",
+      "nominal": 8.7
+    },
+    "PadLandTipY": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "LandFrontY + LandR",
+      "nominal": 12.2
+    },
+    "M4X1": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "PortX2 - M4FromMiddlePort",
+      "nominal": 79.7
+    },
+    "M4X2": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "M4X1 + M4ColumnPitch",
+      "nominal": 114.7
+    },
+    "Hole13X2": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Width - CavityWallXRight - Hole13FromRightWall",
+      "nominal": 119.2
+    },
+    "Hole13X1": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Hole13X2 - Hole13Spacing",
+      "nominal": 101.2
+    },
+    "Hole13Z": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Height - Hole13TopGap",
+      "nominal": 67.5
+    },
+    "Hole7Z": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Height - Hole7TopGap",
+      "nominal": 75.5
+    },
+    "Hole17Z": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Hole13Z",
+      "nominal": 67.5
+    },
+    "Hole7X1": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "CavityWallX + Hole7LeftFromWall",
+      "nominal": 24.2
+    },
+    "Hole7X2": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Hole7X1 + Hole7PairSpacing",
+      "nominal": 36.2
+    },
+    "Hole7X4": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Width - CavityWallXRight - Hole7RightFromWall",
+      "nominal": 186.2
+    },
+    "Hole7X3": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Hole7X4 - Hole7PairSpacing",
+      "nominal": 174.2
+    },
+    "CavityX2": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Width - CavityWallXRight",
+      "nominal": 217.9
+    },
+    "CavityY2": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "Depth - CavityWallYBack",
+      "nominal": 60.7
+    },
+    "OuterDishCenterX": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "CavityWallX + MouthWidth / 2",
+      "nominal": 110.2
+    },
+    "M4DrillShoulderZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "BossTopZ - M4DrillDepth + M4TipDepth",
+      "nominal": 2.85
+    },
+    "M4ThreadBottomZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "BossTopZ - M4ThreadDepth",
+      "nominal": 3.4
+    },
+    "BossProtrusion": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "BossFaceX - CavityWallX",
+      "nominal": 2.5
+    },
+    "InnerDishBottomZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "OuterDishR - InnerDishR",
+      "nominal": 2.5
+    },
+    "FloorBlendCenterZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "InnerDishBottomZ + FloorBlendR",
+      "nominal": 24.0
+    },
+    "PadPocketFloorZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "RecessFloorZ - 1.2",
+      "nominal": 2.2
+    },
+    "PadLowBottomZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "PadPocketFloorZ - 0.4",
+      "nominal": 1.8
+    },
+    "PadPocketTopZ": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "FloorBlendCenterZ + 2",
+      "nominal": 26.0
+    },
+    "WebPadDia": {
+      "role": "derived",
+      "unit": "mm",
+      "derived_from": "PostDia + 2",
+      "nominal": 9.0
+    }
+  },
+  "reference_checks": [
+    {
+      "name": "overall_width",
+      "unit": "mm",
+      "nominal": 220.4,
+      "source_dimension": "dwg:Model:21941",
+      "relation": "Width",
+      "note": "(220.4) 参考尺寸与 2.5 + 215.4 + 2.5 一致。"
+    },
+    {
+      "name": "overall_depth",
+      "unit": "mm",
+      "nominal": 63.4,
+      "source_dimension": "dwg:Model:23DF4",
+      "relation": "Depth",
+      "note": "(63.4) 参考尺寸与 2.7 + 58.0 + 2.7 一致。"
+    },
+    {
+      "name": "left_port_from_right_wall",
+      "unit": "mm",
+      "nominal": 155.7,
+      "source_dimension": "dwg:Model:23572",
+      "relation": "Width - CavityWallXRight - PortX1",
+      "note": "155.7 与右壁到左端口中心距离互证。"
+    },
+    {
+      "name": "hole7_pair_spacing",
+      "unit": "mm",
+      "nominal": 12.0,
+      "source_dimension": "dwg:Model:37CCF",
+      "relation": "Hole7PairSpacing",
+      "note": "后壁 Ø7 成对间距 12 与 3813E 重复标注，互证。"
+    },
+    {
+      "name": "hole7_top_gap",
+      "unit": "mm",
+      "nominal": 6.5,
+      "source_dimension": "dwg:Model:37DDC",
+      "relation": "Hole7TopGap",
+      "note": "Ø7 中心距顶 6.5 与 381C4 重复标注，互证。"
+    },
+    {
+      "name": "boss_axis_from_top",
+      "unit": "mm",
+      "nominal": 48.5,
+      "source_dimension": "dwg:Model:36749",
+      "relation": "BossAxisFromTop",
+      "note": "M6/Ø38 轴线距顶 48.5 与 21830 重复标注，互证。"
+    },
+    {
+      "name": "hole13_top_gap",
+      "unit": "mm",
+      "nominal": 14.5,
+      "source_dimension": "dwg:Model:24F01",
+      "relation": "Hole13TopGap",
+      "note": "Ø13 中心距顶 14.5 与 356E0 重复标注，互证。"
+    }
+  ],
+  "features": [
+    {
+      "name": "BodyXZ",
+      "label": "外形 — XZ 外轮廓（顶面、R8、R1500 外盆底）",
+      "operation": "extrude",
+      "profile": [
+        [
+          "FrontBottomR",
+          "Height"
+        ],
+        [
+          "Width - TopRoundR",
+          "Height"
+        ],
+        [
+          "Width - TopRoundR",
+          "Height - TopRoundR",
+          "TopRoundR",
+          90,
+          0
+        ],
+        [
+          "Width",
+          "WallBottomZ"
+        ],
+        [
+          "Width - OuterEndFilletR",
+          "WallBottomZ",
+          "OuterEndFilletR",
+          0,
+          "OuterDishAngle"
+        ],
+        [
+          "OuterDishCenterX",
+          "OuterDishR",
+          "OuterDishR",
+          "OuterDishAngle",
+          "-180 - OuterDishAngle"
+        ],
+        [
+          "OuterEndFilletR",
+          "WallBottomZ",
+          "OuterEndFilletR",
+          "180 - OuterDishAngle",
+          180
+        ],
+        [
+          0,
+          "Height - TopRoundR"
+        ],
+        [
+          "TopRoundR",
+          "Height - TopRoundR",
+          "TopRoundR",
+          180,
+          90
+        ]
+      ],
+      "start": "-Depth - 1",
+      "length": "Depth + 2",
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      },
+      "profile_note": "X 向左壁、顶面 Z=82、外盆底 R1500 与 R8 相切；β 由假设尺寸给出。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "BodyYZ",
+      "label": "外形 — YZ 外轮廓（后面 R24、前面 R0.5）",
+      "operation": "extrude",
+      "profile": [
+        [
+          "FrontBottomR",
+          "Height"
+        ],
+        [
+          "Depth - TopRoundR",
+          "Height"
+        ],
+        [
+          "Depth - TopRoundR",
+          "Height - TopRoundR",
+          "TopRoundR",
+          90,
+          0
+        ],
+        [
+          "Depth",
+          "BackBottomR"
+        ],
+        [
+          "Depth - BackBottomR",
+          "BackBottomR",
+          "BackBottomR",
+          0,
+          -90
+        ],
+        [
+          "FrontBottomR",
+          0
+        ],
+        [
+          "FrontBottomR",
+          "FrontBottomR",
+          "FrontBottomR",
+          270,
+          180
+        ],
+        [
+          0,
+          "Height - TopRoundR"
+        ],
+        [
+          "FrontBottomR",
+          "Height - TopRoundR",
+          "TopRoundR",
+          180,
+          90
+        ]
+      ],
+      "start": "-5",
+      "length": "Width + 10",
+      "rotation": {
+        "axis": [
+          1,
+          1,
+          1
+        ],
+        "angle_deg": 120
+      },
+      "profile_note": "Y 为前后方向：前面 Y=0、后面 Y=63.4、后下 R24 过渡到 Z=0。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "BodyPlan",
+      "label": "外形 — 平面轮廓（前角 R0.5、后角 R3）",
+      "operation": "extrude",
+      "profile": [
+        [
+          "PlanFrontCornerR",
+          0
+        ],
+        [
+          "Width - PlanFrontCornerR",
+          0
+        ],
+        [
+          "Width - PlanFrontCornerR",
+          "PlanFrontCornerR",
+          "PlanFrontCornerR",
+          270,
+          360
+        ],
+        [
+          "Width",
+          "Depth - PlanBackCornerR"
+        ],
+        [
+          "Width - PlanBackCornerR",
+          "Depth - PlanBackCornerR",
+          "PlanBackCornerR",
+          0,
+          90
+        ],
+        [
+          "PlanBackCornerR",
+          "Depth"
+        ],
+        [
+          "PlanBackCornerR",
+          "Depth - PlanBackCornerR",
+          "PlanBackCornerR",
+          90,
+          180
+        ],
+        [
+          0,
+          "Depth - PlanBackCornerR"
+        ],
+        [
+          0,
+          "PlanFrontCornerR"
+        ],
+        [
+          "PlanFrontCornerR",
+          "PlanFrontCornerR",
+          "PlanFrontCornerR",
+          180,
+          270
+        ]
+      ],
+      "start": -5,
+      "length": "Height + 10",
+      "profile_note": "平面轮廓决定前后立角；Z 向由 BodyXZ/BodyYZ 截断。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "BodyCross",
+      "label": "外形 — XZ 与 YZ 求交",
+      "operation": "common",
+      "base": "BodyXZ",
+      "tool": "BodyYZ"
+    },
+    {
+      "name": "Body",
+      "label": "外形 — 与平面轮廓求交",
+      "operation": "common",
+      "base": "BodyCross",
+      "tool": "BodyPlan"
+    },
+    {
+      "name": "CavPlanLower",
+      "label": "内腔 — 口部以下矩形",
+      "operation": "extrude",
+      "profile": [
+        [
+          "CavityWallX",
+          "CavityWallY"
+        ],
+        [
+          "CavityX2",
+          "CavityWallY"
+        ],
+        [
+          "CavityX2",
+          "CavityY2"
+        ],
+        [
+          "CavityWallX",
+          "CavityY2"
+        ]
+      ],
+      "start": "-5",
+      "length": "MouthTopZ + 5",
+      "profile_note": "口部以下直壁矩形：215.4 × 58。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "CavPlanUpper",
+      "label": "内腔 — 口部 R10 圆角开口",
+      "operation": "extrude",
+      "profile": [
+        [
+          "CavityWallX",
+          "CavityWallY + MouthCornerR"
+        ],
+        [
+          "CavityWallX + MouthCornerR",
+          "CavityWallY + MouthCornerR",
+          "MouthCornerR",
+          180,
+          270
+        ],
+        [
+          "CavityX2 - MouthCornerR",
+          "CavityWallY"
+        ],
+        [
+          "CavityX2 - MouthCornerR",
+          "CavityWallY + MouthCornerR",
+          "MouthCornerR",
+          270,
+          360
+        ],
+        [
+          "CavityX2",
+          "CavityY2 - MouthCornerR"
+        ],
+        [
+          "CavityX2 - MouthCornerR",
+          "CavityY2 - MouthCornerR",
+          "MouthCornerR",
+          0,
+          90
+        ],
+        [
+          "CavityWallX + MouthCornerR",
+          "CavityY2"
+        ],
+        [
+          "CavityWallX + MouthCornerR",
+          "CavityY2 - MouthCornerR",
+          "MouthCornerR",
+          90,
+          180
+        ]
+      ],
+      "start": "MouthTopZ",
+      "length": "Height - MouthTopZ + 1",
+      "profile_note": "Z79 以上口部收 R10，形成 4 处 3 mm 深转角柱。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "CavPlan",
+      "label": "内腔 — 平面轮廓合并",
+      "operation": "fuse",
+      "base": "CavPlanLower",
+      "tool": "CavPlanUpper"
+    },
+    {
+      "name": "CavXZ",
+      "label": "内腔 — XZ 断面（R5.5、R1497.5 盆底）",
+      "operation": "extrude",
+      "profile": [
+        [
+          "CavityWallX",
+          90
+        ],
+        [
+          "CavityX2",
+          90
+        ],
+        [
+          "CavityX2",
+          "WallBottomZ"
+        ],
+        [
+          "CavityX2 - InnerEndFilletR",
+          "WallBottomZ",
+          "InnerEndFilletR",
+          0,
+          "OuterDishAngle"
+        ],
+        [
+          "OuterDishCenterX",
+          "OuterDishR",
+          "InnerDishR",
+          "OuterDishAngle",
+          "-180 - OuterDishAngle"
+        ],
+        [
+          "CavityWallX + InnerEndFilletR",
+          "WallBottomZ",
+          "InnerEndFilletR",
+          "180 - OuterDishAngle",
+          180
+        ]
+      ],
+      "start": "-Depth - 1",
+      "length": "Depth + 2",
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      },
+      "profile_note": "内盆底 R1497.5 与端部 R5.5 共用相切角 β。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "CavityCross",
+      "label": "内腔 — 平面与 XZ 求交",
+      "operation": "common",
+      "base": "CavPlan",
+      "tool": "CavXZ"
+    },
+    {
+      "name": "CavYZ",
+      "label": "内腔 — YZ 断面（R21.5 底部过渡）",
+      "operation": "extrude",
+      "profile": [
+        [
+          "CavityWallY",
+          90
+        ],
+        [
+          "CavityWallY",
+          "FloorBlendCenterZ"
+        ],
+        [
+          "CavityWallY + FloorBlendR",
+          "FloorBlendCenterZ",
+          "FloorBlendR",
+          180,
+          270
+        ],
+        [
+          "CavityY2 - FloorBlendR",
+          "InnerDishBottomZ"
+        ],
+        [
+          "CavityY2 - FloorBlendR",
+          "FloorBlendCenterZ",
+          "FloorBlendR",
+          270,
+          360
+        ],
+        [
+          "CavityY2",
+          90
+        ]
+      ],
+      "start": "-5",
+      "length": "Width + 10",
+      "rotation": {
+        "axis": [
+          1,
+          1,
+          1
+        ],
+        "angle_deg": 120
+      },
+      "profile_note": "前壁 R21.5 由 Y2.7/Z24 过渡到 Z2.5 平底，后壁对称。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Cavity",
+      "label": "内腔 — 与 YZ 求交",
+      "operation": "common",
+      "base": "CavityCross",
+      "tool": "CavYZ"
+    },
+    {
+      "name": "Shell",
+      "label": "壳体 — 外形减内腔",
+      "operation": "cut",
+      "base": "Body",
+      "tool": "Cavity"
+    },
+    {
+      "name": "LobeLow1",
+      "label": "压垫低位 — 左沉孔瓣",
+      "operation": "cylinder",
+      "diameter": "2 * PadLobeR",
+      "origin": [
+        "PortX1",
+        "PortY",
+        "PadLowBottomZ"
+      ],
+      "height": "PadTopZ - PadLowBottomZ"
+    },
+    {
+      "name": "LobeLow2",
+      "label": "压垫低位 — 中沉孔瓣",
+      "operation": "cylinder",
+      "diameter": "2 * PadLobeR",
+      "origin": [
+        "PortX2",
+        "PortY",
+        "PadLowBottomZ"
+      ],
+      "height": "PadTopZ - PadLowBottomZ"
+    },
+    {
+      "name": "LobeLow3",
+      "label": "压垫低位 — 右沉孔瓣",
+      "operation": "cylinder",
+      "diameter": "2 * PadLobeR",
+      "origin": [
+        "PortX3",
+        "PortY",
+        "PadLowBottomZ"
+      ],
+      "height": "PadTopZ - PadLowBottomZ"
+    },
+    {
+      "name": "WebLow1",
+      "label": "压垫低位 — 左后支承台",
+      "operation": "cylinder",
+      "diameter": "WebPadDia",
+      "origin": [
+        "M4X1",
+        "PadRearY",
+        "PadLowBottomZ"
+      ],
+      "height": "PadTopZ - PadLowBottomZ"
+    },
+    {
+      "name": "WebLow2",
+      "label": "压垫低位 — 右后支承台",
+      "operation": "cylinder",
+      "diameter": "WebPadDia",
+      "origin": [
+        "M4X2",
+        "PadRearY",
+        "PadLowBottomZ"
+      ],
+      "height": "PadTopZ - PadLowBottomZ"
+    },
+    {
+      "name": "LandLow1",
+      "label": "压垫低位 — 左 M4 平台",
+      "operation": "extrude",
+      "profile": [
+        [
+          "M4X1 - LandR - FlareR",
+          "CavityWallY"
+        ],
+        [
+          "M4X1 - LandR - FlareR",
+          "CavityWallY + FlareR",
+          "FlareR",
+          270,
+          360
+        ],
+        [
+          "M4X1 - LandR",
+          "LandFrontY"
+        ],
+        [
+          "M4X1",
+          "LandFrontY",
+          "LandR",
+          180,
+          0
+        ],
+        [
+          "M4X1 + LandR",
+          "LandFrontY"
+        ],
+        [
+          "M4X1 + LandR",
+          "CavityWallY + FlareR",
+          "FlareR",
+          180,
+          270
+        ]
+      ],
+      "start": "PadLowBottomZ",
+      "length": "PadTopZ - PadLowBottomZ",
+      "profile_note": "D 形：R3.5 前端 + R2 后角，尾部贴前面内壁 Y2.7。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "LandLow2",
+      "label": "压垫低位 — 右 M4 平台",
+      "operation": "extrude",
+      "profile": [
+        [
+          "M4X2 - LandR - FlareR",
+          "CavityWallY"
+        ],
+        [
+          "M4X2 - LandR - FlareR",
+          "CavityWallY + FlareR",
+          "FlareR",
+          270,
+          360
+        ],
+        [
+          "M4X2 - LandR",
+          "LandFrontY"
+        ],
+        [
+          "M4X2",
+          "LandFrontY",
+          "LandR",
+          180,
+          0
+        ],
+        [
+          "M4X2 + LandR",
+          "LandFrontY"
+        ],
+        [
+          "M4X2 + LandR",
+          "CavityWallY + FlareR",
+          "FlareR",
+          180,
+          270
+        ]
+      ],
+      "start": "PadLowBottomZ",
+      "length": "PadTopZ - PadLowBottomZ",
+      "profile_note": "与左平台同形，X=114.7。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PadLowA",
+      "label": "压垫低位 — 瓣合并 1",
+      "operation": "fuse",
+      "base": "LobeLow1",
+      "tool": "LobeLow2"
+    },
+    {
+      "name": "PadLowB",
+      "label": "压垫低位 — 瓣合并 2",
+      "operation": "fuse",
+      "base": "PadLowA",
+      "tool": "LobeLow3"
+    },
+    {
+      "name": "PadLowC",
+      "label": "压垫低位 — 支承台合并 1",
+      "operation": "fuse",
+      "base": "PadLowB",
+      "tool": "WebLow1"
+    },
+    {
+      "name": "PadLowD",
+      "label": "压垫低位 — 支承台合并 2",
+      "operation": "fuse",
+      "base": "PadLowC",
+      "tool": "WebLow2"
+    },
+    {
+      "name": "PadLowE",
+      "label": "压垫低位 — 平台合并 1",
+      "operation": "fuse",
+      "base": "PadLowD",
+      "tool": "LandLow1"
+    },
+    {
+      "name": "PadLow",
+      "label": "压垫低位 — 平台合并 2",
+      "operation": "fuse",
+      "base": "PadLowE",
+      "tool": "LandLow2"
+    },
+    {
+      "name": "LobeTall1",
+      "label": "压垫让位 — 左瓣柱",
+      "operation": "cylinder",
+      "diameter": "2 * PadLobeR",
+      "origin": [
+        "PortX1",
+        "PortY",
+        "PadPocketFloorZ"
+      ],
+      "height": "PadPocketTopZ - PadPocketFloorZ"
+    },
+    {
+      "name": "LobeTall2",
+      "label": "压垫让位 — 中瓣柱",
+      "operation": "cylinder",
+      "diameter": "2 * PadLobeR",
+      "origin": [
+        "PortX2",
+        "PortY",
+        "PadPocketFloorZ"
+      ],
+      "height": "PadPocketTopZ - PadPocketFloorZ"
+    },
+    {
+      "name": "LobeTall3",
+      "label": "压垫让位 — 右瓣柱",
+      "operation": "cylinder",
+      "diameter": "2 * PadLobeR",
+      "origin": [
+        "PortX3",
+        "PortY",
+        "PadPocketFloorZ"
+      ],
+      "height": "PadPocketTopZ - PadPocketFloorZ"
+    },
+    {
+      "name": "LandTall1",
+      "label": "压垫让位 — 左平台柱",
+      "operation": "extrude",
+      "profile": [
+        [
+          "M4X1 - LandR - FlareR",
+          "CavityWallY"
+        ],
+        [
+          "M4X1 - LandR - FlareR",
+          "CavityWallY + FlareR",
+          "FlareR",
+          270,
+          360
+        ],
+        [
+          "M4X1 - LandR",
+          "LandFrontY"
+        ],
+        [
+          "M4X1",
+          "LandFrontY",
+          "LandR",
+          180,
+          0
+        ],
+        [
+          "M4X1 + LandR",
+          "LandFrontY"
+        ],
+        [
+          "M4X1 + LandR",
+          "CavityWallY + FlareR",
+          "FlareR",
+          180,
+          270
+        ]
+      ],
+      "start": "PadPocketFloorZ",
+      "length": "PadPocketTopZ - PadPocketFloorZ",
+      "profile_note": "与 LandLow1 同轮廓，上界到 Z26 以清出前面铸造过渡。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "LandTall2",
+      "label": "压垫让位 — 右平台柱",
+      "operation": "extrude",
+      "profile": [
+        [
+          "M4X2 - LandR - FlareR",
+          "CavityWallY"
+        ],
+        [
+          "M4X2 - LandR - FlareR",
+          "CavityWallY + FlareR",
+          "FlareR",
+          270,
+          360
+        ],
+        [
+          "M4X2 - LandR",
+          "LandFrontY"
+        ],
+        [
+          "M4X2",
+          "LandFrontY",
+          "LandR",
+          180,
+          0
+        ],
+        [
+          "M4X2 + LandR",
+          "LandFrontY"
+        ],
+        [
+          "M4X2 + LandR",
+          "CavityWallY + FlareR",
+          "FlareR",
+          180,
+          270
+        ]
+      ],
+      "start": "PadPocketFloorZ",
+      "length": "PadPocketTopZ - PadPocketFloorZ",
+      "profile_note": "与 LandLow2 同轮廓。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PadTallA",
+      "label": "压垫让位 — 瓣合并 1",
+      "operation": "fuse",
+      "base": "LobeTall1",
+      "tool": "LobeTall2"
+    },
+    {
+      "name": "PadTallB",
+      "label": "压垫让位 — 瓣合并 2",
+      "operation": "fuse",
+      "base": "PadTallA",
+      "tool": "LobeTall3"
+    },
+    {
+      "name": "PadTallC",
+      "label": "压垫让位 — 平台合并 1",
+      "operation": "fuse",
+      "base": "PadTallB",
+      "tool": "LandTall1"
+    },
+    {
+      "name": "PadTall",
+      "label": "压垫让位 — 平台合并 2",
+      "operation": "fuse",
+      "base": "PadTallC",
+      "tool": "LandTall2"
+    },
+    {
+      "name": "PadClampBox",
+      "label": "压垫让位 — 前面保护盒",
+      "operation": "extrude",
+      "profile": [
+        [
+          0,
+          "CavityWallY"
+        ],
+        [
+          "Width",
+          "CavityWallY"
+        ],
+        [
+          "Width",
+          "CavityY2"
+        ],
+        [
+          0,
+          "CavityY2"
+        ]
+      ],
+      "start": "PadPocketFloorZ",
+      "length": "PadPocketTopZ - PadPocketFloorZ",
+      "profile_note": "Y ≥ 2.7 截断，避免让位刀体切穿前壁。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PadClamp",
+      "label": "压垫让位 — 截断刀体",
+      "operation": "common",
+      "base": "PadTall",
+      "tool": "PadClampBox"
+    },
+    {
+      "name": "PadPocket",
+      "label": "壳体 — 压垫让位",
+      "operation": "cut",
+      "base": "Shell",
+      "tool": "PadClamp"
+    },
+    {
+      "name": "Padded",
+      "label": "壳体 — 低位压垫回填",
+      "operation": "fuse",
+      "base": "PadPocket",
+      "tool": "PadLow"
+    },
+    {
+      "name": "BossFront1",
+      "label": "M4 凸台 — 左前",
+      "operation": "cylinder",
+      "diameter": "PostDia",
+      "origin": [
+        "M4X1",
+        "LandFrontY",
+        "PadTopZ - 0.5"
+      ],
+      "height": "BossTopZ - PadTopZ + 0.5"
+    },
+    {
+      "name": "BossFront2",
+      "label": "M4 凸台 — 右前",
+      "operation": "cylinder",
+      "diameter": "PostDia",
+      "origin": [
+        "M4X2",
+        "LandFrontY",
+        "PadTopZ - 0.5"
+      ],
+      "height": "BossTopZ - PadTopZ + 0.5"
+    },
+    {
+      "name": "BossRear1",
+      "label": "M4 凸台 — 左后",
+      "operation": "cylinder",
+      "diameter": "PostDia",
+      "origin": [
+        "M4X1",
+        "PadRearY",
+        "PadTopZ - 0.5"
+      ],
+      "height": "BossTopZ - PadTopZ + 0.5"
+    },
+    {
+      "name": "BossRear2",
+      "label": "M4 凸台 — 右后",
+      "operation": "cylinder",
+      "diameter": "PostDia",
+      "origin": [
+        "M4X2",
+        "PadRearY",
+        "PadTopZ - 0.5"
+      ],
+      "height": "BossTopZ - PadTopZ + 0.5"
+    },
+    {
+      "name": "M6Boss",
+      "label": "M6 凸台 — 左壁 D 形",
+      "operation": "extrude",
+      "profile": [
+        [
+          "BossFlatY",
+          "BossAxisZ - BossDRadius"
+        ],
+        [
+          "BossArcCenterY",
+          "BossAxisZ - BossDRadius"
+        ],
+        [
+          "BossArcCenterY",
+          "BossAxisZ",
+          "BossDRadius",
+          270,
+          450
+        ],
+        [
+          "BossArcCenterY",
+          "BossAxisZ + BossDRadius"
+        ],
+        [
+          "BossFlatY",
+          "BossAxisZ + BossDRadius"
+        ]
+      ],
+      "start": "CavityWallX - 0.5",
+      "length": "BossFaceX - CavityWallX + 0.5",
+      "rotation": {
+        "axis": [
+          1,
+          1,
+          1
+        ],
+        "angle_deg": 120
+      },
+      "profile_note": "D 形：平面 Y31.7、圆弧顶点 Y44.7，轴线 (Y38.2, Z33.5)；沿 +X 伸入内腔。",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PadBossA",
+      "label": "壳体 — 前凸台合并 1",
+      "operation": "fuse",
+      "base": "Padded",
+      "tool": "BossFront1"
+    },
+    {
+      "name": "PadBossB",
+      "label": "壳体 — 前凸台合并 2",
+      "operation": "fuse",
+      "base": "PadBossA",
+      "tool": "BossFront2"
+    },
+    {
+      "name": "PadBossC",
+      "label": "壳体 — 后凸台合并 1",
+      "operation": "fuse",
+      "base": "PadBossB",
+      "tool": "BossRear1"
+    },
+    {
+      "name": "PadBossD",
+      "label": "壳体 — 后凸台合并 2",
+      "operation": "fuse",
+      "base": "PadBossC",
+      "tool": "BossRear2"
+    },
+    {
+      "name": "PadBossM6",
+      "label": "壳体 — M6 凸台合并",
+      "operation": "fuse",
+      "base": "PadBossD",
+      "tool": "M6Boss"
+    },
+    {
+      "name": "PortCbTool1",
+      "label": "沉孔刀体 — Ø34 #1",
+      "operation": "cylinder",
+      "diameter": "PortDia",
+      "origin": [
+        "PortX1",
+        "PortY",
+        "RecessFloorZ"
+      ],
+      "height": "PadTopZ - RecessFloorZ + 0.6"
+    },
+    {
+      "name": "PortCb1",
+      "label": "端口 — Ø34 沉孔 #1",
+      "operation": "cut",
+      "base": "PadBossM6",
+      "tool": "PortCbTool1"
+    },
+    {
+      "name": "PortCbTool2",
+      "label": "沉孔刀体 — Ø34 #2",
+      "operation": "cylinder",
+      "diameter": "PortDia",
+      "origin": [
+        "PortX2",
+        "PortY",
+        "RecessFloorZ"
+      ],
+      "height": "PadTopZ - RecessFloorZ + 0.6"
+    },
+    {
+      "name": "PortCb2",
+      "label": "端口 — Ø34 沉孔 #2",
+      "operation": "cut",
+      "base": "PortCb1",
+      "tool": "PortCbTool2"
+    },
+    {
+      "name": "PortCbTool3",
+      "label": "沉孔刀体 — Ø34 #3",
+      "operation": "cylinder",
+      "diameter": "PortDia",
+      "origin": [
+        "PortX3",
+        "PortY",
+        "RecessFloorZ"
+      ],
+      "height": "PadTopZ - RecessFloorZ + 0.6"
+    },
+    {
+      "name": "PortCb3",
+      "label": "端口 — Ø34 沉孔 #3",
+      "operation": "cut",
+      "base": "PortCb2",
+      "tool": "PortCbTool3"
+    },
+    {
+      "name": "PortBoreTool1",
+      "label": "通孔刀体 — Ø27 #1",
+      "operation": "cylinder",
+      "diameter": "PortBoreDia",
+      "origin": [
+        "PortX1",
+        "PortY",
+        -5
+      ],
+      "height": "RecessFloorZ + 5"
+    },
+    {
+      "name": "PortBore1",
+      "label": "端口 — Ø27 通孔 #1",
+      "operation": "cut",
+      "base": "PortCb3",
+      "tool": "PortBoreTool1"
+    },
+    {
+      "name": "PortBoreTool2",
+      "label": "通孔刀体 — Ø27 #2",
+      "operation": "cylinder",
+      "diameter": "PortBoreDia",
+      "origin": [
+        "PortX2",
+        "PortY",
+        -5
+      ],
+      "height": "RecessFloorZ + 5"
+    },
+    {
+      "name": "PortBore2",
+      "label": "端口 — Ø27 通孔 #2",
+      "operation": "cut",
+      "base": "PortBore1",
+      "tool": "PortBoreTool2"
+    },
+    {
+      "name": "PortBoreTool3",
+      "label": "通孔刀体 — Ø27 #3",
+      "operation": "cylinder",
+      "diameter": "PortBoreDia",
+      "origin": [
+        "PortX3",
+        "PortY",
+        -5
+      ],
+      "height": "RecessFloorZ + 5"
+    },
+    {
+      "name": "PortBore3",
+      "label": "端口 — Ø27 通孔 #3",
+      "operation": "cut",
+      "base": "PortBore2",
+      "tool": "PortBoreTool3"
+    },
+    {
+      "name": "M4DrillTool1",
+      "label": "M4 底孔刀体 — Ø3.2 #1",
+      "operation": "cylinder",
+      "diameter": "M4TapDia",
+      "origin": [
+        "M4X1",
+        "LandFrontY",
+        "BossTopZ - M4DrillDepth + M4TipDepth"
+      ],
+      "height": "M4DrillDepth - M4TipDepth + 0.1"
+    },
+    {
+      "name": "M4Drill1",
+      "label": "M4 — Ø3.2 底孔 #1",
+      "operation": "cut",
+      "base": "PortBore3",
+      "tool": "M4DrillTool1"
+    },
+    {
+      "name": "M4DrillTool2",
+      "label": "M4 底孔刀体 — Ø3.2 #2",
+      "operation": "cylinder",
+      "diameter": "M4TapDia",
+      "origin": [
+        "M4X2",
+        "LandFrontY",
+        "BossTopZ - M4DrillDepth + M4TipDepth"
+      ],
+      "height": "M4DrillDepth - M4TipDepth + 0.1"
+    },
+    {
+      "name": "M4Drill2",
+      "label": "M4 — Ø3.2 底孔 #2",
+      "operation": "cut",
+      "base": "M4Drill1",
+      "tool": "M4DrillTool2"
+    },
+    {
+      "name": "M4DrillTool3",
+      "label": "M4 底孔刀体 — Ø3.2 #3",
+      "operation": "cylinder",
+      "diameter": "M4TapDia",
+      "origin": [
+        "M4X1",
+        "PadRearY",
+        "BossTopZ - M4DrillDepth + M4TipDepth"
+      ],
+      "height": "M4DrillDepth - M4TipDepth + 0.1"
+    },
+    {
+      "name": "M4Drill3",
+      "label": "M4 — Ø3.2 底孔 #3",
+      "operation": "cut",
+      "base": "M4Drill2",
+      "tool": "M4DrillTool3"
+    },
+    {
+      "name": "M4DrillTool4",
+      "label": "M4 底孔刀体 — Ø3.2 #4",
+      "operation": "cylinder",
+      "diameter": "M4TapDia",
+      "origin": [
+        "M4X2",
+        "PadRearY",
+        "BossTopZ - M4DrillDepth + M4TipDepth"
+      ],
+      "height": "M4DrillDepth - M4TipDepth + 0.1"
+    },
+    {
+      "name": "M4Drill4",
+      "label": "M4 — Ø3.2 底孔 #4",
+      "operation": "cut",
+      "base": "M4Drill3",
+      "tool": "M4DrillTool4"
+    },
+    {
+      "name": "M4ChamferTool1",
+      "label": "M4 孔口倒角刀体 — Ø4.2 #1",
+      "operation": "cylinder",
+      "diameter": "M4TapDia + 2 * M4Chamfer",
+      "origin": [
+        "M4X1",
+        "LandFrontY",
+        "BossTopZ - M4Chamfer"
+      ],
+      "height": "M4Chamfer + 0.1"
+    },
+    {
+      "name": "M4Chamfer1",
+      "label": "M4 — 孔口 C0.5 #1",
+      "operation": "cut",
+      "base": "M4Drill4",
+      "tool": "M4ChamferTool1"
+    },
+    {
+      "name": "M4ChamferTool2",
+      "label": "M4 孔口倒角刀体 — Ø4.2 #2",
+      "operation": "cylinder",
+      "diameter": "M4TapDia + 2 * M4Chamfer",
+      "origin": [
+        "M4X2",
+        "LandFrontY",
+        "BossTopZ - M4Chamfer"
+      ],
+      "height": "M4Chamfer + 0.1"
+    },
+    {
+      "name": "M4Chamfer2",
+      "label": "M4 — 孔口 C0.5 #2",
+      "operation": "cut",
+      "base": "M4Chamfer1",
+      "tool": "M4ChamferTool2"
+    },
+    {
+      "name": "M4ChamferTool3",
+      "label": "M4 孔口倒角刀体 — Ø4.2 #3",
+      "operation": "cylinder",
+      "diameter": "M4TapDia + 2 * M4Chamfer",
+      "origin": [
+        "M4X1",
+        "PadRearY",
+        "BossTopZ - M4Chamfer"
+      ],
+      "height": "M4Chamfer + 0.1"
+    },
+    {
+      "name": "M4Chamfer3",
+      "label": "M4 — 孔口 C0.5 #3",
+      "operation": "cut",
+      "base": "M4Chamfer2",
+      "tool": "M4ChamferTool3"
+    },
+    {
+      "name": "M4ChamferTool4",
+      "label": "M4 孔口倒角刀体 — Ø4.2 #4",
+      "operation": "cylinder",
+      "diameter": "M4TapDia + 2 * M4Chamfer",
+      "origin": [
+        "M4X2",
+        "PadRearY",
+        "BossTopZ - M4Chamfer"
+      ],
+      "height": "M4Chamfer + 0.1"
+    },
+    {
+      "name": "M4Chamfer4",
+      "label": "M4 — 孔口 C0.5 #4",
+      "operation": "cut",
+      "base": "M4Chamfer3",
+      "tool": "M4ChamferTool4"
+    },
+    {
+      "name": "M6HoleTool",
+      "label": "M6 通孔刀体 — Ø5",
+      "operation": "cylinder",
+      "diameter": "M6BoreDia",
+      "origin": [
+        -0.2,
+        "BossAxisY",
+        "BossAxisZ"
+      ],
+      "height": 5.7,
+      "rotation": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "M6Hole",
+      "label": "M6 — Ø5 通孔",
+      "operation": "cut",
+      "base": "M4Chamfer4",
+      "tool": "M6HoleTool"
+    },
+    {
+      "name": "M6OuterChamferTool",
+      "label": "M6 外侧倒角刀体 — Ø7",
+      "operation": "cylinder",
+      "diameter": "M6BoreDia + 2 * M6OuterChamfer",
+      "origin": [
+        -0.2,
+        "BossAxisY",
+        "BossAxisZ"
+      ],
+      "height": "M6OuterChamfer + 0.2",
+      "rotation": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "M6OuterChamfer",
+      "label": "M6 — 外侧 C1.0",
+      "operation": "cut",
+      "base": "M6Hole",
+      "tool": "M6OuterChamferTool"
+    },
+    {
+      "name": "M6InnerChamferTool",
+      "label": "M6 内侧倒角刀体 — Ø6.6",
+      "operation": "cylinder",
+      "diameter": "M6BoreDia + 2 * M6InnerChamfer",
+      "origin": [
+        "BossFaceX - M6InnerChamfer",
+        "BossAxisY",
+        "BossAxisZ"
+      ],
+      "height": "M6InnerChamfer + 0.5",
+      "rotation": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "M6InnerChamfer",
+      "label": "M6 — 内侧 C0.8",
+      "operation": "cut",
+      "base": "M6OuterChamfer",
+      "tool": "M6InnerChamferTool"
+    },
+    {
+      "name": "Bore38Tool",
+      "label": "右壁通孔刀体 — Ø38",
+      "operation": "cylinder",
+      "diameter": "Bore38Dia",
+      "origin": [
+        "CavityX2 - 0.5",
+        "BossAxisY",
+        "BossAxisZ"
+      ],
+      "height": "CavityWallXRight + 0.6",
+      "rotation": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Bore38",
+      "label": "右壁 — Ø38 通孔",
+      "operation": "cut",
+      "base": "M6InnerChamfer",
+      "tool": "Bore38Tool"
+    },
+    {
+      "name": "Spotface42Tool",
+      "label": "右壁锪平刀体 — Ø42",
+      "operation": "cylinder",
+      "diameter": "Bore42Dia",
+      "origin": [
+        "Width - Bore42Depth",
+        "BossAxisY",
+        "BossAxisZ"
+      ],
+      "height": "Bore42Depth + 0.1",
+      "rotation": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Spotface42",
+      "label": "右壁 — Ø42 锪平",
+      "operation": "cut",
+      "base": "Bore38",
+      "tool": "Spotface42Tool"
+    },
+    {
+      "name": "Hole17Tool",
+      "label": "后壁孔刀体 — Ø17",
+      "operation": "cylinder",
+      "diameter": "Hole17Dia",
+      "origin": [
+        "PortX1",
+        "Depth + 1",
+        "Hole17Z"
+      ],
+      "height": 5.4,
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Hole17",
+      "label": "后壁 — Ø17 通孔",
+      "operation": "cut",
+      "base": "Spotface42",
+      "tool": "Hole17Tool"
+    },
+    {
+      "name": "Hole17ChamferTool",
+      "label": "后壁孔倒角刀体 — Ø18",
+      "operation": "cylinder",
+      "diameter": "Hole17Dia + 2 * Hole17Chamfer",
+      "origin": [
+        "PortX1",
+        "Depth + 1",
+        "Hole17Z"
+      ],
+      "height": "Hole17Chamfer + 1",
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Hole17Chamfer",
+      "label": "后壁 — Ø17 外侧 C0.5",
+      "operation": "cut",
+      "base": "Hole17",
+      "tool": "Hole17ChamferTool"
+    },
+    {
+      "name": "Hole7Tool1",
+      "label": "后壁 Ø7 刀体 #1",
+      "operation": "cylinder",
+      "diameter": "Hole7Dia",
+      "origin": [
+        "Hole7X1",
+        "Depth + 1",
+        "Hole7Z"
+      ],
+      "height": 5.4,
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Hole71",
+      "label": "后壁 — Ø7 通孔 #1",
+      "operation": "cut",
+      "base": "Hole17Chamfer",
+      "tool": "Hole7Tool1"
+    },
+    {
+      "name": "Hole7Tool2",
+      "label": "后壁 Ø7 刀体 #2",
+      "operation": "cylinder",
+      "diameter": "Hole7Dia",
+      "origin": [
+        "Hole7X2",
+        "Depth + 1",
+        "Hole7Z"
+      ],
+      "height": 5.4,
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Hole72",
+      "label": "后壁 — Ø7 通孔 #2",
+      "operation": "cut",
+      "base": "Hole71",
+      "tool": "Hole7Tool2"
+    },
+    {
+      "name": "Hole7Tool3",
+      "label": "后壁 Ø7 刀体 #3",
+      "operation": "cylinder",
+      "diameter": "Hole7Dia",
+      "origin": [
+        "Hole7X3",
+        "Depth + 1",
+        "Hole7Z"
+      ],
+      "height": 5.4,
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Hole73",
+      "label": "后壁 — Ø7 通孔 #3",
+      "operation": "cut",
+      "base": "Hole72",
+      "tool": "Hole7Tool3"
+    },
+    {
+      "name": "Hole7Tool4",
+      "label": "后壁 Ø7 刀体 #4",
+      "operation": "cylinder",
+      "diameter": "Hole7Dia",
+      "origin": [
+        "Hole7X4",
+        "Depth + 1",
+        "Hole7Z"
+      ],
+      "height": 5.4,
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Hole74",
+      "label": "后壁 — Ø7 通孔 #4",
+      "operation": "cut",
+      "base": "Hole73",
+      "tool": "Hole7Tool4"
+    },
+    {
+      "name": "Hole13Tool1",
+      "label": "前壁 Ø13 刀体 #1",
+      "operation": "cylinder",
+      "diameter": "Hole13Dia",
+      "origin": [
+        "Hole13X1",
+        "CavityWallY + 1",
+        "Hole13Z"
+      ],
+      "height": "CavityWallY + 2",
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Hole131",
+      "label": "前壁 — Ø13 通孔 #1",
+      "operation": "cut",
+      "base": "Hole74",
+      "tool": "Hole13Tool1"
+    },
+    {
+      "name": "Hole13Tool2",
+      "label": "前壁 Ø13 刀体 #2",
+      "operation": "cylinder",
+      "diameter": "Hole13Dia",
+      "origin": [
+        "Hole13X2",
+        "CavityWallY + 1",
+        "Hole13Z"
+      ],
+      "height": "CavityWallY + 2",
+      "rotation": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "angle_deg": 90
+      }
+    },
+    {
+      "name": "Hole132",
+      "label": "前壁 — Ø13 通孔 #2",
+      "operation": "cut",
+      "base": "Hole131",
+      "tool": "Hole13Tool2"
+    }
+  ],
+  "result": "Hole132",
+  "checks": {
+    "expected": {
+      "body_diameter_mm": 220.4,
+      "overall_height_mm": 82.0
+    },
+    "tolerances": {
+      "body_diameter_mm": 0.01,
+      "overall_height_mm": 0.01
+    },
+    "step_tolerance_mm3": 2.0,
+    "probes": [
+      {
+        "name": "outside_above_void",
+        "point": [
+          110.2,
+          32.0,
+          90.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "rim_top_material",
+        "point": [
+          1.0,
+          30.0,
+          81.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "mouth_post_material",
+        "point": [
+          5.0,
+          5.0,
+          80.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "mouth_post_void",
+        "point": [
+          8.0,
+          8.0,
+          80.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "mouth_post_underside_void",
+        "point": [
+          5.0,
+          5.0,
+          78.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "mouth_center_void",
+        "point": [
+          110.0,
+          5.0,
+          80.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "cavity_void",
+        "point": [
+          110.0,
+          32.0,
+          50.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "left_wall_material",
+        "point": [
+          1.0,
+          30.0,
+          40.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "right_wall_material",
+        "point": [
+          219.0,
+          10.0,
+          60.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "bottom_material",
+        "point": [
+          110.0,
+          32.0,
+          1.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "pad_plateau_left_material",
+        "point": [
+          44.5,
+          20.2,
+          4.2
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "pad_plateau_right_material",
+        "point": [
+          149.5,
+          20.2,
+          4.2
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "pad_lobe_rear_material",
+        "point": [
+          62.2,
+          38.0,
+          4.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "counterbore_void",
+        "point": [
+          62.2,
+          20.2,
+          3.9
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "counterbore_floor_material",
+        "point": [
+          62.2,
+          35.2,
+          3.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "port_bore_void",
+        "point": [
+          62.2,
+          20.2,
+          2.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "port_floor_material",
+        "point": [
+          62.2,
+          34.7,
+          1.5
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "m4_drill_void",
+        "point": [
+          79.7,
+          8.7,
+          5.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "m4_flank_material",
+        "point": [
+          82.2,
+          8.7,
+          5.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "m4_chamfer_void",
+        "point": [
+          81.5,
+          8.7,
+          7.2
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "m4_chamfer_seat_material",
+        "point": [
+          81.5,
+          8.7,
+          6.7
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "rear_boss_material",
+        "point": [
+          81.5,
+          31.7,
+          6.5
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "rear_drill_void",
+        "point": [
+          79.7,
+          31.7,
+          5.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "rear_boss_top_void",
+        "point": [
+          79.7,
+          31.7,
+          7.6
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "m6_hole_void",
+        "point": [
+          1.5,
+          38.2,
+          33.5
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "m6_boss_material",
+        "point": [
+          4.5,
+          41.5,
+          36.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "m6_flat_side_void",
+        "point": [
+          4.5,
+          30.0,
+          33.5
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "under_m6_boss_void",
+        "point": [
+          4.5,
+          38.2,
+          27.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "bore38_void",
+        "point": [
+          219.0,
+          38.2,
+          33.5
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "bore38_above_material",
+        "point": [
+          219.0,
+          38.2,
+          53.5
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "spotface_void",
+        "point": [
+          220.0,
+          58.2,
+          33.5
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "spotface_step_material",
+        "point": [
+          219.0,
+          58.2,
+          33.5
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "hole17_void",
+        "point": [
+          62.2,
+          63.0,
+          67.5
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "hole17_chamfer_void",
+        "point": [
+          62.2,
+          63.2,
+          76.2
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "hole17_chamfer_seat_material",
+        "point": [
+          62.2,
+          62.5,
+          76.2
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "back_hole7_void",
+        "point": [
+          24.2,
+          63.0,
+          75.5
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "back_hole7_rib_material",
+        "point": [
+          30.2,
+          63.0,
+          75.5
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "front_hole13_void",
+        "point": [
+          101.2,
+          1.0,
+          67.5
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "front_hole13_rib_material",
+        "point": [
+          110.2,
+          1.0,
+          67.5
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "top_lip_material",
+        "point": [
+          110.0,
+          1.5,
+          81.5
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "dish_void",
+        "point": [
+          4.5,
+          32.0,
+          8.0
+        ],
+        "expect": "void"
+      },
+      {
+        "name": "dish_material",
+        "point": [
+          4.5,
+          32.0,
+          5.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "front_blend_material",
+        "point": [
+          30.0,
+          6.0,
+          8.0
+        ],
+        "expect": "material"
+      },
+      {
+        "name": "front_blend_void",
+        "point": [
+          30.0,
+          6.0,
+          15.0
+        ],
+        "expect": "void"
+      }
+    ],
+    "recompute": [
+      {
+        "parameter": "M4DrillDepth",
+        "delta": 1.0,
+        "assert": "volume_decreases"
+      }
+    ]
+  },
+  "omissions": [
+    "R19/R1 压垫根部圆弧与铸造过渡曲线（2BC8x）未建模；压垫轮廓采用 B-B 平台的解析边界。",
+    "锪平边界 Ø34.8（26BF0）未单独建模，Ø34 沉孔深 1.0。",
+    "Ø42 锪平深度 1.0 为假设，图面只注“锪平”。",
+    "M4×4 与 M6 螺纹牙型未建模：M4 以 Ø3.2 底孔 + Ø4.2×0.6 倒角替代，M6 以 Ø5.0 通孔 + 两侧倒角替代。",
+    "倒角以圆柱台阶近似 M4 C0.5、M6 外侧 C1.0、M6 内侧 C0.8、Ø17 外侧 C0.5。",
+    "M4 钻孔锥尖（Z2.4）与螺纹有效深度 4.0 未建模。",
+    "压垫、凸台与口部边缘的 R0.5/R1/R2 工艺圆角未建模。",
+    "Z=42 加工界限（3953D/22E9D/21835 三处 40）为工艺注释，不构成实体特征。",
+    "顶面光整、抛光与“不抛光”文字（3B837/2A933/22136）不改变名义几何。",
+    "内腔 R21.5 与盆底、外盆底 R1500 与 R8/R5.5 的棱线为解析交线，未附加铸造圆角。"
+  ],
+  "waivers": [
+    {
+      "source": "dwg:Model:2195B",
+      "reason": "标注 82.2±0.10（抛光后）与测量值 82.0 冲突，按 82.0 建模；差异未消解，登记备忘。"
+    },
+    {
+      "source": "dwg:Model:301C6",
+      "reason": "标注 2.7 与测量值 2.5 冲突，按 2.5 建模；“机加工抛光后”文字不改变壁厚。"
+    },
+    {
+      "source": "dwg:Model:2A46E",
+      "reason": "标注 2.7±0.10 与测量值 2.5 冲突，按 2.5 建模；公差文字不改变名义壁厚。"
+    },
+    {
+      "source": "dwg:Model:23E1D",
+      "reason": "标注 2.9+0.10/0 与测量值 2.7 冲突，按 2.7 建模。"
+    },
+    {
+      "source": "dwg:Model:23E33",
+      "reason": "标注 2.9+0.10/0 与测量值 2.7 冲突，按 2.7 建模。"
+    },
+    {
+      "source": "dwg:Model:37E6D",
+      "reason": "“通孔”语义未进入归一化字段；Ø7 按通孔建模，语义已由模型表达。"
+    },
+    {
+      "source": "dwg:Model:26BF0",
+      "reason": "“锪平”语义未进入归一化字段；Ø34.8 锪平边界按 Ø34 沉孔近似，未建 34.8 台阶。"
+    },
+    {
+      "source": "dwg:Model:2184C",
+      "reason": "“锪平”语义未进入归一化字段；Ø42 已建模，锪平深度 1.0 为假设。"
+    },
+    {
+      "source": "dwg:Model:24732",
+      "reason": "M4 螺纹标记未进入归一化字段；螺纹牙型省略，以 Ø3.2 底孔 + 倒角表达。"
+    },
+    {
+      "source": "dwg:Model:241B2",
+      "reason": "Ø38 孔口 R0.5 边缘圆角未建模（数值与公差同级，仅影响边缘）。"
+    },
+    {
+      "source": "dwg:Model:2419D",
+      "reason": "Ø42 锪平口 R0.5 边缘圆角未建模（同上）。"
+    },
+    {
+      "source": "dwg:Model:3953D",
+      "reason": "40 为 Z=42 加工界限注释（与 22E9D/21835 同组），不构成实体特征。"
+    },
+    {
+      "source": "dwg:Model:22E9D",
+      "reason": "40 为 Z=42 加工界限注释，不构成实体特征。"
+    },
+    {
+      "source": "dwg:Model:21835",
+      "reason": "40 为 Z=42 加工界限注释，不构成实体特征。"
+    }
+  ]
+}

@@ -1,0 +1,1315 @@
+{
+  "format": "markcad-views-profile",
+  "version": 1,
+  "drawing": "FH 8496-02.dwg",
+  "drawing_sha256": "62ce3c98004a3bc22f30ea1f7b00bff03d0cdea9ac1ffd10d0b1b816b296eab7",
+  "views": [
+    {
+      "id": "view-1",
+      "label": "A-A",
+      "kind": "section",
+      "drawing_bounds": [
+        -10.56532,
+        496.76,
+        209.835,
+        578.762
+      ],
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "basis": "Grouped by overlapping contour bounds. Title-block scale label(s) 3BDE9 corroborated by dimension(s) 21941, 2195B, 22350, 2273C, 23572, 24507, 2451A, 2559B, 255AC, 255BD, 25EC7, 2709E, 28B18, 2A46E, 301C6, 356E0, 36749, 37C97, 37CCF, 37DDC, 3813E, 3814F, 381C4, 3953D.",
+      "status": "confirmed",
+      "label_handles": [
+        "24A0D",
+        "3BDE9"
+      ],
+      "dimension_handles": [
+        "21941",
+        "2195B",
+        "22350",
+        "2273C",
+        "23572",
+        "24507",
+        "2451A",
+        "2559B",
+        "255AC",
+        "255BD",
+        "25EC7",
+        "2709E",
+        "28B18",
+        "2A46E",
+        "301C6",
+        "356E0",
+        "36749",
+        "37C97",
+        "37CCF",
+        "37DDC",
+        "3813E",
+        "3814F",
+        "381C4",
+        "3953D"
+      ],
+      "evidence_handles": [
+        "21737",
+        "21738",
+        "21739",
+        "2173C",
+        "2173F",
+        "21740",
+        "21743",
+        "21751",
+        "21752",
+        "21754",
+        "21764",
+        "21777",
+        "217B0",
+        "21848",
+        "21849",
+        "245B8",
+        "261CF",
+        "33036",
+        "37B69",
+        "37B6A",
+        "37B6B",
+        "37C68",
+        "37C69",
+        "37C6A",
+        "381C3",
+        "3952E",
+        "3952F"
+      ],
+      "geometry": {
+        "layout": "Model",
+        "origin": [
+          -10.56532,
+          496.76
+        ],
+        "entity_handles": [
+          "21741",
+          "21742",
+          "21744",
+          "21745",
+          "21746",
+          "21748",
+          "21749",
+          "2174A",
+          "2174B",
+          "2174C",
+          "2174D",
+          "2174E",
+          "2174F",
+          "21750",
+          "21753",
+          "21757",
+          "21758",
+          "21759",
+          "2175A",
+          "2175B",
+          "2175D",
+          "2175E",
+          "2175F",
+          "21760",
+          "21765",
+          "21766",
+          "21767",
+          "21768",
+          "2176B",
+          "2176C",
+          "2176D",
+          "2176E",
+          "2176F",
+          "21770",
+          "21771",
+          "21772",
+          "21773",
+          "21774",
+          "21775",
+          "21776",
+          "21778",
+          "21779",
+          "2177A",
+          "2177C",
+          "217CC",
+          "217CD",
+          "217CE",
+          "21858",
+          "22FED",
+          "22FEE",
+          "22FEF",
+          "26093",
+          "26C42",
+          "26C43",
+          "26C44",
+          "26C45",
+          "320B6",
+          "320B7",
+          "320B8",
+          "320B9",
+          "37B6C",
+          "37B6D",
+          "37C6B",
+          "37C6C"
+        ],
+        "links": [
+          {
+            "annotation_handle": "21941",
+            "target_handles": [
+              "21749",
+              "2174E"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2195B",
+            "target_handles": [
+              "2174D",
+              "21758"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "22350",
+            "target_handles": [
+              "21742",
+              "21744"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2273C",
+            "target_handles": [
+              "2174B",
+              "2174F"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "23572",
+            "target_handles": [
+              "21739",
+              "2174F"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "24507",
+            "target_handles": [
+              "21767",
+              "21776"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2451A",
+            "target_handles": [
+              "21749",
+              "21768"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2559B",
+            "target_handles": [
+              "21741",
+              "21774"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "255AC",
+            "target_handles": [
+              "2175F",
+              "2176B"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "255BD",
+            "target_handles": [
+              "21742",
+              "21775"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "25EC7",
+            "target_handles": [
+              "21745",
+              "26093"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2709E",
+            "target_handles": [
+              "21759"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "28B18",
+            "target_handles": [
+              "21745",
+              "21746"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2A46E",
+            "target_handles": [
+              "2174E",
+              "2174F"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "301C6",
+            "target_handles": [
+              "21749",
+              "2174B"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "356E0",
+            "target_handles": [
+              "21742",
+              "21743",
+              "21748"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "36749",
+            "target_handles": [
+              "21742",
+              "21751"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "37C97",
+            "target_handles": [
+              "2174F",
+              "37B6A"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "37CCF",
+            "target_handles": [
+              "37B6A",
+              "37B6B"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "37DDC",
+            "target_handles": [
+              "2174D",
+              "37B69"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "3813E",
+            "target_handles": [
+              "37C69",
+              "37C6A"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "3814F",
+            "target_handles": [
+              "2174B",
+              "37C69"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "381C4",
+            "target_handles": [
+              "21742",
+              "37C68"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "3953D",
+            "target_handles": [
+              "2174D",
+              "217B0"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "261CF",
+            "target_handles": [
+              "21741",
+              "21758"
+            ],
+            "basis": "DWG multileader arrow touches this geometry."
+          }
+        ],
+        "auxiliary_handles": [
+          "21737",
+          "21738",
+          "21739",
+          "2173C",
+          "2173F",
+          "21740",
+          "21743",
+          "21751",
+          "21752",
+          "21754",
+          "21764",
+          "21777",
+          "217B0",
+          "21848",
+          "21849",
+          "37B69",
+          "37B6A",
+          "37B6B",
+          "37C68",
+          "37C69",
+          "37C6A",
+          "381C3",
+          "3952E",
+          "3952F"
+        ]
+      }
+    },
+    {
+      "id": "view-2",
+      "label": "C-C",
+      "kind": "section",
+      "drawing_bounds": [
+        259.583,
+        492.908,
+        322.983,
+        574.908
+      ],
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "basis": "Grouped by overlapping contour bounds. Title-block scale label(s) 3BDE9 corroborated by dimension(s) 21835, 2275F, 23397, 235AF, 235C9, 23E1D, 23E33, 36857.",
+      "status": "confirmed",
+      "label_handles": [
+        "24A67",
+        "3BDE9"
+      ],
+      "dimension_handles": [
+        "21835",
+        "2275F",
+        "23397",
+        "235AF",
+        "235C9",
+        "23E1D",
+        "23E33",
+        "36857"
+      ],
+      "evidence_handles": [
+        "217AC",
+        "217B1",
+        "217BA",
+        "217BB",
+        "217BC",
+        "217BD",
+        "217C0",
+        "2184A",
+        "2184B",
+        "2185A",
+        "233BD",
+        "2BC81",
+        "2BC82",
+        "35F34",
+        "35F3F",
+        "365DA",
+        "3B837"
+      ],
+      "geometry": {
+        "layout": "Model",
+        "origin": [
+          259.583,
+          492.908
+        ],
+        "entity_handles": [
+          "217A5",
+          "217A6",
+          "217A7",
+          "217A8",
+          "217AD",
+          "217AF",
+          "217B2",
+          "217B3",
+          "217B4",
+          "217B5",
+          "217B6",
+          "217B7",
+          "217B8",
+          "217B9",
+          "217BE",
+          "217BF",
+          "21857",
+          "21859",
+          "2185C",
+          "2185D"
+        ],
+        "links": [
+          {
+            "annotation_handle": "21835",
+            "target_handles": [
+              "217AF",
+              "217B1"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2275F",
+            "target_handles": [
+              "217A7",
+              "217AD"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "23397",
+            "target_handles": [
+              "21857",
+              "21859"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "235AF",
+            "target_handles": [
+              "217BA",
+              "217BB",
+              "217BE"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "235C9",
+            "target_handles": [
+              "217BB"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "23E1D",
+            "target_handles": [
+              "217A5",
+              "217A7"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "23E33",
+            "target_handles": [
+              "217A8",
+              "217AD"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "36857",
+            "target_handles": [
+              "217AC",
+              "217BE"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "3B837",
+            "target_handles": [
+              "217A8"
+            ],
+            "basis": "DWG multileader arrow touches this geometry."
+          }
+        ],
+        "auxiliary_handles": [
+          "217AC",
+          "217B1",
+          "217BA",
+          "217BB",
+          "217BC",
+          "217BD",
+          "217C0",
+          "2184A",
+          "2184B",
+          "2185A",
+          "2BC81",
+          "2BC82",
+          "365DA"
+        ]
+      }
+    },
+    {
+      "id": "view-3",
+      "label": "Section candidate",
+      "kind": "section",
+      "drawing_bounds": [
+        -10.565319999989438,
+        421.705,
+        209.835,
+        485.105
+      ],
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "basis": "Grouped by overlapping contour bounds. Title-block scale label(s) 3BDE9 corroborated by dimension(s) 228DC, 228FE, 2290F, 2299E, 229D2, 229E3, 22A98, 22CFE, 22D74, 2654D, 26BF0, 30CDE, 32BB8, 32BF6, 366EA, 37E6D.",
+      "status": "confirmed",
+      "label_handles": [
+        "3BDE9"
+      ],
+      "dimension_handles": [
+        "228DC",
+        "228FE",
+        "2290F",
+        "2299E",
+        "229D2",
+        "229E3",
+        "22A98",
+        "22CFE",
+        "22D74",
+        "2654D",
+        "26BF0",
+        "30CDE",
+        "32BB8",
+        "32BF6",
+        "366EA",
+        "37E6D"
+      ],
+      "evidence_handles": [
+        "216FA",
+        "216FB",
+        "216FC",
+        "216FD",
+        "21700",
+        "21705",
+        "21708",
+        "2170B",
+        "2170C",
+        "2170D",
+        "2170E",
+        "2170F",
+        "21710",
+        "21711",
+        "21714",
+        "21716",
+        "21719",
+        "2171C",
+        "2171D",
+        "2171E",
+        "2171F",
+        "21720",
+        "21722",
+        "21724",
+        "21726",
+        "2177D",
+        "2177E",
+        "21780",
+        "2252A",
+        "24475",
+        "2447A",
+        "25F51",
+        "2624A",
+        "26347",
+        "26A84",
+        "284D3",
+        "3106D",
+        "310FA",
+        "32FDD",
+        "37E53",
+        "37E54",
+        "37E6C",
+        "38FF4",
+        "38FF5"
+      ],
+      "geometry": {
+        "layout": "Model",
+        "origin": [
+          -10.565319999989438,
+          421.705
+        ],
+        "entity_handles": [
+          "216F0",
+          "216F1",
+          "216F3",
+          "216F4",
+          "216FE",
+          "216FF",
+          "21702",
+          "21703",
+          "21704",
+          "21706",
+          "21707",
+          "21709",
+          "21712",
+          "21713",
+          "21715",
+          "21717",
+          "21718",
+          "2171A",
+          "21721",
+          "21723",
+          "21725",
+          "21727",
+          "21728",
+          "21729",
+          "2172A",
+          "2172B",
+          "2172D",
+          "21730",
+          "21733",
+          "21734",
+          "21735",
+          "2177F",
+          "21783",
+          "21784",
+          "21785",
+          "21786",
+          "21787",
+          "2178B",
+          "2178C",
+          "2178D",
+          "2178E",
+          "2178F",
+          "30CD6",
+          "30CD9",
+          "30CDC",
+          "30CDD",
+          "32145",
+          "32146",
+          "37E55",
+          "37E56",
+          "37E57",
+          "37E58"
+        ],
+        "links": [
+          {
+            "annotation_handle": "228DC",
+            "target_handles": [
+              "21705",
+              "21716"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "228FE",
+            "target_handles": [
+              "21710",
+              "26347"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2290F",
+            "target_handles": [
+              "216FC",
+              "26347"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2299E",
+            "target_handles": [
+              "216F1",
+              "216FA"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "229D2",
+            "target_handles": [
+              "216FA",
+              "21708"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "229E3",
+            "target_handles": [
+              "21735",
+              "26347"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "22A98",
+            "target_handles": [
+              "21705",
+              "26347"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "22CFE",
+            "target_handles": [
+              "2171A"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "22D74",
+            "target_handles": [
+              "21715"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2654D",
+            "target_handles": [
+              "21700",
+              "21708"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "26BF0",
+            "target_handles": [
+              "25F51"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "30CDE",
+            "target_handles": [
+              "30CD9"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "32BB8",
+            "target_handles": [
+              "21729"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "32BF6",
+            "target_handles": [
+              "21728"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "366EA",
+            "target_handles": [
+              "216F0",
+              "2177D"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "37E6D",
+            "target_handles": [
+              "37E55",
+              "37E56"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "3106D",
+            "target_handles": [
+              "216F4"
+            ],
+            "basis": "DWG multileader arrow touches this geometry."
+          }
+        ],
+        "auxiliary_handles": [
+          "216FA",
+          "216FB",
+          "216FC",
+          "216FD",
+          "21700",
+          "21705",
+          "21708",
+          "2170B",
+          "2170C",
+          "2170D",
+          "2170E",
+          "2170F",
+          "21710",
+          "21711",
+          "21714",
+          "21716",
+          "21719",
+          "2171C",
+          "2171D",
+          "2171E",
+          "2171F",
+          "21720",
+          "21722",
+          "21724",
+          "21726",
+          "2177D",
+          "2177E",
+          "21780",
+          "2252A",
+          "25F51",
+          "2624A",
+          "26347",
+          "26A84",
+          "284D3",
+          "310FA",
+          "37E53",
+          "37E54",
+          "38FF4",
+          "38FF5"
+        ]
+      }
+    },
+    {
+      "id": "view-4",
+      "label": "D-D",
+      "kind": "section",
+      "drawing_bounds": [
+        262.791,
+        399.352,
+        326.191,
+        481.352
+      ],
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "basis": "Grouped by overlapping contour bounds. Title-block scale label(s) 3BDE9 corroborated by dimension(s) 21830, 2184C, 21DBB, 21DF0, 23DF4, 2419D, 241B2, 2429E, 2F53B, 2F549.",
+      "status": "confirmed",
+      "label_handles": [
+        "24A5D",
+        "3BDE9"
+      ],
+      "dimension_handles": [
+        "21830",
+        "2184C",
+        "21DBB",
+        "21DF0",
+        "23DF4",
+        "2419D",
+        "241B2",
+        "2429E",
+        "2F53B",
+        "2F549"
+      ],
+      "evidence_handles": [
+        "21794",
+        "21797",
+        "217A1",
+        "217C1",
+        "217E0",
+        "21851",
+        "21852",
+        "22136",
+        "24386",
+        "2BC85",
+        "2BC86",
+        "35F55",
+        "35F64",
+        "37A73"
+      ],
+      "geometry": {
+        "layout": "Model",
+        "origin": [
+          262.791,
+          399.352
+        ],
+        "entity_handles": [
+          "21790",
+          "21791",
+          "21792",
+          "21795",
+          "21796",
+          "21798",
+          "21799",
+          "2179C",
+          "2179D",
+          "2179E",
+          "2179F",
+          "217A0",
+          "217A2",
+          "217A3",
+          "217A4",
+          "2185E"
+        ],
+        "links": [
+          {
+            "annotation_handle": "21830",
+            "target_handles": [
+              "21796",
+              "217A1"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2184C",
+            "target_handles": [
+              "217C1",
+              "24386"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "21DBB",
+            "target_handles": [
+              "21791",
+              "21794"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "21DF0",
+            "target_handles": [
+              "217A2"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "23DF4",
+            "target_handles": [
+              "21790",
+              "21792"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2419D",
+            "target_handles": [
+              "2179C"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "241B2",
+            "target_handles": [
+              "2179D"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2429E",
+            "target_handles": [
+              "21798",
+              "2185E"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2F53B",
+            "target_handles": [
+              "2179E"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2F549",
+            "target_handles": [
+              "2179F"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "37A73",
+            "target_handles": [
+              "21792",
+              "2185E"
+            ],
+            "basis": "DWG multileader arrow touches this geometry."
+          }
+        ],
+        "auxiliary_handles": [
+          "21794",
+          "21797",
+          "217A1",
+          "217C1",
+          "217E0",
+          "21851",
+          "21852",
+          "24386",
+          "2BC85",
+          "2BC86"
+        ]
+      }
+    },
+    {
+      "id": "view-5",
+      "label": "Section candidate",
+      "kind": "section",
+      "drawing_bounds": [
+        223.966,
+        411.29,
+        234.718,
+        418.47468910491193
+      ],
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "basis": "Grouped by overlapping contour bounds. Title-block scale label(s) 3BDE9 corroborated by dimension(s) 24732, 24743, 24754.",
+      "status": "confirmed",
+      "label_handles": [
+        "3BDE9"
+      ],
+      "dimension_handles": [
+        "24732",
+        "24743",
+        "24754"
+      ],
+      "evidence_handles": [
+        "22FB5",
+        "22FBD",
+        "22FC2",
+        "2481A",
+        "2FA2F",
+        "31652"
+      ],
+      "geometry": {
+        "layout": "Model",
+        "origin": [
+          223.966,
+          411.29
+        ],
+        "entity_handles": [
+          "22FB1",
+          "22FB3",
+          "22FB4",
+          "22FB6",
+          "22FB7",
+          "22FBC",
+          "22FBE",
+          "22FBF",
+          "22FC0",
+          "22FC1",
+          "22FC3",
+          "22FC4",
+          "22FC5",
+          "22FC6",
+          "249C1"
+        ],
+        "links": [
+          {
+            "annotation_handle": "24732",
+            "target_handles": [
+              "22FBF",
+              "22FC4"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "24743",
+            "target_handles": [
+              "22FB1",
+              "22FBE"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "24754",
+            "target_handles": [
+              "22FB1",
+              "22FC0",
+              "22FC5"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "31652",
+            "target_handles": [
+              "22FB1"
+            ],
+            "basis": "DWG multileader arrow touches this geometry."
+          }
+        ],
+        "auxiliary_handles": [
+          "22FB5",
+          "22FBD",
+          "22FC2"
+        ]
+      }
+    },
+    {
+      "id": "view-6",
+      "label": "Section candidate",
+      "kind": "section",
+      "drawing_bounds": [
+        -10.565319999971834,
+        325.284,
+        209.835,
+        407.284
+      ],
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "basis": "Grouped by overlapping contour bounds. Title-block scale label(s) 3BDE9 corroborated by dimension(s) 22E9D, 24EB2, 24EC3, 24F01, 2A481.",
+      "status": "confirmed",
+      "label_handles": [
+        "3BDE9"
+      ],
+      "dimension_handles": [
+        "22E9D",
+        "24EB2",
+        "24EC3",
+        "24F01",
+        "2A481"
+      ],
+      "evidence_handles": [
+        "217E1",
+        "217E2",
+        "217E3",
+        "217E4",
+        "217E7",
+        "217E8",
+        "217EF",
+        "217F8",
+        "217F9",
+        "217FB",
+        "2180A",
+        "2181E",
+        "21829",
+        "21853",
+        "21854",
+        "22FF0",
+        "23709",
+        "331C2"
+      ],
+      "geometry": {
+        "layout": "Model",
+        "origin": [
+          -10.565319999971834,
+          325.284
+        ],
+        "entity_handles": [
+          "217E5",
+          "217E6",
+          "217E9",
+          "217EA",
+          "217EB",
+          "217EC",
+          "217ED",
+          "217EE",
+          "217F0",
+          "217F1",
+          "217F2",
+          "217F3",
+          "217F5",
+          "217F6",
+          "217F7",
+          "217FA",
+          "217FE",
+          "217FF",
+          "21800",
+          "21801",
+          "21802",
+          "21803",
+          "21804",
+          "21805",
+          "21806",
+          "21807",
+          "21808",
+          "21809",
+          "2180B",
+          "2180C",
+          "2180D",
+          "2180E",
+          "21811",
+          "21812",
+          "21813",
+          "21814",
+          "21815",
+          "21816",
+          "21817",
+          "21818",
+          "21819",
+          "2181A",
+          "2181B",
+          "2181C",
+          "2181D",
+          "2181F",
+          "21820",
+          "21821",
+          "21822",
+          "21826",
+          "21827",
+          "21828",
+          "21855",
+          "21856",
+          "33037",
+          "33038",
+          "33039",
+          "3303A",
+          "394AC",
+          "394AD",
+          "394AE"
+        ],
+        "links": [
+          {
+            "annotation_handle": "22E9D",
+            "target_handles": [
+              "217EA",
+              "21829"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "24EB2",
+            "target_handles": [
+              "217E3",
+              "217F6"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "24EC3",
+            "target_handles": [
+              "217E3",
+              "22FF0"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "24F01",
+            "target_handles": [
+              "217EA",
+              "217EE",
+              "217EF"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          },
+          {
+            "annotation_handle": "2A481",
+            "target_handles": [
+              "217F7"
+            ],
+            "basis": "DWG dimension definition points coincide with this geometry."
+          }
+        ],
+        "auxiliary_handles": [
+          "217E1",
+          "217E2",
+          "217E3",
+          "217E4",
+          "217E7",
+          "217E8",
+          "217EF",
+          "217F8",
+          "217F9",
+          "217FB",
+          "2180A",
+          "2181E",
+          "21829",
+          "21853",
+          "21854",
+          "22FF0",
+          "23709"
+        ]
+      }
+    }
+  ],
+  "diagnostics": []
+}

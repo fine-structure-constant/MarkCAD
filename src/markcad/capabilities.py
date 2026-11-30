@@ -17,7 +17,9 @@ COMMON_METADATA = {"name", "label", "operation", "evidence", "note", "visibility
 
 OPERATIONS: dict[str, dict[str, Any]] = {
     "cylinder": {
-        "executed": {"diameter", "height", "z", "rotation_y"},
+        "executed": {
+            "diameter", "height", "z", "rotation_y", "origin", "rotation",
+        },
         "metadata": set(),
         "ignored": {
             "base": "the backend builds a primitive cylinder and does not use a base object",
@@ -37,22 +39,33 @@ OPERATIONS: dict[str, dict[str, Any]] = {
         "ignored": {},
         "unsupported": {},
     },
+    "common": {
+        "executed": {"base", "tool"},
+        "metadata": set(),
+        "ignored": {},
+        "unsupported": {},
+    },
+    "extrude": {
+        "executed": {"profile", "length", "start", "origin", "rotation"},
+        "metadata": {"profile_note"},
+        "ignored": {},
+        "unsupported": {},
+    },
+    "hex_socket": {
+        "executed": {"base", "across_flats", "depth", "origin", "rotation"},
+        "metadata": set(),
+        "ignored": {},
+        "unsupported": {},
+    },
     "revolve": {
-        "executed": {"profile", "axis"},
+        "executed": {
+            "profile", "axis", "start_angle_deg", "sweep_angle_deg", "origin", "rotation",
+        },
         "metadata": {"profile_note"},
         "ignored": {},
         "unsupported": {
-            "start_angle_deg": (
-                "the backend revolves the full profile 360° about Z and has no "
-                "start-angle support; model a partial revolve only after the backend "
-                "implements it, or record the simplification in omissions"
-            ),
-            "sweep_angle_deg": (
-                "the backend always revolves 360° about Z; a partial sweep would "
-                "silently become a closed ring, so it must not be ignored"
-            ),
-            "angle_deg": "the backend always revolves 360° about Z",
-            "angle": "the backend always revolves 360° about Z",
+            "angle_deg": "use sweep_angle_deg to specify the sweep in degrees",
+            "angle": "use sweep_angle_deg to specify the sweep in degrees",
         },
     },
     "serrate": {

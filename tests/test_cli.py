@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from markcad.cli import main
-from markcad.jsonio import read_json, validate_json
+from markcad.jsonio import read_json, sha256_file, validate_json, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE = ROOT / "archive" / "fh8277-01"
@@ -169,6 +169,130 @@ def test_detailed_build_end_to_end(tmp_path):
     assert report["step_reopen"]["volume_delta_mm3"] <= 2.0
     assert report["step_reopen"]["envelope_max_delta_mm"] <= 1e-3
     assert all(report["step_reopen"]["detail_probes"].values())
+
+
+@pytest.mark.integration
+def test_capability_regression_end_to_end(tmp_path):
+    freecad = _freecad_python()
+    if freecad is None:
+        pytest.skip("FreeCAD Python is not available.")
+    drawing_file = tmp_path / "synthetic.dwg"
+    drawing_file.write_bytes(b"Synthetic phase-1 capability regression drawing.\n")
+    markup = {
+        "format": "cad-drawing-markup",
+        "version": 1,
+        "source": {"file": drawing_file.name, "sha256": sha256_file(drawing_file)},
+        "dimensions": [],
+        "texts": [],
+        "views": [],
+    }
+    markup_path = tmp_path / "synthetic.drawing.json"
+    write_json(markup_path, markup)
+
+    def assumption(name, nom):
+        return {
+            "role": "assumption", "unit": "mm", "nominal": nom,
+            "note": "Synthetic regression dimension; no drawing content.",
+        }
+
+    design = {
+        "format": "cad-part-design",
+        "version": 2,
+        "part": "Synthetic bracket",
+        "coordinates": {
+            "origin": "Synthetic plate corner", "axial_direction": "+Z", "length_unit": "mm",
+        },
+        "source_provenance": {
+            "drawing": drawing_file.name,
+            "drawing_sha256": markup["source"]["sha256"],
+            "markup_format": "cad-drawing-markup",
+            "markup_version": 1,
+        },
+        "dimensions": {
+            "PlateLength": assumption("PlateLength", 40.0),
+            "PlateWidth": assumption("PlateWidth", 20.0),
+            "PlateHeight": assumption("PlateHeight", 6.0),
+            "BossDiameter": assumption("BossDiameter", 10.0),
+            "BossHeight": assumption("BossHeight", 9.0),
+            "BossRawHeight": assumption("BossRawHeight", 25.0),
+            "PinDiameter": assumption("PinDiameter", 6.0),
+            "PinLength": assumption("PinLength", 30.0),
+        },
+        "features": [
+            {
+                "name": "Plate", "label": "Base plate", "operation": "extrude",
+                "profile": [
+                    [0, 0], ["PlateLength", 0],
+                    ["PlateLength", "PlateWidth"], [0, "PlateWidth"],
+                ],
+                "length": "PlateHeight", "origin": [0, 0, 0],
+            },
+            {
+                "name": "BossRaw", "label": "Boss blank", "operation": "cylinder",
+                "diameter": "BossDiameter", "height": "BossRawHeight",
+                "origin": ["PlateLength / 2", "PlateWidth / 2", "PlateHeight"],
+            },
+            {
+                "name": "Ceiling", "label": "Boss height limit", "operation": "extrude",
+                "profile": [[-10, -10], [50, -10], [50, 30], [-10, 30]],
+                "start": "PlateHeight", "length": "BossHeight", "origin": [0, 0, 0],
+            },
+            {
+                "name": "Boss", "label": "Trimmed boss", "operation": "common",
+                "base": "BossRaw", "tool": "Ceiling",
+            },
+            {
+                "name": "Body", "label": "Plate and boss", "operation": "fuse",
+                "base": "Plate", "tool": "Boss",
+            },
+            {
+                "name": "PinHole", "label": "Cross pin hole", "operation": "cylinder",
+                "diameter": "PinDiameter", "height": "PinLength",
+                "origin": [
+                    "PlateLength / 2", "PlateWidth / 2 - PinLength / 2",
+                    "PlateHeight + BossHeight / 2",
+                ],
+                "rotation": {"axis": [1, 0, 0], "angle_deg": -90},
+            },
+            {
+                "name": "Result", "label": "Finished bracket", "operation": "cut",
+                "base": "Body", "tool": "PinHole",
+            },
+        ],
+        "result": "Result",
+        "checks": {
+            "expected": {"body_diameter_mm": 40.0, "overall_height_mm": 15.0},
+            "recompute": [],
+            "probes": [
+                {"name": "plate_material", "point": [2, 2, 3], "expect": "material"},
+                {"name": "plate_top_void", "point": [2, 2, 7], "expect": "void"},
+                {"name": "boss_material", "point": [20, 10, 14], "expect": "material"},
+                {"name": "boss_trimmed_void", "point": [20, 10, 16], "expect": "void"},
+                {"name": "pin_hole_void", "point": [20, 10, 10.5], "expect": "void"},
+            ],
+        },
+        "omissions": ["Synthetic regression part; no drawing content to omit."],
+    }
+    design_path = tmp_path / "synthetic.design.json"
+    write_json(design_path, design)
+    output = tmp_path / "build"
+    assert main([
+        "build", str(design_path), "--markup", str(markup_path),
+        "--freecad-python", str(freecad), "--output", str(output),
+        "--headless", "--timeout", "300",
+    ]) == 0
+    report = read_json(output / "Synthetic bracket.validation.json")
+    validate_json(report, "validation-report.schema.json")
+    assert report["ok"] is True
+    assert report["measurements"]["body_diameter_mm"] == pytest.approx(40.0, abs=1e-5)
+    assert report["measurements"]["overall_height_mm"] == pytest.approx(15.0, abs=1e-5)
+    assert report["measurements"]["volume_mm3"] > 5000
+    assert all(report["detail_probes"].values())
+    assert report["native_reopen"]["valid_solids"] == 1
+    assert all(report["native_reopen"]["detail_probes"].values())
+    assert report["step_reopen"]["valid_solids"] == 1
+    assert all(report["step_reopen"]["detail_probes"].values())
+    assert report["step_reopen"]["envelope_max_delta_mm"] <= 1e-3
 
 
 def _autocad_console() -> Path | None:

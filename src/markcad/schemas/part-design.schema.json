@@ -89,7 +89,7 @@
         "role": {"enum": ["driving", "reference", "assumption", "derived"]},
         "source_dimension": {"type": "string", "pattern": "^dwg:"},
         "source_field": {
-          "enum": ["value", "quantity", "thread_pitch", "tolerance_upper", "tolerance_lower"]
+          "enum": ["value", "quantity", "depth", "thread_pitch", "tolerance_upper", "tolerance_lower"]
         },
         "source_text": {"type": "string", "pattern": "^dwg:"},
         "derived_from": {"$ref": "#/$defs/expression"},
@@ -146,7 +146,12 @@
       "properties": {
         "name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
         "label": {"type": "string", "minLength": 1},
-        "operation": {"enum": ["cylinder", "fuse", "cut", "revolve", "serrate", "thread_cut"]},
+        "operation": {
+          "enum": [
+            "cylinder", "fuse", "cut", "common", "extrude", "revolve",
+            "serrate", "thread_cut", "hex_socket"
+          ]
+        },
         "diameter": {"$ref": "#/$defs/expression_or_number"},
         "height": {"$ref": "#/$defs/expression_or_number"},
         "z": {"$ref": "#/$defs/expression_or_number"},
@@ -155,11 +160,16 @@
         "tool": {"type": "string"},
         "visibility": {"enum": ["hidden", "visible"]},
         "axis": {"enum": ["Z"]},
+        "start_angle_deg": {"$ref": "#/$defs/expression_or_number"},
+        "sweep_angle_deg": {"$ref": "#/$defs/expression_or_number"},
         "profile": {
           "type": "array",
           "minItems": 3,
           "items": {"$ref": "#/$defs/profile_entry"}
         },
+        "profile_note": {"type": "string"},
+        "start": {"$ref": "#/$defs/expression_or_number"},
+        "length": {"$ref": "#/$defs/expression_or_number"},
         "count": {"$ref": "#/$defs/expression_or_number"},
         "pitch": {"$ref": "#/$defs/expression_or_number"},
         "tip_diameter": {"$ref": "#/$defs/expression_or_number"},
@@ -168,6 +178,8 @@
         "start_z": {"$ref": "#/$defs/expression_or_number"},
         "origin": {"$ref": "#/$defs/vector"},
         "rotation": {"$ref": "#/$defs/rotation"},
+        "across_flats": {"$ref": "#/$defs/expression_or_number"},
+        "depth": {"$ref": "#/$defs/expression_or_number"},
         "pilot_start": {"$ref": "#/$defs/expression_or_number"},
         "pilot_length": {"$ref": "#/$defs/expression_or_number"},
         "entry_chamfer": {"$ref": "#/$defs/expression_or_number"},

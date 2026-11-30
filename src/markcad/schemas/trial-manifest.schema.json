@@ -4,12 +4,14 @@
   "title": "Single-sample trial manifest",
   "description": "Pre-registered acceptance values and stage attribution for one drawing sample.",
   "type": "object",
-  "required": ["format", "version", "sample", "evidence", "views", "design", "acceptance"],
+  "required": ["format", "version", "sample", "design", "acceptance"],
+  "anyOf": [{"required": ["evidence"]}, {"required": ["drawing"]}],
   "additionalProperties": false,
   "properties": {
     "format": {"const": "markcad-trial"},
     "version": {"const": 1},
     "sample": {"type": "string", "minLength": 1},
+    "agent": {"type": "string", "minLength": 1},
     "note": {"type": "string"},
     "drawing": {"type": "string", "minLength": 1},
     "evidence": {"type": "string", "minLength": 1},
@@ -20,7 +22,7 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["name", "stage", "kind"],
+        "required": ["name", "stage", "kind", "expect"],
         "additionalProperties": false,
         "properties": {
           "name": {"type": "string", "minLength": 1},
@@ -30,7 +32,7 @@
           "kind": {
             "enum": [
               "evidence", "markup", "coverage", "design", "feature",
-              "measurement", "probe", "step"
+              "measurement", "probe", "native", "step"
             ]
           },
           "source": {"type": "string", "pattern": "^dwg:"},

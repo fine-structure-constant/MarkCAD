@@ -102,6 +102,22 @@ def test_unknown_units_are_reported(evidence):
     assert any(item["code"] == "unknown_insunits" for item in markup["diagnostics"])
 
 
+@pytest.mark.parametrize("insunits", [0, 1])
+def test_non_metric_drawing_keeps_depth_as_unresolved_text(insunits):
+    evidence = {
+        "format": "cad-drawing-evidence",
+        "source": {"file": "x.dwg", "sha256": "a" * 64},
+        "settings": {"INSUNITS": insunits},
+        "entities": [{
+            "handle": "A1", "type": "DIMENSION", "layout": "Model",
+            "dxf": [[1, "Ø12深5"], [42, 12]],
+        }],
+    }
+    dimension, = build_markup(evidence)["dimensions"]
+    assert "depth_mm" not in dimension["normalized"]
+    assert dimension["residue"][0]["code"] == "depth_annotation"
+
+
 def test_missing_source_is_rejected():
     with pytest.raises(ValidationError, match="source.file"):
         build_markup({"entities": [{"handle": "A1", "type": "TEXT"}]})
